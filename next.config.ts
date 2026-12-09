@@ -40,6 +40,18 @@ const config: NextConfig = {
           { key: "Cache-Control", value: "no-cache" },
         ],
       },
+      // The same headers vercel.json sets, so `next start` serves files as production does.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+      {
+        source: "/install.sh",
+        headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }],
+      },
+      {
+        source: "/audio/:file*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
     ]);
   },
 };

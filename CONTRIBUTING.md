@@ -16,7 +16,7 @@ The site is a Next.js app (App Router, React, TypeScript, Tailwind CSS v4), depl
 | `src/boundary/` | Everything that touches the outside: HTTP, the local helper, audio decoding, browser storage, worker messages (zod-checked), starting the engine worker (`engine-worker.ts`). |
 | `src/sw/` | The offline cache: routing rules (`routes.ts`, `plugins.ts`, pure and tested) and the Serwist worker (`sw.ts`), served at `/serwist/sw.js`. |
 | `src/lib/` | Plain TypeScript shared by pages: `time.ts` (reading and writing times), `studio/` (the studio's saved state, song loading and waveform drawing, framework-free). |
-| `public/` | Files served as they are: images, the example audio, `install.sh`, the IndexNow key. |
+| `public/` | Files served as they are: images, the example audio, `install.sh`, the IndexNow key, and `sw.js`, which retires the offline cache older visitors still have from before `/serwist/sw.js`. |
 | `scripts/` | Node scripts: `typecheck.ts`, `route-budgets.ts`, the example and analysis checks. |
 | `mashup_helper/` | The optional local helper (`mashup-helper`) that downloads YouTube audio. Python. |
 

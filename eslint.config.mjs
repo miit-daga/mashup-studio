@@ -30,6 +30,7 @@ export default defineConfig(
     ignores: [
       ".next/**",
       "next-env.d.ts",
+      "public/**",
       "coverage/**",
       "reports/**",
       ".stryker-tmp/**",
