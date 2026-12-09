@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mashup Studio · Song medleys from YouTube links</title>
+  <meta name="description" content="Paste each song's link and the part you want. Mashup Studio moves every cut to the nearest bar, crossfades each change of song and exports an MP3.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#131209">
+  <meta property="og:title" content="Mashup Studio">
+  <meta property="og:description" content="Medleys from YouTube links, cut on the bar.">
+  <meta property="og:image" content="/img/studio.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+  <a class="skip-link button-sm" href="#main">Skip to content</a>
+
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Main">
+      <a class="brand title-4" href="/" translate="no">
+        <img src="/favicon.svg" alt="" width="24" height="24">
+        <span>Mashup Studio</span>
+      </a>
+      <ul class="nav-links">
+        <li><a class="title-4" href="#how">How it works</a></li>
+        <li><a class="title-4" href="#transitions">Transitions</a></li>
+        <li><a class="title-4" href="#faq">Questions</a></li>
+      </ul>
+      <a class="btn btn-primary btn-small button-sm nav-cta" href="/studio/">Open the studio</a>
+      <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+        <span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <div id="menu" class="menu" hidden>
+    <ul>
+      <li><a class="heading-5" href="#how">How it works</a></li>
+      <li><a class="heading-5" href="#transitions">Transitions</a></li>
+      <li><a class="heading-5" href="#faq">Questions</a></li>
+    </ul>
+    <a class="btn btn-primary button-md" href="/studio/">Open the studio</a>
+  </div>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="container">
+        <h1 id="hero-title" class="heading-hero" data-enter>Medleys from YouTube links,<br>cut on the bar</h1>
+        <p class="lead hero-sub" data-enter style="--i:1">Paste each song’s link and the part you want. <span translate="no">Mashup Studio</span> moves every cut to the nearest bar, crossfades each change of song and exports an MP3.</p>
+        <div class="hero-actions" data-enter style="--i:2">
+          <a class="btn btn-primary button-md" href="/studio/">Open the studio</a>
+          <p class="caption-2 muted">Renders a four song, 4:37 medley in about 4&nbsp;seconds on a Mac.</p>
+        </div>
+        <figure class="shot" data-enter style="--i:3">
+          <img src="/img/studio.jpg" width="1440" height="900" fetchpriority="high"
+               alt="The studio with four songs. Each song has a waveform with its section highlighted, crossfade settings sit between songs, and the full mix timeline runs along the bottom.">
+        </figure>
+      </div>
+    </section>
+
+    <!-- The one scroll moment: the sample medley plays as you scroll -->
+    <section class="stage" id="mix" aria-labelledby="mix-title">
+      <div class="stage-pin">
+        <div class="container stage-inner">
+          <div class="stage-head">
+            <h2 id="mix-title" class="heading-2">Four songs, one medley</h2>
+            <p class="readout" aria-hidden="true">Mix <span class="clock">0:00</span> / <span class="total">4:37</span></p>
+          </div>
+          <div class="mixmap">
+            <svg viewBox="0 0 1200 360" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <defs><clipPath id="played"><rect class="played-rect" x="0" y="0" width="0" height="360"/></clipPath></defs>
+              <g class="w-dim"></g>
+              <g class="w-lit" clip-path="url(#played)"></g>
+              <g class="g-lit" clip-path="url(#played)"></g>
+            </svg>
+            <div class="mix-labels" aria-hidden="true"></div>
+            <div class="mix-switches" aria-hidden="true"></div>
+            <div class="playhead" aria-hidden="true"></div>
+            <div class="rider" aria-hidden="true"></div>
+          </div>
+          <div class="stage-foot">
+            <div class="step" aria-live="polite">
+              <p class="title-2 step-title">Azeem-O-Shaan Shahenshah</p>
+              <p class="body-6 muted step-body">Plays 0:00 to 0:55 of the original at 102&nbsp;BPM.</p>
+            </div>
+            <ol class="step-bars" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+          </div>
+          <table class="sr-only">
+            <caption>Songs in the sample medley</caption>
+            <thead><tr><th scope="col">Song</th><th scope="col">Part of the original</th><th scope="col">Place in the mix</th></tr></thead>
+            <tbody class="mix-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="statement" aria-label="What Mashup Studio does">
+      <div class="container">
+        <p class="heading-2 statement-text">Every cut lands on the bar.<br><span class="muted">Every song fades out before the next one takes over.</span></p>
+      </div>
+    </section>
+
+    <section class="section" id="benefits" aria-labelledby="benefits-title">
+      <div class="container">
+        <h2 id="benefits-title" class="heading-2 section-title">Why it sounds finished</h2>
+        <ul class="rows">
+          <li class="row">
+            <p class="figure"><span class="figure-num">2&nbsp;ms</span><span class="caption-2 muted">beat accuracy on test tracks</span></p>
+            <h3 class="title-2">Cuts land on the bar</h3>
+            <p class="body-3 muted">Your start and end times move to the nearest bar line, so no song stops halfway through a beat.</p>
+          </li>
+          <li class="row">
+            <p class="figure"><span class="figure-num">1&nbsp;s</span><span class="caption-2 muted">with two songs playing at once</span></p>
+            <h3 class="title-2">Fades you can hear</h3>
+            <p class="body-3 muted">The outgoing song fades over two bars and ends at your end time. The next one rises underneath it, so two vocals never fight.</p>
+          </li>
+          <li class="row">
+            <p class="figure"><span class="figure-num">0.3&nbsp;dB</span><span class="caption-2 muted">loudness spread in our sample</span></p>
+            <h3 class="title-2">Even volume from song to song</h3>
+            <p class="body-3 muted">Each part is measured and matched, then the medley is mastered to streaming loudness with peaks kept below clipping.</p>
+          </li>
+          <li class="row">
+            <p class="figure"><span class="figure-num">0%</span><span class="caption-2 muted">speed change unless you ask</span></p>
+            <h3 class="title-2">Songs keep their own speed</h3>
+            <p class="body-3 muted">Tempo matching is off by default. Turn it on and choose how far a song may stretch, up to 16%.</p>
+          </li>
+          <li class="row">
+            <p class="figure"><span class="figure-num">320&nbsp;kbps</span><span class="caption-2 muted">MP3, plus a 24 bit WAV</span></p>
+            <h3 class="title-2">Everything stays on your Mac</h3>
+            <p class="body-3 muted">Each song downloads once and is kept for next time. Mixing and export run on your computer.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section split" id="how" aria-labelledby="how-title">
+      <div class="container split-inner">
+        <h2 id="how-title" class="heading-2 split-title">How it works</h2>
+        <ol class="steps">
+          <li>
+            <h3 class="title-2"><span class="step-n" aria-hidden="true">1</span>Paste links and times</h3>
+            <p class="body-3 muted">Add each song in play order with the start and end of the part you want. It downloads and gets analyzed as soon as you paste it.</p>
+          </li>
+          <li>
+            <h3 class="title-2"><span class="step-n" aria-hidden="true">2</span>Choose how songs change</h3>
+            <p class="body-3 muted">Crossfade is the default. Preview any change of song, or drag the handles on a waveform to move a cut.</p>
+          </li>
+          <li>
+            <h3 class="title-2"><span class="step-n" aria-hidden="true">3</span>Render and download</h3>
+            <p class="body-3 muted">One click mixes, masters and exports the medley. Change anything and render again.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="transitions" aria-labelledby="transitions-title">
+      <div class="container">
+        <h2 id="transitions-title" class="heading-2 section-title">Five ways to change songs</h2>
+        <p class="lead muted section-lead">In each diagram, white is the volume of the song that ends and grey is the song that comes in.</p>
+        <div class="kinds">
+          <article class="kind">
+            <svg class="diagram" viewBox="0 0 200 72" role="img" aria-labelledby="d1-t d1-d">
+              <title id="d1-t">Crossfade</title>
+              <desc id="d1-d">The ending song falls to silence over two bars while the next song rises during the last part of that fall.</desc>
+              <path class="d-in" d="M124 66 C 150 66 154 6 196 6"/>
+              <path class="d-out" d="M4 6 L 60 6 C 120 6 130 66 164 66 L 196 66"/>
+            </svg>
+            <h3 class="title-3">Crossfade <span class="muted">(default)</span></h3>
+            <p class="body-6 muted">The cleanest choice when both parts have vocals.</p>
+          </article>
+          <article class="kind">
+            <svg class="diagram" viewBox="0 0 200 72" role="img" aria-labelledby="d2-t d2-d">
+              <title id="d2-t">Blend with bass swap</title>
+              <desc id="d2-d">Both songs play together for a long stretch and cross in the middle, where the bass changes songs.</desc>
+              <path class="d-in" d="M4 66 C 70 66 130 6 196 6"/>
+              <path class="d-out" d="M4 6 C 70 6 130 66 196 66"/>
+              <line class="d-mark" x1="100" y1="0" x2="100" y2="72"/>
+            </svg>
+            <h3 class="title-3">Blend with bass swap</h3>
+            <p class="body-6 muted">A long overlap for instrumental intros and outros.</p>
+          </article>
+          <article class="kind">
+            <svg class="diagram" viewBox="0 0 200 72" role="img" aria-labelledby="d3-t d3-d">
+              <title id="d3-t">Filter sweep</title>
+              <desc id="d3-d">The ending song thins out from the bass up while the next song opens from a muffled start.</desc>
+              <path class="d-in" d="M4 66 C 50 64 84 44 100 24 S 150 6 196 6"/>
+              <path class="d-out" d="M4 6 L 100 6 C 134 8 160 56 196 66"/>
+            </svg>
+            <h3 class="title-3">Filter sweep</h3>
+            <p class="body-6 muted">The ending song thins out while the next one opens up.</p>
+          </article>
+          <article class="kind">
+            <svg class="diagram" viewBox="0 0 200 72" role="img" aria-labelledby="d4-t d4-d">
+              <title id="d4-t">Echo out</title>
+              <desc id="d4-d">The ending song stops and repeats in shrinking echoes while the next song starts on its first bar.</desc>
+              <path class="d-out" d="M4 6 L 88 6 L 88 66"/>
+              <path class="d-out d-thin" d="M106 34 V 66 M122 46 V 66 M138 54 V 66 M154 60 V 66"/>
+              <path class="d-in" d="M88 66 V 6 L 196 6"/>
+            </svg>
+            <h3 class="title-3">Echo out</h3>
+            <p class="body-6 muted">The last beat repeats and fades away.</p>
+          </article>
+          <article class="kind">
+            <svg class="diagram" viewBox="0 0 200 72" role="img" aria-labelledby="d5-t d5-d">
+              <title id="d5-t">Cut on the beat</title>
+              <desc id="d5-d">The ending song stops and the next song starts at the same bar line.</desc>
+              <path class="d-out" d="M4 6 L 100 6 L 100 66"/>
+              <path class="d-in" d="M104 66 L 104 6 L 196 6"/>
+            </svg>
+            <h3 class="title-3">Cut on the beat</h3>
+            <p class="body-6 muted">A clean switch exactly on the bar line.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <h2 id="faq-title" class="heading-2 section-title">Questions</h2>
+        <dl class="faq">
+          <div class="qa">
+            <dt class="title-3">Which links work?</dt>
+            <dd class="body-3 muted">Links that start with youtube.com/watch, youtu.be or youtube.com/shorts. Each link is one song.</dd>
+          </div>
+          <div class="qa">
+            <dt class="title-3">Do I need to be online?</dt>
+            <dd class="body-3 muted">Only to download a song the first time. After that it is kept on your Mac, and previews and renders work offline.</dd>
+          </div>
+          <div class="qa">
+            <dt class="title-3">Will my songs be sped up?</dt>
+            <dd class="body-3 muted">Not unless you turn on Match tempos. Then songs within the limit you choose, 8% by default, are stretched to one shared tempo without changing their pitch.</dd>
+          </div>
+          <div class="qa">
+            <dt class="title-3">Why did my cut move a little?</dt>
+            <dd class="body-3 muted">Cuts move to the nearest bar line so the music never stops halfway through a beat. Set Snap cuts to Exact times to keep your numbers. If a cut lands in the wrong place in the bar, change Bar starts on for that song.</dd>
+          </div>
+          <div class="qa">
+            <dt class="title-3">Does it work with any song?</dt>
+            <dd class="body-3 muted">It works best with songs that keep a steady beat. When a song’s tempo drifts, the studio says its beat grid is unsure so you can set those cuts yourself.</dd>
+          </div>
+          <div class="qa">
+            <dt class="title-3">What do I get at the end?</dt>
+            <dd class="body-3 muted">A 320&nbsp;kbps MP3, a 24 bit WAV and a small file that records where every cut and fade sits, so you can rebuild the same mix later. Each song takes 15 to 20&nbsp;seconds to download and analyze the first time.</dd>
+          </div>
+          <div class="qa">
+            <dt class="title-3">Can I post the medley online?</dt>
+            <dd class="body-3 muted">The songs still belong to their rights holders. Check the song licenses and the rules of the platform before you publish a medley.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="close" aria-labelledby="close-title">
+      <div class="container">
+        <div class="close-inner">
+          <h2 id="close-title" class="heading-2">Make your first medley</h2>
+          <p class="lead muted">Nothing to sign up for. Your songs and mixes stay in the project folder on your Mac.</p>
+          <a class="btn btn-primary button-md" href="/studio/">Open the studio</a>
+        </div>
+        <footer class="footer">
+          <a class="brand title-4" href="/" translate="no"><img src="/favicon.svg" alt="" width="20" height="20"><span>Mashup Studio</span></a>
+          <nav class="footer-links" aria-label="Footer">
+            <a class="body-6" href="/studio/">Studio</a>
+            <a class="body-6" href="/privacy.html">Privacy</a>
+            <a class="body-6" href="/terms.html">Terms</a>
+          </nav>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script src="/landing.js"></script>
+</body>
+</html>

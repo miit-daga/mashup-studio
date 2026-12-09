@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+cache/
+output/
+.pytest_cache/
+# private, local-only files
+session_handover.md
+CLAUDE.md
+.claude/
+abc.text
+verify-in-browser.zip
+.DS_Store
+node_modules/
