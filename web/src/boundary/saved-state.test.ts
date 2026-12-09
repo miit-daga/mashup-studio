@@ -1,28 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SETTINGS, newRow } from "../ui/model";
-import { clearSaved, loadSaved, storeSaved } from "./saved-state";
-
-class MemoryStorage implements Storage {
-  private readonly items = new Map<string, string>();
-  get length(): number {
-    return this.items.size;
-  }
-  clear(): void {
-    this.items.clear();
-  }
-  getItem(key: string): string | null {
-    return this.items.get(key) ?? null;
-  }
-  key(index: number): string | null {
-    return [...this.items.keys()][index] ?? null;
-  }
-  removeItem(key: string): void {
-    this.items.delete(key);
-  }
-  setItem(key: string, value: string): void {
-    this.items.set(key, value);
-  }
-}
+import { clearSaved, helperRemembered, loadSaved, rememberHelper, storeSaved } from "./saved-state";
+import { MemoryStorage } from "./test-support/memory-storage";
 
 describe("saved studio state", () => {
   it("starts with two empty songs and the default settings", () => {
@@ -58,5 +37,24 @@ describe("saved studio state", () => {
     storeSaved(loadSaved(storage), storage);
     clearSaved(storage);
     expect(storage).toHaveLength(0);
+  });
+});
+
+describe("remembered helper", () => {
+  it("is not remembered on a new computer", () => {
+    expect(helperRemembered(new MemoryStorage())).toBe(false);
+  });
+
+  it("is remembered once it has answered", () => {
+    const storage = new MemoryStorage();
+    rememberHelper(storage);
+    expect(helperRemembered(storage)).toBe(true);
+  });
+
+  it("survives starting over", () => {
+    const storage = new MemoryStorage();
+    rememberHelper(storage);
+    clearSaved(storage);
+    expect(helperRemembered(storage)).toBe(true);
   });
 });

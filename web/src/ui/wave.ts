@@ -11,6 +11,17 @@ export interface WaveInput {
   readonly playhead: number | null;
 }
 
+/** The part of a 2D canvas context the waveform draws with. */
+interface Painter {
+  fillStyle: string | CanvasGradient | CanvasPattern;
+  fillRect: (x: number, y: number, w: number, h: number) => void;
+}
+
+interface Size {
+  readonly w: number;
+  readonly h: number;
+}
+
 function context(
   canvas: HTMLCanvasElement,
 ): { ctx: CanvasRenderingContext2D; w: number; h: number } | null {
@@ -31,11 +42,7 @@ function section(input: WaveInput): readonly [number, number] | null {
   return a !== null && b !== null && b > a ? [a, b] : null;
 }
 
-function drawPeaks(
-  ctx: CanvasRenderingContext2D,
-  input: WaveInput,
-  size: { w: number; h: number },
-): void {
+function drawPeaks(ctx: Painter, input: WaveInput, size: Size): void {
   const { peaks, peaksPerSecond, duration } = input.analysis;
   const span = section(input);
   const x = (t: number): number => (t / duration) * size.w;
@@ -52,8 +59,12 @@ function drawPeaks(
 
 export function drawWave(canvas: HTMLCanvasElement, input: WaveInput): void {
   const target = context(canvas);
-  if (target === null) return;
-  const { ctx, w, h } = target;
+  if (target !== null) paintWave(target.ctx, target, input);
+}
+
+/** Draws the waveform into a `size.w` by `size.h` area of `ctx`. */
+export function paintWave(ctx: Painter, size: Size, input: WaveInput): void {
+  const { w, h } = size;
   const { duration, beats } = input.analysis;
   const x = (t: number): number => (t / duration) * w;
   const span = section(input);
@@ -64,7 +75,7 @@ export function drawWave(canvas: HTMLCanvasElement, input: WaveInput): void {
   ctx.fillStyle = "rgba(255,255,255,0.06)";
   const phase = input.plan?.barPhase ?? input.analysis.downbeatPhase;
   for (let k = phase; k < beats.length; k += 4) ctx.fillRect(Math.round(x(beats[k] ?? 0)), 0, 1, h);
-  drawPeaks(ctx, input, { w, h });
+  drawPeaks(ctx, input, size);
   ctx.fillStyle = "#f0efea";
   for (const t of [parseTime(input.row.start), parseTime(input.row.end)]) {
     if (t === null) continue;

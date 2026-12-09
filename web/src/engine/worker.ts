@@ -90,7 +90,7 @@ function handle(message: ToWorker): void {
 }
 
 // eslint-disable-next-line sonarjs/post-message -- a dedicated worker only receives messages from the page that created it
-self.addEventListener("message", (event) => {
+self.addEventListener("message", (event: MessageEvent<Parameters<typeof parseToWorker>[0]>) => {
   const message = parseToWorker(event.data);
   if (message === null) return;
   try {

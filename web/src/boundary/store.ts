@@ -45,7 +45,7 @@ export async function saveSongFile(id: string, file: Blob): Promise<void> {
 const asBlob = (value: unknown): Blob | null => (value instanceof Blob ? value : null);
 
 export async function loadSongFile(id: string): Promise<Blob | null> {
-  const request = await open().then((db) =>
+  const request: IDBRequest<Parameters<typeof asBlob>[0]> = await open().then((db) =>
     db.transaction(STORE, "readonly").objectStore(STORE).get(id),
   );
   return new Promise((resolve, reject) => {

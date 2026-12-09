@@ -14,22 +14,33 @@ export interface Rendered {
   readonly peakDb: number;
 }
 
+/** What the studio needs from the audio engine; `EngineClient` runs it in a worker. */
+export interface Engine {
+  load: (id: string, audio: Stereo, progress?: Progress) => Promise<Analysis>;
+  drop: (id: string) => void;
+  plan: (project: ProjectInput) => Promise<Plan>;
+  render: (project: ProjectInput, preview: number | null, progress?: Progress) => Promise<Rendered>;
+}
+
 interface Pending {
   readonly resolve: (message: FromWorker) => void;
   readonly reject: (error: Error) => void;
   readonly progress: Progress | undefined;
 }
 
-export class EngineClient {
+export class EngineClient implements Engine {
   private readonly worker: Worker;
   private readonly pending = new Map<number, Pending>();
   private nextId = 1;
 
   constructor(scriptUrl: string) {
     this.worker = new Worker(scriptUrl, { type: "module" });
-    this.worker.addEventListener("message", (event) => {
-      this.receive(parseFromWorker(event.data));
-    });
+    this.worker.addEventListener(
+      "message",
+      (event: MessageEvent<Parameters<typeof parseFromWorker>[0]>) => {
+        this.receive(parseFromWorker(event.data));
+      },
+    );
   }
 
   private receive(message: FromWorker | null): void {

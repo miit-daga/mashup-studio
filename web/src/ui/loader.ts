@@ -1,5 +1,5 @@
 import { decodeAudio } from "../boundary/decode";
-import type { EngineClient } from "../boundary/engine-client";
+import type { Engine } from "../boundary/engine-client";
 import { fetchFromYouTube, helperAvailable } from "../boundary/helper";
 import { reportError } from "../boundary/log";
 import { rememberHelper } from "../boundary/saved-state";
@@ -23,7 +23,7 @@ function titleFromFileName(name: string): string {
 export class Loader {
   constructor(
     private readonly studio: Studio,
-    private readonly engine: EngineClient,
+    private readonly engine: Engine,
   ) {}
 
   private indexOf(key: string): number {

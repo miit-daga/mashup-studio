@@ -1,4 +1,4 @@
-import type { EngineClient, Rendered } from "../boundary/engine-client";
+import type { Engine, Rendered } from "../boundary/engine-client";
 import { helperAvailable } from "../boundary/helper";
 import { reportError } from "../boundary/log";
 import { clearSaved, helperRemembered, storeSaved } from "../boundary/saved-state";
@@ -34,7 +34,7 @@ export class App {
 
   constructor(
     private readonly studio: Studio,
-    private readonly engine: EngineClient,
+    private readonly engine: Engine,
     private readonly loader: Loader,
   ) {}
 

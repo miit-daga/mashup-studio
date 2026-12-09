@@ -26,3 +26,5 @@ coverage.json
 coverage.xml
 .stryker-tmp*/
 coverage-*/
+.vercel
+.env*
