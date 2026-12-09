@@ -4,15 +4,16 @@ pre-commit:
   parallel: false
   commands:
     biome:
-      glob: "*.{ts,mjs,cjs,json,jsonc,css}"
-      run: npx biome check --write --no-errors-on-unmatched {staged_files}
+      glob: "*.{ts,tsx,mjs,cjs,json,jsonc,css}"
+      run: npx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
       stage_fixed: true
     eslint:
-      glob: "*.{ts,mjs,cjs}"
-      run: npx eslint --max-warnings 0 {staged_files}
+      glob: "*.{ts,tsx,mjs,cjs}"
+      # Third-party component folders are ignored by the config; don't warn when they are staged.
+      run: npx eslint --max-warnings 0 --no-warn-ignored {staged_files}
     stylelint:
       glob: "*.css"
-      run: npx stylelint {staged_files}
+      run: npx stylelint --allow-empty-input {staged_files}
     ruff-format:
       glob: "*.py"
       exclude: "^tools/quality/"
