@@ -1,7 +1,9 @@
 "use client";
 
+import { useContext } from "react";
 import { Button } from "@/components/glass/button";
 import type { Row } from "@/lib/studio/model";
+import { type CardDrag, CardDragContext } from "./drag-kit";
 import { ADD_SONG_ID, colorOf, ICON_BUTTON, Icon } from "./look";
 import { type RuntimeView, selectRuntime } from "./selectors";
 import { useController, useStudioOf } from "./use-studio";
@@ -48,12 +50,33 @@ interface SongHeadProps {
   readonly total: number;
 }
 
+/** The grip a song is dragged by; Space picks it up from the keyboard. */
+function DragHandle({
+  setHandle,
+  attributes,
+  listeners,
+  number,
+}: Omit<CardDrag, "setNode"> & { readonly number: string }) {
+  return (
+    <Button
+      size="sm"
+      ref={setHandle}
+      className={`${ICON_BUTTON} cursor-grab touch-manipulation`}
+      {...attributes}
+      {...listeners}
+      aria-label={`Drag to reorder song ${number}`}
+    >
+      <Icon name="grip" />
+    </Button>
+  );
+}
+
 /** Move up, move down and remove, each named with the song's number. */
 function SongMoves({ row, index, total }: SongHeadProps) {
   const controller = useController();
   const number = String(index + 1);
   return (
-    <div className="flex shrink-0 gap-1">
+    <div className="ms-auto flex shrink-0 gap-1">
       <Button
         size="sm"
         className={ICON_BUTTON}
@@ -95,29 +118,43 @@ function SongMoves({ row, index, total }: SongHeadProps) {
   );
 }
 
-/** The song's number in its colour, its name or status, and the move and remove buttons. */
+/**
+ * The drag handle, the song's number in its colour, its name or status, and the move and remove
+ * buttons, which wrap below the name on narrow screens.
+ */
 export function SongHead({ row, index, total }: SongHeadProps) {
   const runtime = useStudioOf(selectRuntime, row.key);
+  const drag = useContext(CardDragContext);
   const number = String(index + 1);
   const problem = runtime.status === "error" || runtime.status === "missing";
   const quiet = runtime.status !== "ready";
   return (
-    <div className="flex items-center gap-3">
-      <span
-        aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-pill text-title-4 text-ground"
-        style={{ background: colorOf(index) }}
-      >
-        {number}
-      </span>
-      <h3
-        id={`${row.key}-title`}
-        className={`min-w-0 flex-1 text-title-3 break-words ${problem ? "text-danger" : ""} ${quiet && !problem ? "text-muted" : ""}`}
-        data-song-title
-      >
-        <span className="sr-only">Song {number}: </span>
-        {statusText(runtime, row.title)}
-      </h3>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div ref={drag?.setNode} className="flex min-w-[min(100%,14rem)] flex-1 items-center gap-3">
+        {drag === null ? null : (
+          <DragHandle
+            setHandle={drag.setHandle}
+            attributes={drag.attributes}
+            listeners={drag.listeners}
+            number={number}
+          />
+        )}
+        <span
+          aria-hidden
+          className="grid size-8 shrink-0 place-items-center rounded-pill text-title-4 text-ground"
+          style={{ background: colorOf(index) }}
+        >
+          {number}
+        </span>
+        <h3
+          id={`${row.key}-title`}
+          className={`min-w-0 flex-1 text-title-3 break-words ${problem ? "text-danger" : ""} ${quiet && !problem ? "text-muted" : ""}`}
+          data-song-title
+        >
+          <span className="sr-only">Song {number}: </span>
+          {statusText(runtime, row.title)}
+        </h3>
+      </div>
       <p role="status" className="sr-only">
         {announcement(runtime, row, number)}
       </p>

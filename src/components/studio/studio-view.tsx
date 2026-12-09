@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { type DragKit, DragKitContext } from "./drag-kit";
+import { MedleyPanel } from "./medley-panel";
 import { MixBar } from "./mix-bar";
 import { OrderPanel } from "./order-panel";
 import { PlanNotice } from "./plan-notice";
@@ -12,8 +14,14 @@ import type { StudioController } from "./studio-controller";
 import { StudioHeader } from "./studio-header";
 import { StudioContext } from "./use-studio";
 
+interface StudioViewProps {
+  readonly controller: StudioController;
+  /** Drag and drop for the song list; without it songs move with their buttons only. */
+  readonly dragKit?: DragKit | null;
+}
+
 /** The whole studio page for one controller: header, songs, settings, mix bar and dialogs. */
-export function StudioView({ controller }: { readonly controller: StudioController }) {
+export function StudioView({ controller, dragKit = null }: StudioViewProps) {
   useEffect(() => {
     controller.start();
     return () => {
@@ -33,8 +41,11 @@ export function StudioView({ controller }: { readonly controller: StudioControll
           </h2>
           <SharePanel />
           <PlanNotice />
+          <MedleyPanel />
           <OrderPanel />
-          <SongList />
+          <DragKitContext value={dragKit}>
+            <SongList />
+          </DragKitContext>
         </section>
         <SettingsPanel />
       </main>

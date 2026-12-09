@@ -3,6 +3,7 @@ import {
   buildProject,
   DEFAULT_SETTINGS,
   DEFAULT_TRANSITION,
+  fillEmptyTimes,
   fitTransitions,
   formatTime,
   moveItem,
@@ -126,5 +127,50 @@ describe("buildProject", () => {
   it("names the first song with a missing time", () => {
     const broken = { ...saved, rows: [row("a", "0:00", "0:55"), row("b", "1:00", "")] };
     expect(buildProject(broken, () => true)).toEqual({ problem: { kind: "times", row: 1 } });
+  });
+});
+
+describe("fillEmptyTimes", () => {
+  const song = { duration: 200, highlight: { start: 62.5, end: 95 } };
+  const noPart = { duration: 40, highlight: null };
+
+  it("fills both times with the suggested part", () => {
+    expect(fillEmptyTimes({ start: "", end: " " }, song)).toEqual({
+      start: "1:02.50",
+      end: "1:35.00",
+      suggested: true,
+    });
+  });
+
+  it("leaves times that are set alone", () => {
+    expect(fillEmptyTimes({ start: "0:10", end: "soon" }, song)).toBeNull();
+  });
+
+  it.each([
+    ["the part's start before an end that is set", { start: "", end: "2:00" }, "1:02.50", "2:00"],
+    ["0:00 when the part starts after the end", { start: "", end: "0:30" }, "0:00.00", "0:30"],
+    ["0:00 when the end is not a time", { start: "", end: "soon" }, "0:00.00", "soon"],
+    ["the part's end after a start that is set", { start: "0:30", end: "" }, "0:30", "1:35.00"],
+    ["a minute after a start past the part", { start: "1:40", end: "" }, "1:40", "2:40.00"],
+    ["the part's end when the start is not a time", { start: "x", end: "" }, "x", "1:35.00"],
+  ])("fills one empty time: %s", (_, times, start, end) => {
+    expect(fillEmptyTimes(times, song)).toMatchObject({ start, end });
+  });
+
+  it("marks only times from the suggested part as suggested", () => {
+    expect(fillEmptyTimes({ start: "", end: "0:30" }, song)?.suggested).toBe(false);
+    expect(fillEmptyTimes({ start: "1:40", end: "" }, song)?.suggested).toBe(false);
+    expect(fillEmptyTimes({ start: "", end: "2:00" }, song)?.suggested).toBe(true);
+  });
+
+  it("takes the first minute, or the whole of a shorter song, without a suggested part", () => {
+    expect(fillEmptyTimes({ start: "", end: "" }, noPart)).toEqual({
+      start: "0:00.00",
+      end: "0:40.00",
+      suggested: false,
+    });
+    expect(fillEmptyTimes({ start: "", end: "" }, { duration: 300, highlight: null })?.end).toBe(
+      "1:00.00",
+    );
   });
 });

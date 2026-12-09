@@ -29,14 +29,19 @@ describe("Studio page", () => {
 
   it("opens the studio with two empty songs on a first visit", async () => {
     vi.stubGlobal("localStorage", new MemoryStorage());
-    render(
-      <StudioLayout>
-        <StudioPage />
-      </StudioLayout>,
-    );
+    // The studio draws once drag and drop, a chunk of its own, has arrived.
+    await act(async () => {
+      render(
+        <StudioLayout>
+          <StudioPage />
+        </StudioLayout>,
+      );
+      await import("./song-drag");
+    });
     // The toaster loads after the page; let it arrive before the test ends.
     await act(() => import("@/components/glass/toast"));
     expect(screen.getAllByRole("article")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Drag to reorder song 1" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 2, name: "Mix settings" })).toBeTruthy();
     expect(screen.getByRole("contentinfo", { name: "Mix" })).toBeTruthy();
   });

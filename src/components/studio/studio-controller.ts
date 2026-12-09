@@ -17,6 +17,7 @@ import {
 } from "@/lib/studio/model";
 import { Studio } from "@/lib/studio/studio";
 import type { StudioHost } from "./host";
+import { MedleyFlow } from "./medley-flow";
 import { MixOutput } from "./mix-output";
 import { OrderFlow } from "./order-flow";
 import { SectionPlayer } from "./section-player";
@@ -24,7 +25,7 @@ import { ShareFlow } from "./share-flow";
 
 /**
  * The studio without its views: the saved songs and settings (`Studio`), the engine, playback,
- * rendering, the suggested order and shared links. Views subscribe and call its methods; it
+ * rendering, the suggested order, Make my medley and shared links. Views subscribe and call its methods; it
  * tells them when anything changed.
  */
 
@@ -48,6 +49,7 @@ export class StudioController {
   readonly section: SectionPlayer;
   readonly output: MixOutput;
   readonly order: OrderFlow;
+  readonly medley: MedleyFlow;
   readonly share: ShareFlow;
   /** Start over was pressed once and waits for the second press. */
   resetArmed = false;
@@ -86,6 +88,7 @@ export class StudioController {
     this.section = new SectionPlayer(host.emit);
     this.output = new MixOutput(host);
     this.order = new OrderFlow(this.studio, host.stopAll, host.emit);
+    this.medley = new MedleyFlow(host, this.output);
     this.share = new ShareFlow(host, this.loader);
     this.studio.onChange(() => {
       this.changed();
@@ -109,6 +112,7 @@ export class StudioController {
       storeSaved(this.studio.saved);
     }
     this.order.sync();
+    this.medley.sync();
     this.schedulePlan();
     this.emit();
   }
