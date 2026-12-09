@@ -1,0 +1,36 @@
+rules:
+  - id: no-logic-in-tests
+    languages: [python]
+    severity: ERROR
+    message: No if/for/while in a test body. Use pytest.mark.parametrize or a second test.
+    paths: { include: ["/tests"] }
+    patterns:
+      - pattern-inside: |
+          def $TEST(...):
+            ...
+      - metavariable-regex: { metavariable: $TEST, regex: ^test_ }
+      - pattern-either:
+          - pattern: "if $COND:\n  ..."
+          - pattern: "for $X in $ITER:\n  ..."
+          - pattern: "while $COND:\n  ..."
+  - id: test-must-assert
+    languages: [python]
+    severity: ERROR
+    message: Test has no assert and no pytest.raises, so it checks nothing.
+    paths: { include: ["/tests"] }
+    patterns:
+      - pattern: |
+          def $TEST(...):
+            ...
+      - metavariable-regex: { metavariable: $TEST, regex: ^test_ }
+      - pattern-not: |
+          def $TEST(...):
+            ...
+            assert $X
+            ...
+      - pattern-not: |
+          def $TEST(...):
+            ...
+            with pytest.raises(...):
+              ...
+            ...

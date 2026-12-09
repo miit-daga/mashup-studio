@@ -1,32 +1,146 @@
 [project]
-name = "mashup"
-version = "0.1.0"
-description = "Local YouTube medley builder with DJ-style transitions"
+name = "mashup-helper"
+version = "1.0.0"
+description = "Local helper that downloads YouTube audio for the Mashup Studio web app"
+readme = "README.md"
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.166.0",
-    "librosa>=1.0.1",
-    "numpy>=2.5.5",
-    "pedalboard>=0.9.26",
-    "pyloudnorm>=0.2.0",
-    "scipy>=1.18.1",
-    "soundfile>=0.14.0",
+    "pydantic>=2.14.4",
+    "starlette>=1.10.0",
     "uvicorn[standard]>=0.56.0",
     "yt-dlp[default]>=2026.12.6",
 ]
 
 [project.scripts]
-mashup = "mashup.server:main"
+mashup-helper = "mashup_helper.cli:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["mashup"]
+packages = ["mashup_helper"]
 
 [dependency-groups]
 dev = [
-    "matplotlib>=3.11.2",
-    "pytest>=9.2.0",
+    "basedpyright>=1.40.2",
+    "complexipy>=9.0.0",
+    "deptry>=0.25.1",
+    "diff-cover>=12.0.0",
+    "httpx2>=2.18.1",
+    "lizard>=1.26.1",
+    "multimetric>=2.4.5",
+    "mutmut>=3.10.0",
+    "pre-commit>=4.7.0",
+    "pylint>=4.1.0",
+    "pytest>=9.0.0",
+    "pytest-cov>=7.0.0",
+    "radon>=6.0.1",
+    "ruff>=0.17.0",
+    "semgrep>=1.180.0",
+    "vulture>=2.16",
 ]
+
+[tool.ruff]
+line-length = 100
+src = ["mashup_helper", "tests"]
+extend-exclude = ["tools/quality", "mashup", "scripts", "tests/synth.py", "tests/test_pipeline.py", "tests/conftest.py"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "D1",      # missing docstrings: names carry meaning; required docstrings breed narration
+  "D203",    # conflicts with D211
+  "D213",    # conflicts with D212
+  "COM812",  # conflicts with the formatter
+  "CPY001",  # no copyright headers in this project
+]
+preview = true
+explicit-preview-rules = true
+extend-select = ["PLR1702", "PLR0916", "PLR0904"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 21
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-positional-args = 5
+max-branches = 21
+max-statements = 60
+max-nested-blocks = 3
+max-bool-expr = 4
+max-public-methods = 20
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"typing.Any".msg = "No Any. Parse at the boundary into a real type."
+"typing.cast".msg = "cast() is an unchecked claim. Narrow with isinstance or a schema."
+"requests".msg = "The helper makes no HTTP calls of its own; downloads go through yt-dlp."
+"httpx".msg = "The helper makes no HTTP calls of its own; downloads go through yt-dlp."
+"logging.getLogger".msg = "The helper logs only through uvicorn's access log."
+
+[tool.complexipy]
+paths = ["mashup_helper"]
+max-complexity-allowed = 21
+
+[tool.basedpyright]
+include = ["mashup_helper", "tests/test_helper_youtube.py", "tests/test_helper_app.py"]
+pythonVersion = "3.12"
+typeCheckingMode = "recommended"
+
+[tool.pylint.main]
+jobs = 0
+
+[tool.pylint."messages control"]
+disable = ["all"]
+enable = ["too-many-lines", "duplicate-code"]
+
+[tool.pylint.format]
+max-module-lines = 499
+
+[tool.pylint.similarities]
+min-similarity-lines = 6
+ignore-imports = true
+ignore-signatures = true
+
+[tool.vulture]
+paths = ["mashup_helper", "tests/test_helper_youtube.py", "tests/test_helper_app.py"]
+min_confidence = 60
+ignore_names = ["model_config", "health", "fetch", "job", "audio", "dispatch"]
+
+[tool.deptry]
+known_first_party = ["mashup_helper"]
+# Only the helper package ships; tools/quality runs through `uv run --with`, web/ is the site.
+extend_exclude = ["^tools/", "^web/", "^static/", "^node_modules/", "^mashup/", "^scripts/"]
+
+[tool.deptry.per_rule_ignores]
+# yt-dlp runs as `python -m yt_dlp` in a subprocess, so no import of it exists to find.
+DEP002 = ["yt-dlp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config", "-ra"]
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["mashup_helper"]
+
+[tool.coverage.report]
+fail_under = 70
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "@overload"]
+
+[tool.mutmut]
+source_paths = ["mashup_helper"]
+pytest_add_cli_args_test_selection = ["tests/test_helper_youtube.py", "tests/test_helper_app.py"]
+mutate_only_covered_lines = true
