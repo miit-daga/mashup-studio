@@ -97,7 +97,7 @@ export function MixMap({
       {songs.map((song) => (
         <span
           key={song.index}
-          className="absolute -translate-y-full pb-1 font-mono text-[12px] leading-4 tracking-[0.04em] whitespace-nowrap text-faint"
+          className="absolute -translate-y-full pb-1 font-mono text-[12px] leading-4 tracking-[0.04em] whitespace-nowrap text-muted"
           style={{ left: `${String(song.left)}%`, top: `${String(song.top)}%` }}
         >
           {song.index + 1}

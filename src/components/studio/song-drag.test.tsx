@@ -97,6 +97,17 @@ describe("Dragging songs into a new order", () => {
     expect(loadSaved().rows.map((row) => row.key)).toEqual([keys[1], keys[2], keys[0]]);
   });
 
+  it("counts every arrow press even when they come faster than the page can scroll", async () => {
+    const { studio, keys } = await openReady(3);
+    layOutCards();
+    await press("Space", 0);
+    fireEvent.keyDown(handle(0), { code: "ArrowDown", key: "ArrowDown" });
+    fireEvent.keyDown(handle(0), { code: "ArrowDown", key: "ArrowDown" });
+    await press("Space", 0);
+    expect(await screen.findByText("Dropped at position 3.")).toBeTruthy();
+    expect(order(studio)).toEqual([keys[1], keys[2], keys[0]]);
+  });
+
   it("marks the place above a song when one is dragged up to it", async () => {
     await openReady(3);
     layOutCards();

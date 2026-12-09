@@ -48,21 +48,33 @@ const STEPS: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 };
 
 /**
  * Up and down arrows move the dragged song one place at a time: its copy jumps to the middle of
- * the next card above or below, whatever the cards' heights. Other keys do nothing.
+ * the next card above or below, whatever the cards' heights. Other keys do nothing. Each step
+ * starts from the card the last step aimed at, not from the card the copy is over: that one only
+ * updates once the page has scrolled the copy into view, so quick presses would repeat a step.
  */
-const stepToNextSong: KeyboardCoordinateGetter = (event, { context, currentCoordinates }) => {
-  const step = STEPS[event.code];
-  const { active, over, collisionRect, droppableRects } = context;
-  if (step === undefined || active === null || collisionRect === null) return undefined;
-  event.preventDefault();
-  const order = [...droppableRects.entries()]
-    .sort(([, a], [, b]) => a.top - b.top)
-    .map(([id]) => id);
-  const next = order[order.indexOf(over?.id ?? active.id) + step];
-  const target = next === undefined ? undefined : droppableRects.get(next);
-  if (target === undefined) return undefined;
-  return { x: currentCoordinates.x, y: target.top + (target.height - collisionRect.height) / 2 };
-};
+function makeStepper() {
+  let aim: UniqueIdentifier | null = null;
+  const getter: KeyboardCoordinateGetter = (event, { context, currentCoordinates }) => {
+    const step = STEPS[event.code];
+    const { active, over, collisionRect, droppableRects } = context;
+    if (step === undefined || active === null || collisionRect === null) return undefined;
+    event.preventDefault();
+    const order = [...droppableRects.entries()]
+      .sort(([, a], [, b]) => a.top - b.top)
+      .map(([id]) => id);
+    const next = order[order.indexOf(aim ?? over?.id ?? active.id) + step];
+    const target = next === undefined ? undefined : droppableRects.get(next);
+    if (next === undefined || target === undefined) return undefined;
+    aim = next;
+    return { x: currentCoordinates.x, y: target.top + (target.height - collisionRect.height) / 2 };
+  };
+  return {
+    getter,
+    reset: (): void => {
+      aim = null;
+    },
+  };
+}
 
 const DRAG_INSTRUCTIONS: ScreenReaderInstructions = {
   draggable:
@@ -139,10 +151,11 @@ function DragCopy({ songKey }: { readonly songKey: string }) {
 function DragList({ children }: { readonly children: ReactNode }) {
   const controller = useController();
   const reduced = useReducedMotion();
+  const [stepper] = useState(makeStepper);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: stepToNextSong }),
+    useSensor(KeyboardSensor, { coordinateGetter: stepper.getter }),
   );
   const [state, setState] = useState<DragState | null>(null);
   const announcements = useMemo(() => dragAnnouncements(controller), [controller]);
@@ -152,16 +165,19 @@ function DragList({ children }: { readonly children: ReactNode }) {
       collisionDetection={closestCenter}
       accessibility={{ announcements, screenReaderInstructions: DRAG_INSTRUCTIONS }}
       onDragStart={({ active }) => {
+        stepper.reset();
         setState({ active: String(active.id), over: String(active.id) });
       }}
       onDragOver={({ active, over }) => {
         setState({ active: String(active.id), over: over === null ? null : String(over.id) });
       }}
       onDragEnd={(event) => {
+        stepper.reset();
         setState(null);
         drop(controller, event);
       }}
       onDragCancel={() => {
+        stepper.reset();
         setState(null);
       }}
     >
