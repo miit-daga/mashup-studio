@@ -346,8 +346,3 @@
 .stage-sub {
   margin-top: var(--s-8);
 }
-
-.inline-link {
-  color: var(--text);
-  text-underline-offset: 3px;
-}
