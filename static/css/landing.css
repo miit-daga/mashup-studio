@@ -338,3 +338,11 @@
 .qa dd {
   max-width: 60ch;
 }
+
+.shot-caption {
+  padding: var(--s-12) var(--s-8) var(--s-4);
+}
+
+.stage-sub {
+  margin-top: var(--s-8);
+}
