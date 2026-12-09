@@ -58,7 +58,7 @@
     "py:full": "make -s py-full",
     "quality:fast": "npm run format:check && npm run lint && npm run lint:css && npm run typecheck && npm run budgets && npm test && npm run py:fast",
     "quality": "npm run quality:fast && npm run typecov && npm run deadcode && npm run dupes && npm run arch && npm run coverage && npm run diffcov && npm run metrics && npm run crap && npm run size && npm run py:full && npm run mutation",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install || echo \"lefthook: no git checkout here, hooks not installed\""
   },
   "typeCoverage": {
     "atLeast": 100,
