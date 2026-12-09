@@ -36,6 +36,12 @@ const field = (label: string): HTMLInputElement => {
   return input;
 };
 
+function audioElement(): HTMLAudioElement {
+  const audio = document.querySelector("audio");
+  if (audio === null) throw new Error("no audio element");
+  return audio;
+}
+
 function type(label: string, value: string): void {
   fireEvent.input(field(label), { target: { value } });
 }
@@ -145,5 +151,25 @@ describe("audio cutter", () => {
     });
     await screen.findByText("second.mp3");
     expect(engine.drop).toHaveBeenCalledWith(engine.load.mock.calls[0]?.[0]);
+  });
+
+  it("turns Play the cut into Stop while something plays", async () => {
+    await openSong();
+    const audio = audioElement();
+    const pause = vi.spyOn(audio, "pause").mockImplementation(() => undefined);
+    fireEvent.play(audio);
+    fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+    expect(pause).toHaveBeenCalled();
+    fireEvent.ended(audio);
+    expect(screen.getByRole("button", { name: "Play the cut" })).toBeTruthy();
+  });
+
+  it("listens to the original from a tap on the waveform", async () => {
+    await openSong();
+    const canvas = screen.getByRole("img", { name: /Waveform/ });
+    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 300, 100));
+    fireEvent.pointerDown(canvas, { clientX: 150 });
+    fireEvent.pointerUp(canvas, { clientX: 150 });
+    expect(play).toHaveBeenCalledOnce();
   });
 });

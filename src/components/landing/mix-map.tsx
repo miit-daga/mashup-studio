@@ -116,13 +116,15 @@ export function MixTable({ data }: { readonly data: Medley | null }) {
         </tr>
       </thead>
       <tbody>
-        {data?.songs.map((song) => (
-          <tr key={song.title}>
-            <td>{song.title}</td>
-            <td>{`${formatTime(song.start)} to ${formatTime(song.end)}`}</td>
-            <td>{`${formatTime(song.on)} to ${formatTime(song.off)}`}</td>
-          </tr>
-        ))}
+        {data?.songs
+          .filter((song) => song.gain.some((gain) => gain > 0))
+          .map((song) => (
+            <tr key={song.title}>
+              <td>{song.title}</td>
+              <td>{`${formatTime(song.start)} to ${formatTime(song.end)}`}</td>
+              <td>{`${formatTime(song.on)} to ${formatTime(song.off)}`}</td>
+            </tr>
+          ))}
       </tbody>
     </table>
   );
