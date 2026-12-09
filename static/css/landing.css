@@ -362,6 +362,32 @@
   text-underline-offset: 3px;
 }
 
+/* ------------------------------------------------------------ maker */
+
+.maker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+  max-width: 60ch;
+  padding: var(--s-32) 0;
+  border-top: 1px solid var(--line);
+}
+
+.maker-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-16);
+  margin-top: var(--s-4);
+}
+
+.maker-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  text-underline-offset: 3px;
+}
+
 /* ------------------------------------------------------------ responsive */
 
 /* Kept last so these win over the desktop rules above (same specificity, later in the cascade). */

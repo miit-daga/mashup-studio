@@ -188,6 +188,17 @@
   text-decoration: none;
 }
 
+/* The copyright line takes its own row under the brand and links. */
+.footer-copy {
+  flex-basis: 100%;
+  color: var(--faint);
+}
+
+.footer-copy a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .footer-links a {
     transition: color 150ms ease;
