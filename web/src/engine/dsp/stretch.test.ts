@@ -46,6 +46,14 @@ describe("stretch", () => {
     expect(dominantHz(out.left.subarray(SR / 2, SR / 2 + 8192))).toBeCloseTo(hz, -1);
   });
 
+  it("slows a 440 Hz tone to 80% for practice: 1 / 0.8 times as long, same pitch", () => {
+    const tone = sine(440, 3);
+    const slow = stretch(tone, 0.8, 0);
+    expect(slow.left).toHaveLength(Math.round(tone.left.length / 0.8));
+    expect(dominantHz(slow.left.subarray(SR / 2, SR / 2 + 8192))).toBeCloseTo(440, -1);
+    expect(rms(slow, 0.5, 3.2) / rms(tone, 0.5, 2.5)).toBeCloseTo(1, 1);
+  });
+
   it("resamples by reading faster", () => {
     const ramp = {
       left: Float32Array.from([0, 1, 2, 3, 4, 5, 6, 7]),

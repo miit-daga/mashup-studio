@@ -68,6 +68,8 @@ export const toWorker = z.discriminatedUnion("type", [
     requestId: z.number(),
     project: projectSchema,
     preview: z.nullable(z.int().check(z.nonnegative())),
+    /** Practice copy: the finished master slowed to this speed, pitch kept. Omitted = 1. */
+    speed: z.optional(z.number().check(z.minimum(0.5), z.maximum(1))),
   }),
 ]);
 export type ToWorker = z.infer<typeof toWorker>;
