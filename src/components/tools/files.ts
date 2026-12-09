@@ -11,7 +11,7 @@ const AUDIO_NAME = /\.(?:mp3|m4a|aac|wav|aif|aiff|ogg|oga|opus|flac|webm)$/i;
 /** What the file inputs accept, as the old pages did. */
 export const AUDIO_ACCEPT = "audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac";
 
-export const isAudio = (file: File): boolean =>
+const isAudio = (file: File): boolean =>
   file.type.startsWith("audio/") || AUDIO_NAME.test(file.name);
 
 /** The audio files among `files`; only the first one when the tool takes one file. */

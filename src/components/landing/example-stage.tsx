@@ -180,7 +180,7 @@ export function ExampleStage() {
                 follow the mix.
               </p>
             </div>
-            <div className="flex shrink-0 items-center gap-4">
+            <div className="flex shrink-0 flex-wrap items-center gap-4">
               <GlassPlayButton
                 aria-label={name}
                 aria-busy={player.state === "loading"}

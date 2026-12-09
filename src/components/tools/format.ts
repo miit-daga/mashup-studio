@@ -65,7 +65,7 @@ export interface CutForm {
   readonly fadeOut: string;
 }
 
-export interface CutTimes {
+interface CutTimes {
   readonly start: number;
   readonly end: number;
   readonly fadeIn: number;

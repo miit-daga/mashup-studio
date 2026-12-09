@@ -84,7 +84,7 @@ export function describe(data: Medley, t: number): Caption {
 }
 
 export const LANES = [100, 260] as const;
-export const AMP = 64;
+const AMP = 64;
 export const VIEW = { width: 1200, height: 360 } as const;
 
 export const gainY = (lane: number, gain: number): number => lane - 18 - gain * (AMP + 4);

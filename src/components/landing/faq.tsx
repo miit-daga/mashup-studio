@@ -6,7 +6,7 @@ import { Reveal } from "./reveal";
 const NBSP = String.fromCharCode(160);
 
 /** The landing page's questions, word for word as in its FAQPage data. */
-export const HOME_QUESTIONS: readonly Question[] = [
+const HOME_QUESTIONS: readonly Question[] = [
   {
     question: "What can I add?",
     answer:

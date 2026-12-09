@@ -3,7 +3,7 @@ import type { ExportFormat, ExportJob } from "@/engine/tools";
 import type { Analysis, Progress, Stereo } from "@/engine/types";
 
 /** What the tool pages need from the audio engine; `EngineClient` runs it in a worker. */
-export interface ToolEngine {
+interface ToolEngine {
   load: (id: string, audio: Stereo, progress?: Progress) => Promise<Analysis>;
   drop: (id: string) => void;
   exportAudio: (job: ExportJob, format: ExportFormat, progress?: Progress) => Promise<Exported>;
