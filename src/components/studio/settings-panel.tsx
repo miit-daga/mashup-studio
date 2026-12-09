@@ -148,7 +148,11 @@ export function SettingsPanel() {
   const settings = useStudio(selectSettings);
   return (
     <Surface className="min-[961px]:sticky min-[961px]:top-6">
-      <section aria-labelledby="settings-title" className="flex flex-col gap-5 p-5">
+      {/* Pinned beside the songs on wide screens; it scrolls on its own when the window is short. */}
+      <section
+        aria-labelledby="settings-title"
+        className="flex flex-col gap-5 p-5 min-[961px]:max-h-[calc(100dvh-13rem)] min-[961px]:overflow-y-auto min-[961px]:overscroll-contain"
+      >
         <h2 id="settings-title" className="text-title-2">
           Mix settings
         </h2>
