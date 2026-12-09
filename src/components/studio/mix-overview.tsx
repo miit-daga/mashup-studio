@@ -94,6 +94,19 @@ interface OverviewProps {
   readonly duration: number;
 }
 
+/** Where an arrow, Home or End key moves the playhead to; undefined for any other key. */
+function stepTarget(key: string, now: number, duration: number): number | undefined {
+  const moves: Readonly<Record<string, number>> = {
+    ArrowRight: now + STEP_SECONDS,
+    ArrowUp: now + STEP_SECONDS,
+    ArrowLeft: now - STEP_SECONDS,
+    ArrowDown: now - STEP_SECONDS,
+    Home: 0,
+    End: duration,
+  };
+  return moves[key];
+}
+
 export function MixOverview({ plan, empty, current, duration }: OverviewProps) {
   const controller = useController();
   const track = useRef<HTMLDivElement>(null);
@@ -104,32 +117,29 @@ export function MixOverview({ plan, empty, current, duration }: OverviewProps) {
     if (rect.width > 0) controller.output.seek((event.clientX - rect.left) / rect.width);
   };
   const step = (event: KeyboardEvent<HTMLDivElement>): void => {
-    const now = controller.output.mixAudio.currentTime;
-    const moves: Record<string, number> = {
-      ArrowRight: now + STEP_SECONDS,
-      ArrowUp: now + STEP_SECONDS,
-      ArrowLeft: now - STEP_SECONDS,
-      ArrowDown: now - STEP_SECONDS,
-      Home: 0,
-      End: duration,
-    };
-    const to = moves[event.key];
+    const to = stepTarget(event.key, controller.output.mixAudio.currentTime, duration);
     if (to === undefined || duration <= 0) return;
     event.preventDefault();
     controller.output.seek(to / duration);
   };
+  // Only a rendered mix that matches the plan can be sought: then the strip is a slider.
+  const slider = current
+    ? {
+        role: "slider",
+        tabIndex: 0,
+        "aria-label": "Mix position",
+        "aria-valuemin": 0,
+        "aria-valuemax": Math.round(duration),
+        onClick: seekTo,
+        onKeyDown: step,
+      }
+    : {};
   return (
     <div
       ref={track}
-      role={current ? "slider" : undefined}
-      tabIndex={current ? 0 : undefined}
-      aria-label={current ? "Mix position" : undefined}
-      aria-valuemin={current ? 0 : undefined}
-      aria-valuemax={current ? Math.round(duration) : undefined}
+      {...slider}
       data-overview
       className={`relative h-10 overflow-hidden rounded-md bg-ground/70 ${current ? "cursor-pointer" : ""}`}
-      onClick={current ? seekTo : undefined}
-      onKeyDown={current ? step : undefined}
     >
       {plan === null ? (
         <p className="absolute inset-0 grid place-items-center px-2 text-center text-[12px] text-muted">
