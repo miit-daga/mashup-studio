@@ -60,19 +60,23 @@
   border-top: 1px solid var(--line);
 }
 
+/* The pinned panel never grows past the screen: the waveform shrinks to the room that is left. */
 .stage-pin {
   position: sticky;
   top: 0;
   height: 100svh;
   display: flex;
-  align-items: center;
-  padding-top: var(--nav-h);
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--nav-h) 0 var(--s-16);
 }
 
 .stage-inner {
   display: flex;
   flex-direction: column;
   gap: var(--s-24);
+  width: 100%;
+  min-height: 0;
 }
 
 .stage-head {
@@ -84,7 +88,8 @@
 
 .mixmap {
   position: relative;
-  height: 360px;
+  flex: 0 1 360px;
+  min-height: 120px;
 }
 
 .mixmap svg {
@@ -353,37 +358,16 @@
   gap: var(--s-16);
 }
 
+.stage-credits {
+  padding-top: var(--s-16);
+  padding-bottom: var(--s-48);
+}
+
 .credits {
   max-width: 72ch;
 }
 
 .credits a {
-  color: var(--text);
-  text-underline-offset: 3px;
-}
-
-/* ------------------------------------------------------------ maker */
-
-.maker {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-8);
-  max-width: 60ch;
-  padding: var(--s-32) 0;
-  border-top: 1px solid var(--line);
-}
-
-.maker-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-16);
-  margin-top: var(--s-4);
-}
-
-.maker-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
   color: var(--text);
   text-underline-offset: 3px;
 }
@@ -406,7 +390,7 @@
   }
 
   .mixmap {
-    height: 280px;
+    flex-basis: 280px;
   }
 }
 
@@ -456,7 +440,11 @@
   }
 
   .mixmap {
-    height: 36svh;
+    flex-basis: 36svh;
+  }
+
+  .stage-inner {
+    gap: var(--s-16);
   }
 
   .mix-labels .lab-name {

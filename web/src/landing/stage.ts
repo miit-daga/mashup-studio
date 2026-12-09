@@ -97,6 +97,19 @@ function makeDrawer(stage: HTMLElement, data: Medley, layout: Layout): (t: numbe
   };
 }
 
+/** Starts buffering the example once its section is about a screen away, so Play starts at once. */
+function warmWhenNear(stage: HTMLElement, audio: HTMLAudioElement): void {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      audio.preload = "auto";
+      observer.disconnect();
+    },
+    { rootMargin: "100% 0px" },
+  );
+  observer.observe(stage);
+}
+
 const PLAYER_TEXT = {
   paused: ["Play the example", "Play the example medley"],
   loading: ["Loading…", "Loading the example medley"],
@@ -172,6 +185,7 @@ export function runStage(stage: HTMLElement, data: Medley): void {
     drawAt(lastTime);
   };
   const audio = bindPlayer(stage, drawAt, () => (lastTime >= data.duration - 1 ? 0 : lastTime));
+  warmWhenNear(stage, audio);
   const measure = (): void => {
     Object.assign(layout, {
       width: map.clientWidth,

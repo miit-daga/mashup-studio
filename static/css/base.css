@@ -245,6 +245,7 @@ button {
 
 .readout {
   font-family: var(--mono);
+  white-space: nowrap;
   font-size: 12px;
   line-height: 1.3;
   font-weight: 500;

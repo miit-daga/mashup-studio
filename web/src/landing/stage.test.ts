@@ -277,6 +277,33 @@ describe("runStage example audio", () => {
   });
 });
 
+describe("runStage audio warm-up", () => {
+  it("starts buffering the example only once the stage comes near the screen", () => {
+    let report: ((entries: readonly { isIntersecting: boolean }[]) => void) | undefined;
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(callback: (entries: readonly { isIntersecting: boolean }[]) => void) {
+          report = callback;
+        }
+        observe(): void {
+          return undefined;
+        }
+        disconnect = disconnect;
+      },
+    );
+    const preload = vi.spyOn(HTMLMediaElement.prototype, "preload", "set");
+    open();
+    expect(preload.mock.calls).toEqual([["metadata"]]);
+    report?.([{ isIntersecting: false }]);
+    expect(preload).toHaveBeenCalledTimes(1);
+    report?.([{ isIntersecting: true }]);
+    expect(preload.mock.calls.at(-1)).toEqual(["auto"]);
+    expect(disconnect).toHaveBeenCalledOnce();
+  });
+});
+
 describe("runStage edge cases", () => {
   it("skips a song that is never heard", () => {
     const silent = {
