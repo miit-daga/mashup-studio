@@ -14,10 +14,17 @@ publish, distribute, sublicense, sell or host this code or any substantial
 part of it, or use it to build another product or service.
 
 Third-party components keep their own licenses and are not covered by this
-notice: the Geist fonts (SIL Open Font License, static/fonts/Geist-OFL.txt),
+notice: the Geist fonts (SIL Open Font License, from the `geist` npm package),
 lamejs (LGPL-3.0, https://github.com/zhuker/lamejs), Phosphor icons (MIT),
 the Python and npm dependencies listed in pyproject.toml and package.json,
 and the example music by Kevin MacLeod (CC BY 4.0).
+
+Third-party components copied into this repository keep their own licenses:
+  - Liquid Glass UI by Bilal Abdullah Gürşen (MIT),
+    https://github.com/bilalgursen/liquid-glass, in src/components/liquid-glass/
+    (license in src/components/liquid-glass/LICENSE);
+  - Magic UI (MIT), https://magicui.design, in src/components/magicui/
+    (license in src/components/magicui/LICENSE.md).
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,

@@ -1,10 +1,17 @@
 {
   "path": ["src", "mashup_helper"],
-  "format": ["typescript", "javascript", "python", "css"],
+  "format": ["typescript", "tsx", "javascript", "python", "css"],
   "minTokens": 50,
   "minLines": 5,
   "threshold": 0,
   "exitCode": 1,
   "reporters": ["console"],
-  "ignore": ["**/*.test.ts", "**/coverage/**", "**/node_modules/**"]
+  "ignore": [
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/coverage/**",
+    "**/node_modules/**",
+    "src/components/liquid-glass/**",
+    "src/components/magicui/**"
+  ]
 }

@@ -4,7 +4,7 @@
  *   node scripts/build-example.ts <folder with the MP3s>
  *
  * Takes a 16-bar section of each track (starting on the first bar after 8 s), mixes them with
- * the default crossfades, and writes static/audio/example.mp3 and static/data/medley.json
+ * the default crossfades, and writes public/audio/example.mp3 and public/data/medley.json
  * (the waveform and fade data the landing page draws). Needs ffmpeg on PATH.
  */
 import { spawnSync } from "node:child_process";
@@ -188,10 +188,10 @@ const project: ProjectInput = {
 const plan = makePlan(project, analyses);
 const result = render(plan, sources, {});
 const mp3 = encodeMp3(result.audio, 128);
-mkdirSync(join(ROOT, "static", "audio"), { recursive: true });
-writeFileSync(join(ROOT, "static", "audio", "example.mp3"), mp3);
+mkdirSync(join(ROOT, "public", "audio"), { recursive: true });
+writeFileSync(join(ROOT, "public", "audio", "example.mp3"), mp3);
 writeFileSync(
-  join(ROOT, "static", "data", "medley.json"),
+  join(ROOT, "public", "data", "medley.json"),
   JSON.stringify(landingData(plan, analyses)),
 );
 console.log(

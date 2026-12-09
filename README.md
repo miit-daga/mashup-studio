@@ -28,7 +28,8 @@ The helper listens on `127.0.0.1:8765` only and answers only this site.
 
 ## Development
 
-See CONTRIBUTING.md for the layout, commands and quality budgets.
+The site is a Next.js app (React, TypeScript, Tailwind CSS) on Vercel; the audio engine is plain
+TypeScript in a Web Worker. See CONTRIBUTING.md for the layout, commands and quality budgets.
 
 ## The example on the home page
 
@@ -41,7 +42,10 @@ The listenable example is a real medley made with this engine from four tracks b
 
 Example music by Kevin MacLeod (incompetech.com), CC BY 4.0.
 MP3 encoding uses [lamejs](https://github.com/zhuker/lamejs) (LGPL-3.0, via `@breezystack/lamejs`).
-Fonts: Geist and Geist Mono (SIL Open Font License). Icons: Phosphor (MIT).
+Fonts: Geist and Geist Mono (SIL Open Font License, via the `geist` package). Icons: Phosphor (MIT).
+Interface components: [Liquid Glass UI](https://liquidglass.onemorethink.dev) by Bilal Abdullah
+Gürşen (MIT) and [Magic UI](https://magicui.design) (MIT), copied into `src/components/` with their
+licences. Offline support: [Serwist](https://serwist.pages.dev) (MIT).
 
 ## License
 
