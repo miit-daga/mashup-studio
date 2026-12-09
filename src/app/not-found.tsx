@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ButtonLink } from "@/components/glass/button";
+import { ButtonLink } from "@/components/glass/button-link";
 import { DocPage, DocText } from "@/components/site/doc-page";
 import { SiteShell } from "@/components/site/site-shell";
 

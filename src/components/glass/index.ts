@@ -3,12 +3,11 @@
 export { Accordion, type AccordionItem, type AccordionProps } from "./accordion";
 export {
   Button,
-  ButtonLink,
-  type ButtonLinkProps,
   type ButtonProps,
   type ButtonSize,
   type ButtonVariant,
 } from "./button";
+export { ButtonLink, type ButtonLinkProps } from "./button-link";
 export {
   Dialog,
   DialogAction,

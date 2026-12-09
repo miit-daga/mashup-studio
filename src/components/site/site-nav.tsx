@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ButtonLink } from "@/components/glass/button";
+import { ButtonLink } from "@/components/glass/button-link";
 import { Surface } from "@/components/glass/surface";
 import { Brand } from "./brand";
 import { isCurrent, NAV_LINKS, type NavLink } from "./nav-links";

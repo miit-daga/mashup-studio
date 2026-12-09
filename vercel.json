@@ -1,9 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
+  "framework": "nextjs",
   "installCommand": "npm ci",
-  "buildCommand": "npm run build",
-  "outputDirectory": "static",
   "headers": [
     {
       "source": "/(.*)",
@@ -23,15 +21,6 @@
       ]
     },
     {
-      "source": "/fonts/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
       "source": "/audio/(.*)",
       "headers": [
         {
@@ -41,7 +30,7 @@
       ]
     },
     {
-      "source": "/sw.js",
+      "source": "/serwist/sw.js",
       "headers": [
         {
           "key": "Cache-Control",

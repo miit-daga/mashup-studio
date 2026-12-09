@@ -1,6 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import { GlassCard } from "@/components/liquid-glass/glass-card";
-import { WARM_GLASS } from "./look";
+import { LazyGlassLayer } from "./lazy-layer";
+import { CARD_BLUR, CARD_FALLBACK, CARD_GLASS, CARD_SHADOW, CARD_TINT } from "./look";
 
 export interface SurfaceProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "className" | "children"> {
@@ -13,8 +13,8 @@ export interface SurfaceProps
 
 /**
  * A glass panel for content: cards, panels, the nav pill. It frosts and bends the warm
- * backdrop behind it; without WebGL2 it is a plain frosted panel with the same layout.
- * Long text and forms read best on a `Surface` with the default tint.
+ * backdrop behind it, drawn as Liquid Glass UI's GlassCard draws it. The page renders it as a
+ * frosted CSS panel; the glass takes over once its code has loaded, and stays CSS without WebGL2.
  */
 export function Surface({
   children,
@@ -24,8 +24,25 @@ export function Surface({
 }: Readonly<SurfaceProps>) {
   const corners = /(^|\s)rounded-/.test(className) ? "" : "rounded-card";
   return (
-    <GlassCard live={live} optics={WARM_GLASS} className={`${corners} ${className}`} {...rest}>
+    <div
+      data-glass-host=""
+      className={`relative isolate ${corners} ${CARD_FALLBACK} ${className}`}
+      {...rest}
+    >
+      <LazyGlassLayer
+        material="clear"
+        tint={CARD_TINT}
+        blur={CARD_BLUR}
+        live={live}
+        swell={false}
+        optics={CARD_GLASS}
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-2 rounded-[inherit]"
+        style={{ boxShadow: CARD_SHADOW }}
+      />
       {children}
-    </GlassCard>
+    </div>
   );
 }

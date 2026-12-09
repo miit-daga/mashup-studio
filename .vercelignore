@@ -1,4 +1,5 @@
 node_modules
+.next
 .venv
 cache
 output
@@ -8,3 +9,4 @@ coverage
 .stryker-tmp*
 tests
 mashup_helper
+legacy

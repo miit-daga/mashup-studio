@@ -1,0 +1,16 @@
+{
+  "//": "First-load JavaScript per route, gzip kB, measured by scripts/route-budgets.ts from `next build`. About 133 kB of every page is the React and Next.js runtime. The Liquid Glass engine loads after the page is interactive, so it is not counted.",
+  "routes": [
+    { "route": "/", "limitKb": 175 },
+    { "route": "/tools/", "limitKb": 175 },
+    { "route": "/tools/bpm-finder/", "limitKb": 215 },
+    { "route": "/tools/key-finder/", "limitKb": 215 },
+    { "route": "/tools/audio-cutter/", "limitKb": 215 },
+    { "route": "/tools/join-songs/", "limitKb": 215 },
+    { "route": "/studio/", "limitKb": 260 },
+    { "route": "/privacy/", "limitKb": 155 },
+    { "route": "/terms/", "limitKb": 155 },
+    { "route": "/helper/", "limitKb": 155 },
+    { "route": "/_not-found/", "limitKb": 155 }
+  ]
+}
