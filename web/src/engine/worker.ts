@@ -5,6 +5,7 @@ import { encodeMp3 } from "./encode/mp3";
 import { encodeWav } from "./encode/wav";
 import { makePlan, previewWindow } from "./plan";
 import { render } from "./render";
+import { encodeAs, renderJob } from "./tools";
 import type { Analysis, Progress, ProjectInput, Stereo } from "./types";
 
 /**
@@ -84,6 +85,17 @@ function handleRender(
   );
 }
 
+/** Tool pages: a cut or a join of loaded songs, encoded in the requested format. */
+function handleExport(message: Extract<ToWorker, { type: "export" }>): void {
+  const progress = progressFor(message.requestId);
+  progress(0, message.job.kind === "cut" ? "Cutting" : "Joining");
+  const audio = renderJob(message.job, sources, analyses);
+  const bytes = encodeAs(audio, message.format, progress);
+  const duration = audio.left.length / audio.sampleRate;
+  const { requestId, format } = message;
+  post({ type: "exported", requestId, format, bytes, duration }, [bytes.buffer]);
+}
+
 function handle(message: ToWorker): void {
   switch (message.type) {
     case "load":
@@ -102,6 +114,9 @@ function handle(message: ToWorker): void {
       return;
     case "render":
       handleRender(message.requestId, message.project, message.preview, message.speed ?? 1);
+      return;
+    case "export":
+      handleExport(message);
       return;
   }
 }

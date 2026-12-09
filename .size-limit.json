@@ -18,8 +18,26 @@
     "gzip": true
   },
   {
+    "name": "Tool pages script",
+    "path": "static/tools/js/tools.js",
+    "limit": "20 kB",
+    "gzip": true
+  },
+  {
+    "name": "Service worker",
+    "path": "static/sw.js",
+    "limit": "3 kB",
+    "gzip": true
+  },
+  {
     "name": "Site styles",
     "path": ["static/css/base.css", "static/css/chrome.css", "static/css/landing.css"],
+    "limit": "8 kB",
+    "brotli": true
+  },
+  {
+    "name": "Tool page styles",
+    "path": ["static/css/base.css", "static/css/chrome.css", "static/css/tools.css"],
     "limit": "8 kB",
     "brotli": true
   },

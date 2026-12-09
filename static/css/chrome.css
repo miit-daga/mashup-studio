@@ -175,6 +175,7 @@
 
 .footer-links {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--s-8);
   margin-right: calc(-1 * var(--s-8));
 }

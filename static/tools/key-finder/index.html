@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Song key finder with Camelot codes · Mashup Studio</title>
+  <meta name="description" content="Free song key finder. Add audio files to see each song&#x27;s key, its Camelot code and the keys it mixes well with. Runs in your browser; your files are never uploaded.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#131209">
+  <link rel="canonical" href="https://mashup.miitdaga.in/tools/key-finder/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mashup Studio">
+  <meta property="og:url" content="https://mashup.miitdaga.in/tools/key-finder/">
+  <meta property="og:title" content="Song key finder with Camelot codes · Mashup Studio">
+  <meta property="og:description" content="Free song key finder. Add audio files to see each song&#x27;s key, its Camelot code and the keys it mixes well with. Runs in your browser; your files are never uploaded.">
+  <meta property="og:image" content="https://mashup.miitdaga.in/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mashup Studio: one medley from your songs, cut on the bar">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Song key finder with Camelot codes · Mashup Studio">
+  <meta name="twitter:description" content="Free song key finder. Add audio files to see each song&#x27;s key, its Camelot code and the keys it mixes well with. Runs in your browser; your files are never uploaded.">
+  <meta name="twitter:image" content="https://mashup.miitdaga.in/img/og.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Key finder","url":"https://mashup.miitdaga.in/tools/key-finder/","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript and Web Audio","description":"Free song key finder. Add audio files to see each song's key, its Camelot code and the keys it mixes well with. Runs in your browser; your files are never uploaded.","image":"https://mashup.miitdaga.in/img/og.png","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Mashup Studio","url":"https://mashup.miitdaga.in/"},"author":{"@type":"Person","name":"Miit Daga","url":"https://miitdaga.in"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a Camelot code?","acceptedAnswer":{"@type":"Answer","text":"A short name for a key that DJs use, such as 8A for A minor. Keys next to each other on the wheel share most of their notes, so songs in them mix without clashing."}},{"@type":"Question","name":"Why does it say minor when the song sounds major?","acceptedAnswer":{"@type":"Answer","text":"A major key and its relative minor use the same notes, such as C major and A minor, and key detection sometimes picks the other one. Both have the same Camelot number, so the mixing advice stays the same."}},{"@type":"Question","name":"What does low confidence mean?","acceptedAnswer":{"@type":"Answer","text":"The song may change key, use few chords, or be mostly drums or speech. Check the key by ear before you rely on it."}},{"@type":"Question","name":"Are my files uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Each file is decoded and analyzed by your browser on your computer. Nothing is sent to a server. After your first visit, the tools also work without an internet connection."}}]}</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/chrome.css">
+  <link rel="stylesheet" href="/css/tools.css">
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</head>
+<body class="doc-page">
+  <a class="skip-link button-sm" href="#main">Skip to content</a>
+  <header class="doc-head container">
+    <a class="brand title-4" href="/"><img src="/favicon.svg" alt="" width="24" height="24"><span>Mashup Studio</span></a>
+  </header>
+  <main id="main" class="container doc">
+    <h1 class="heading-3">Key finder</h1>
+    <p class="lead muted">Find the key of a song. Add one or more audio files to see the key, its Camelot code and the keys that mix well with it. Files are read in your browser and never uploaded.</p>
+    <section class="tool" data-tool="key" aria-label="Key finder">
+      <div class="drop">
+        <input id="file-input" class="sr-only" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" multiple>
+        <label class="btn btn-primary button-md" for="file-input">Choose audio files</label>
+        <p class="body-6 muted">Or drop them here. MP3, M4A, WAV, OGG or FLAC.</p>
+      </div>
+      <ul class="results"></ul>
+      <template id="tpl-result">
+        <li class="result">
+          <p class="title-3 r-name"></p>
+          <p class="body-6 muted r-status"></p>
+          <dl class="figures" hidden>
+            <div class="figure-main"><dt>Key</dt><dd><span class="r-key"></span> (<span class="r-camelot"></span>)</dd></div>
+            <div><dt>Confidence</dt><dd class="r-keyconf"></dd></div>
+            <div><dt>Tempo</dt><dd class="r-bpm"></dd></div>
+            <div class="figure-wide"><dt>Mixes well with</dt><dd class="r-mix"></dd></div>
+          </dl>
+          <p class="body-6 r-note"></p>
+        </li>
+      </template>
+    </section>
+    <h2 class="heading-5">How it works</h2>
+    <p class="body-3 muted">The finder sets the drums aside and measures how much of each of the 12 notes the song uses. It compares that profile with all 24 major and minor keys and picks the closest. Confidence shows how clearly that key beats the next best match.</p>
+    <p class="body-3 muted">The Camelot code places the key on a wheel numbered 1 to 12, with A for minor and B for major. Songs mix smoothly with the same code, one number up or down, or the same number with the other letter.</p>
+    <h2 class="heading-5">Questions</h2>
+    <dl class="faq-list">
+      <div>
+        <dt class="title-3">What is a Camelot code?</dt>
+        <dd class="body-3 muted">A short name for a key that DJs use, such as 8A for A minor. Keys next to each other on the wheel share most of their notes, so songs in them mix without clashing.</dd>
+      </div>
+      <div>
+        <dt class="title-3">Why does it say minor when the song sounds major?</dt>
+        <dd class="body-3 muted">A major key and its relative minor use the same notes, such as C major and A minor, and key detection sometimes picks the other one. Both have the same Camelot number, so the mixing advice stays the same.</dd>
+      </div>
+      <div>
+        <dt class="title-3">What does low confidence mean?</dt>
+        <dd class="body-3 muted">The song may change key, use few chords, or be mostly drums or speech. Check the key by ear before you rely on it.</dd>
+      </div>
+      <div>
+        <dt class="title-3">Are my files uploaded?</dt>
+        <dd class="body-3 muted">No. Each file is decoded and analyzed by your browser on your computer. Nothing is sent to a server. After your first visit, the tools also work without an internet connection.</dd>
+      </div>
+    </dl>
+    <h2 class="heading-5">Make a medley</h2>
+    <p class="body-3 muted">The studio shows the key of each song in your medley and can shift a song up or down by up to 6 semitones so songs next to each other fit.</p>
+    <p class="doc-actions"><a class="btn btn-primary button-md" href="/studio/">Open the studio</a> <a class="btn btn-ghost button-md" href="/tools/">All tools</a></p>
+  </main>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand title-4" href="/"><img src="/favicon.svg" alt="" width="20" height="20"><span>Mashup Studio</span></a>
+      <nav class="footer-links" aria-label="Footer">
+        <a class="body-6" href="/studio/">Studio</a>
+        <a class="body-6" href="/tools/">Tools</a>
+        <a class="body-6" href="/privacy.html">Privacy</a>
+        <a class="body-6" href="/terms.html">Terms</a>
+      </nav>
+      <p class="footer-copy body-6">© 2026 <a href="https://miitdaga.in">Miit Daga</a>. All rights reserved.</p>
+    </div>
+  </footer>
+  <script type="module" src="/tools/js/tools.js"></script>
+</body>
+</html>

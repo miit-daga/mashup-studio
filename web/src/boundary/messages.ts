@@ -52,6 +52,39 @@ export const projectSchema = z.object({
 const float32 = z.custom<Float32Array>((value) => value instanceof Float32Array);
 const bytes = z.custom<Uint8Array>((value) => value instanceof Uint8Array);
 
+// Tool pages: cut one loaded song, or join loaded songs whole with crossfades.
+const seconds = z.number().check(z.minimum(0), z.maximum(30));
+const exportJob = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("cut"),
+    id: z.string(),
+    start: z.number().check(z.nonnegative()),
+    end: z.number().check(z.nonnegative()),
+    fadeIn: seconds,
+    fadeOut: seconds,
+  }),
+  z.object({
+    kind: z.literal("join"),
+    ids: z.readonly(z.array(z.string()).check(z.minLength(2))),
+    crossfade: seconds,
+    matchLoudness: z.boolean(),
+  }),
+]);
+const exportFormat = z.enum(["mp3", "wav", "preview"]);
+const exportRequest = z.object({
+  type: z.literal("export"),
+  requestId: z.number(),
+  job: exportJob,
+  format: exportFormat,
+});
+const exportReply = z.object({
+  type: z.literal("exported"),
+  requestId: z.number(),
+  format: exportFormat,
+  bytes,
+  duration: z.number(),
+});
+
 export const toWorker = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("load"),
@@ -71,6 +104,7 @@ export const toWorker = z.discriminatedUnion("type", [
     /** Practice copy: the finished master slowed to this speed, pitch kept. Omitted = 1. */
     speed: z.optional(z.number().check(z.minimum(0.5), z.maximum(1))),
   }),
+  exportRequest,
 ]);
 export type ToWorker = z.infer<typeof toWorker>;
 
@@ -179,6 +213,7 @@ export const fromWorker = z.discriminatedUnion("type", [
     peakDb: z.number(),
   }),
   z.object({ type: z.literal("failed"), requestId: z.number(), message: z.string() }),
+  exportReply,
 ]);
 export type FromWorker = z.infer<typeof fromWorker>;
 
