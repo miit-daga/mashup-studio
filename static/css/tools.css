@@ -64,6 +64,11 @@ input:focus-visible + label {
   gap: var(--s-12);
 }
 
+.results:empty,
+.join-list:empty {
+  display: none;
+}
+
 .result {
   display: flex;
   flex-direction: column;

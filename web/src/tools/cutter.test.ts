@@ -160,6 +160,14 @@ describe("audio cutter", () => {
     expect(field("#cut-start").value).toBe("0:03.0");
   });
 
+  it("redraws the waveform when the window is resized", async () => {
+    await openWith();
+    const canvas = find(document, ".cut-wave", HTMLCanvasElement);
+    const getContext = vi.spyOn(canvas, "getContext").mockReturnValue(null);
+    window.dispatchEvent(new Event("resize"));
+    expect(getContext).toHaveBeenCalledWith("2d");
+  });
+
   it("releases the previous song when another file is opened", async () => {
     const { engine } = await openWith();
     pickFiles(find(document, "input[type=file]", HTMLInputElement), [audioFile("Next.mp3")]);
