@@ -5,6 +5,7 @@ import {
   OFFLINE_PAGES,
   offlinePage,
   PRECACHE_GLOBS,
+  PRECACHE_IGNORES,
   pageKey,
   routeFor,
   storable,
@@ -19,7 +20,8 @@ describe("routeFor", () => {
     ["/studio/?song=1", "navigate", "page"],
     ["/tools/bpm-finder/", "navigate", "page"],
     ["/_next/static/chunks/0rv3z29efv-iz.js", "no-cors", "asset"],
-    ["/_next/static/chunks/turbopack-worker-1hrsqshz0gfey.js", "same-origin", "asset"],
+    // The worker bootstrap reads its settings from its URL's #fragment, which a cached response loses.
+    ["/_next/static/chunks/turbopack-worker-1hrsqshz0gfey.js", "same-origin", "pass"],
     ["/_next/static/chunks/3--nq3wbh_-7d.css", "no-cors", "asset"],
     ["/_next/static/media/Geist-Variable.woff2", "cors", "asset"],
     ["/img/studio.jpg", "no-cors", "asset"],
@@ -78,7 +80,8 @@ describe("stored pages", () => {
 
 describe("precache", () => {
   const precached = (file: string): boolean =>
-    PRECACHE_GLOBS.some((glob) => matchesGlob(file, glob));
+    PRECACHE_GLOBS.some((glob) => matchesGlob(file, glob)) &&
+    !PRECACHE_IGNORES.some((glob) => matchesGlob(file, glob));
 
   it.each([
     ".next/static/chunks/0rv3z29efv-iz.js",
@@ -96,6 +99,7 @@ describe("precache", () => {
     "public/install.sh",
     ".next/static/chunks/0rv3z29efv-iz.js.map",
     ".next/static/media/worker.2w1cfpt-mai3f.ts",
+    ".next/static/chunks/turbopack-worker-1hrsqshz0gfey.js",
   ])("never stores %s", (file) => {
     expect(precached(file)).toBe(false);
   });

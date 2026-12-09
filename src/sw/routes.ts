@@ -37,6 +37,16 @@ export const PRECACHE_GLOBS: readonly string[] = [
   "public/img/apple-touch-icon.png",
 ];
 
+/**
+ * Turbopack's worker bootstrap reads its settings from the `#params=` part of its own URL. A
+ * response from a service worker carries no fragment, so a cached bootstrap starts the audio
+ * engine without its settings and it stops ("Missing worker bootstrap config"). The bootstrap is
+ * therefore never stored or served here; the browser's HTTP cache still keeps it (the file is
+ * immutable), so the engine also starts offline.
+ */
+const WORKER_BOOTSTRAP = /^\/_next\/static\/chunks\/turbopack-worker-[^/]+\.js$/;
+export const PRECACHE_IGNORES: readonly string[] = [".next/static/chunks/turbopack-worker-*.js"];
+
 export const PAGES_CACHE = "pages";
 export const ASSETS_CACHE = "assets";
 /** The hand-written worker before Serwist kept everything in caches named "mashup-<version>". */
@@ -54,6 +64,7 @@ export function routeFor(request: RouteRequest, origin: string): Route {
   const url = new URL(request.url);
   if (url.origin !== origin) return "pass";
   if (NEVER.some((prefix) => url.pathname.startsWith(prefix))) return "pass";
+  if (WORKER_BOOTSTRAP.test(url.pathname)) return "pass";
   if (request.mode === "navigate") return "page";
   return ASSET.test(url.pathname) ? "asset" : "pass";
 }
