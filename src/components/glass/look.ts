@@ -1,9 +1,11 @@
 import type { GlassOptics } from "@/components/liquid-glass/glass-layer";
-import { guardGlassReadback } from "./readback-guard";
+import { guardReadback } from "./readback-guard";
 
 // Every wrapper imports this module and pages reach the glass only through the wrappers, so the
-// check runs in the browser before the first glass asks for WebGL2 (a no-op on the server).
-guardGlassReadback();
+// check runs once in the browser, before the first glass asks for WebGL2 (not on the server).
+if (typeof document !== "undefined") {
+  guardReadback(document.createElement("canvas"), HTMLCanvasElement.prototype);
+}
 
 /** The library's dark glass, tinted toward the warm ground (#131209) instead of neutral grey. */
 const WARM_DARK = "#1c1a12";

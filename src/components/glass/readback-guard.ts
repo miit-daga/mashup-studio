@@ -17,7 +17,7 @@ const SAMPLES: readonly (readonly [number, number, number])[] = [
 ];
 
 /** The parts of a canvas the check uses; a real `<canvas>` has them all. */
-export interface ReadbackCanvas {
+interface ReadbackCanvas {
   width: number;
   height: number;
   getContext(
@@ -31,7 +31,7 @@ export interface ReadbackCanvas {
 }
 
 /** Draws known colours and checks they read back (nearly) unchanged. */
-export function canvasReadsAreTrue(canvas: ReadbackCanvas): boolean {
+function canvasReadsAreTrue(canvas: ReadbackCanvas): boolean {
   canvas.width = SAMPLES.length;
   canvas.height = 1;
   const context = canvas.getContext("2d", { willReadFrequently: true });
@@ -51,7 +51,7 @@ export function canvasReadsAreTrue(canvas: ReadbackCanvas): boolean {
 type ContextOptions = CanvasRenderingContext2DSettings | WebGLContextAttributes;
 
 /** A canvas's `getContext`, seen as a function that is always called with a canvas as `this`. */
-export interface ContextSource {
+interface ContextSource {
   readonly getContext: (
     this: HTMLCanvasElement,
     contextId: string,
@@ -60,7 +60,7 @@ export interface ContextSource {
 }
 
 /** Makes `getContext("webgl2")` answer null on every canvas; other contexts are untouched. */
-export function hideWebGl2(prototype: ContextSource): void {
+function hideWebGl2(prototype: ContextSource): void {
   const original = prototype.getContext;
   function getContext(
     this: HTMLCanvasElement,
@@ -72,12 +72,7 @@ export function hideWebGl2(prototype: ContextSource): void {
   Object.defineProperty(prototype, "getContext", { value: getContext, configurable: true });
 }
 
-let checked = false;
-
-/** Runs once in the browser, before the first glass asks for WebGL2. */
-export function guardGlassReadback(): void {
-  if (checked || typeof document === "undefined") return;
-  checked = true;
-  if (!canvasReadsAreTrue(document.createElement("canvas")))
-    hideWebGl2(HTMLCanvasElement.prototype);
+/** Hides WebGL2 from every canvas made from `prototype` when `canvas` reads back untrue. */
+export function guardReadback(canvas: ReadbackCanvas, prototype: ContextSource): void {
+  if (!canvasReadsAreTrue(canvas)) hideWebGl2(prototype);
 }

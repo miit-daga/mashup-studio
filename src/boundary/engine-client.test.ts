@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { projectOf, songInput } from "../engine/test-support/signals";
 import { analysisFixture, planFixture } from "../lib/studio/test-support/fixtures";
-import { ENGINE_NOT_STARTED, EngineClient } from "./engine-client";
+import { EngineClient } from "./engine-client";
+
+const ENGINE_NOT_STARTED =
+  "The audio engine couldn't start in this browser. Reload the page to try again.";
+
 import { startEngineWorker } from "./engine-worker";
 
 /** Stands in for the browser's Worker: records what the page posts and replays answers. */
