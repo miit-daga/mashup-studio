@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import { NetworkFirst, type PrecacheEntry, Serwist, StaleWhileRevalidate } from "serwist";
+import { isBuildRequest } from "../boundary/sw-messages";
 import { offlineFallback, storableOnly, withoutQuery } from "./plugins";
 import { ASSETS_CACHE, isLegacyCache, OFFLINE_PAGES, PAGES_CACHE, routeFor } from "./routes";
 
@@ -56,8 +57,12 @@ async function dropLegacyCaches(): Promise<void> {
  * changed. A page can ask for it: `navigator.serviceWorker.controller.postMessage("build")`.
  */
 declare const BUILD_ID: string;
-self.addEventListener("message", (event) => {
-  if (event.data === "build") event.source?.postMessage(BUILD_ID);
+interface PageMessage {
+  readonly data: Parameters<typeof isBuildRequest>[0];
+  readonly source: ExtendableMessageEvent["source"];
+}
+self.addEventListener("message", (event: PageMessage) => {
+  if (isBuildRequest(event.data)) event.source?.postMessage(BUILD_ID);
 });
 
 self.addEventListener("install", (event) => {

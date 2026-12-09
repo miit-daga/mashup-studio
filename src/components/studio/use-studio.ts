@@ -22,11 +22,11 @@ type Selector<A, T> = (controller: StudioController, arg: A) => T;
 export function shallowEqual<T>(a: T, b: T): boolean {
   if (Object.is(a, b)) return true;
   if (!(a instanceof Object) || !(b instanceof Object)) return false;
-  const left = Object.entries(a);
-  const right = new Map(Object.entries(b));
+  const left = Object.keys(a);
+  const right = new Set(Object.keys(b));
   return (
     left.length === right.size &&
-    left.every(([key, value]) => right.has(key) && Object.is(value, right.get(key)))
+    left.every((key) => right.has(key) && Object.is(Reflect.get(a, key), Reflect.get(b, key)))
   );
 }
 

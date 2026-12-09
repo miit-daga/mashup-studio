@@ -64,7 +64,7 @@
     "lint": "eslint . --max-warnings 0 --cache",
     "lint:css": "stylelint \"src/**/*.css\"",
     "typecheck": "node scripts/typecheck.ts",
-    "typecov": "type-coverage --ignore-files 'src/components/liquid-glass/**' --ignore-files 'src/components/magicui/**'",
+    "typecov": "type-coverage --ignore-files '.next/**' --ignore-files 'src/components/liquid-glass/**' --ignore-files 'src/components/magicui/**'",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "budgets": "python3 tools/quality/loc_budget.py src scripts mashup_helper --exclude 'src/components/liquid-glass/*' --exclude 'src/components/magicui/*' && python3 tools/quality/loc_budget.py src --max-bytes 20480 --bytes-ext .css --exclude 'src/components/liquid-glass/*' --exclude 'src/components/magicui/*' && python3 tools/quality/comment_density.py src mashup_helper --fail-on-commented-code --exclude 'src/components/liquid-glass/*' --exclude 'src/components/magicui/*' && python3 tools/quality/suppression_audit.py src mashup_helper --zero coverage skipped any-type todo --baseline .quality/suppressions.json --any-type-allow 'src/boundary/*' --exclude 'src/components/liquid-glass/*' --exclude 'src/components/magicui/*'",

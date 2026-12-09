@@ -89,7 +89,7 @@ export class ShareFlow {
       return true;
     } finally {
       // A reload must not apply the link again.
-      history.replaceState(history.state, "", location.pathname + location.search);
+      history.replaceState(null, "", location.pathname + location.search);
       this.opening = false;
     }
   }

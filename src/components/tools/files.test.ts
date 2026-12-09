@@ -46,7 +46,7 @@ describe("attempt", () => {
 describe("runExport", () => {
   it("shows progress, then clears it", async () => {
     const { deps } = fakeTools();
-    const status = vi.fn();
+    const status = vi.fn<(text: string) => void>();
     const job = { kind: "join", ids: ["a"], crossfade: 1, matchLoudness: true } as const;
     const result = await runExport(deps, job, "mp3", status);
     expect(result?.bytes).toEqual(new Uint8Array([1, 2, 3]));
@@ -57,7 +57,7 @@ describe("runExport", () => {
     const { deps, engine } = fakeTools();
     engine.exportAudio.mockRejectedValue(new Error("That song is no longer loaded. Add it again."));
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const status = vi.fn();
+    const status = vi.fn<(text: string) => void>();
     const job = { kind: "join", ids: ["a"], crossfade: 1, matchLoudness: true } as const;
     await expect(runExport(deps, job, "wav", status)).resolves.toBeNull();
     expect(status).toHaveBeenLastCalledWith("That song is no longer loaded. Add it again.");
