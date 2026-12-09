@@ -34,6 +34,18 @@ export interface Engine {
   ) => Promise<Rendered>;
 }
 
+/**
+ * The part of a `Worker` the client uses. The page passes the real worker from
+ * `startEngineWorker`; tests pass a stand-in.
+ */
+export interface EngineWorker {
+  postMessage: (message: ToWorker, options?: StructuredSerializeOptions) => void;
+  addEventListener: (
+    type: "message",
+    listener: (event: MessageEvent<Parameters<typeof parseFromWorker>[0]>) => void,
+  ) => void;
+}
+
 interface Pending {
   readonly resolve: (message: FromWorker) => void;
   readonly reject: (error: Error) => void;
@@ -41,12 +53,10 @@ interface Pending {
 }
 
 export class EngineClient implements Engine {
-  private readonly worker: Worker;
   private readonly pending = new Map<number, Pending>();
   private nextId = 1;
 
-  constructor(scriptUrl: string) {
-    this.worker = new Worker(scriptUrl, { type: "module" });
+  constructor(private readonly worker: EngineWorker) {
     this.worker.addEventListener(
       "message",
       (event: MessageEvent<Parameters<typeof parseFromWorker>[0]>) => {

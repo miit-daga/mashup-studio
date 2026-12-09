@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EngineClient } from "./engine-client";
+import { startEngineWorker } from "./engine-worker";
 
 /** The browser's Worker reduced to what the export round trip uses. */
 class FakeWorker {
@@ -25,7 +26,7 @@ class FakeWorker {
 }
 
 function start(): { client: EngineClient; worker: FakeWorker } {
-  const client = new EngineClient("/worker.js");
+  const client = new EngineClient(startEngineWorker());
   const worker = FakeWorker.made.at(-1);
   if (worker === undefined) throw new Error("no worker started");
   return { client, worker };

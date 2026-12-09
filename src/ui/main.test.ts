@@ -20,8 +20,8 @@ describe("studio page script", () => {
     vi.stubGlobal(
       "Worker",
       class {
-        constructor(url: string) {
-          started.push(url);
+        constructor(url: URL) {
+          started.push(url.pathname);
         }
         addEventListener(): void {
           return undefined;
@@ -30,7 +30,7 @@ describe("studio page script", () => {
     );
     await import("./main");
     expect(started).toHaveLength(1);
-    expect(started[0]).toMatch(/\/worker\.js$/);
+    expect(started[0]).toMatch(/\/engine\/worker\.ts$/);
     expect(document.querySelectorAll("#songs .song")).toHaveLength(2);
   });
 });

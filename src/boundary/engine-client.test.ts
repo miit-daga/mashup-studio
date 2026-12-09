@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { projectOf, songInput } from "../engine/test-support/signals";
 import { analysisFixture, planFixture } from "../ui/test-support/fixtures";
 import { EngineClient } from "./engine-client";
+import { startEngineWorker } from "./engine-worker";
 
 /** Stands in for the browser's Worker: records what the page posts and replays answers. */
 const workers: FakeWorker[] = [];
@@ -12,7 +13,7 @@ class FakeWorker {
   private readonly listeners: ((event: { data: object | null }) => void)[] = [];
 
   constructor(
-    readonly url: string,
+    readonly url: URL,
     readonly options: object,
   ) {
     workers.push(this);
@@ -35,7 +36,7 @@ class FakeWorker {
 }
 
 function start(): { client: EngineClient; worker: FakeWorker } {
-  const client = new EngineClient("/worker.js");
+  const client = new EngineClient(startEngineWorker());
   const worker = workers.at(-1);
   if (worker === undefined) throw new Error("no worker started");
   return { client, worker };
@@ -54,10 +55,10 @@ afterEach(() => {
 });
 
 describe("EngineClient", () => {
-  it("starts the worker script as a module", () => {
+  it("starts the engine's worker module, bundled from engine/worker.ts", () => {
     const { worker } = start();
-    expect(worker.url).toBe("/worker.js");
-    expect(worker.options).toEqual({ type: "module" });
+    expect(worker.url.pathname).toMatch(/\/src\/engine\/worker\.ts$/);
+    expect(worker.options).toEqual({ type: "module", name: "audio-engine" });
   });
 
   it("loads a song, moving its buffers and routing progress to the caller", async () => {

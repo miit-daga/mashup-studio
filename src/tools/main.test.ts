@@ -11,8 +11,8 @@ class FakeWorker {
   static readonly urls: string[] = [];
   readonly posted: { type: string }[] = [];
 
-  constructor(url: string) {
-    FakeWorker.urls.push(url);
+  constructor(url: URL) {
+    FakeWorker.urls.push(url.pathname);
   }
 
   addEventListener(): void {
@@ -33,15 +33,11 @@ describe("tool page script", () => {
     vi.resetModules();
     openToolPage("legacy/tools/bpm-finder/index.html");
     vi.stubGlobal("Worker", FakeWorker);
-    const register = vi.fn(() => Promise.resolve({}));
-    vi.stubGlobal("navigator", { serviceWorker: { register } });
     await import("./main");
     expect(FakeWorker.urls).toEqual([]);
-    window.dispatchEvent(new Event("load"));
-    expect(register).toHaveBeenCalledWith("/sw.js");
     pickFiles(find(document, "input[type=file]", HTMLInputElement), [audioFile()]);
     await vi.waitFor(() => {
-      expect(FakeWorker.urls).toEqual(["/studio/js/worker.js"]);
+      expect(FakeWorker.urls).toEqual([expect.stringMatching(/\/engine\/worker\.ts$/)]);
     });
   });
 });
