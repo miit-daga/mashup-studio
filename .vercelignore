@@ -7,5 +7,4 @@ reports
 coverage
 .stryker-tmp*
 tests
-mashup
-scripts
+mashup_helper

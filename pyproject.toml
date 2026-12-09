@@ -46,7 +46,7 @@ dev = [
 [tool.ruff]
 line-length = 100
 src = ["mashup_helper", "tests"]
-extend-exclude = ["tools/quality", "mashup", "scripts", "tests/synth.py", "tests/test_pipeline.py", "tests/conftest.py"]
+extend-exclude = ["tools/quality"]
 
 [tool.ruff.lint]
 select = ["ALL"]
@@ -91,7 +91,7 @@ paths = ["mashup_helper"]
 max-complexity-allowed = 21
 
 [tool.basedpyright]
-include = ["mashup_helper", "tests/test_helper_youtube.py", "tests/test_helper_app.py"]
+include = ["mashup_helper", "tests"]
 pythonVersion = "3.12"
 typeCheckingMode = "recommended"
 
@@ -111,14 +111,14 @@ ignore-imports = true
 ignore-signatures = true
 
 [tool.vulture]
-paths = ["mashup_helper", "tests/test_helper_youtube.py", "tests/test_helper_app.py"]
+paths = ["mashup_helper", "tests"]
 min_confidence = 60
 ignore_names = ["model_config", "health", "fetch", "job", "audio", "dispatch"]
 
 [tool.deptry]
 known_first_party = ["mashup_helper"]
 # Only the helper package ships; tools/quality runs through `uv run --with`, web/ is the site.
-extend_exclude = ["^tools/", "^web/", "^static/", "^node_modules/", "^mashup/", "^scripts/"]
+extend_exclude = ["^tools/", "^web/", "^static/", "^node_modules/"]
 
 [tool.deptry.per_rule_ignores]
 # yt-dlp runs as `python -m yt_dlp` in a subprocess, so no import of it exists to find.
@@ -142,5 +142,5 @@ exclude_also = ["if TYPE_CHECKING:", "@overload"]
 
 [tool.mutmut]
 source_paths = ["mashup_helper"]
-pytest_add_cli_args_test_selection = ["tests/test_helper_youtube.py", "tests/test_helper_app.py"]
+pytest_add_cli_args_test_selection = ["tests/"]
 mutate_only_covered_lines = true
