@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { type DragKit, DragKitContext } from "./drag-kit";
+import { MedleyPanel } from "./medley-panel";
 import { MixBar } from "./mix-bar";
 import { OrderPanel } from "./order-panel";
 import { PlanNotice } from "./plan-notice";
@@ -40,6 +41,7 @@ export function StudioView({ controller, dragKit = null }: StudioViewProps) {
           </h2>
           <SharePanel />
           <PlanNotice />
+          <MedleyPanel />
           <OrderPanel />
           <DragKitContext value={dragKit}>
             <SongList />

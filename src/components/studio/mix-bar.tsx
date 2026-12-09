@@ -5,7 +5,7 @@ import { Button } from "@/components/glass/button";
 import { ButtonLink } from "@/components/glass/button-link";
 import { Surface } from "@/components/glass/surface";
 import { formatTime } from "@/lib/studio/model";
-import { ICON_BUTTON, Icon } from "./look";
+import { ICON_BUTTON, Icon, PLAY_MIX_ID } from "./look";
 import { MixOverview } from "./mix-overview";
 import { PracticeControls } from "./practice-controls";
 import { selectMix } from "./selectors";
@@ -102,6 +102,7 @@ export function MixBar() {
           />
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 min-[961px]:flex-nowrap">
             <Button
+              id={PLAY_MIX_ID}
               size="sm"
               className={ICON_BUTTON}
               aria-label={mix.playing ? "Pause mix" : "Play mix"}
@@ -126,7 +127,6 @@ export function MixBar() {
             <PracticeControls />
             <Downloads mix={mix} />
             <Button
-              variant="primary"
               size="sm"
               className="pointer-coarse:h-12"
               disabled={mix.plan === null || mix.rendering !== null}

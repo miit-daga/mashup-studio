@@ -82,6 +82,18 @@ export function selectOrder(c: C) {
   };
 }
 
+/** Make my medley, offered once a song has been added. */
+export function selectMedley(c: C) {
+  const { medley, studio } = c;
+  return {
+    shown: studio.saved.rows.some((row) => row.source !== null),
+    busy: medley.busy,
+    text: medley.text,
+    tone: medley.tone,
+    made: medley.made,
+  };
+}
+
 export const selectSettings = (c: C) => c.studio.saved.settings;
 
 export function selectMix(c: C) {

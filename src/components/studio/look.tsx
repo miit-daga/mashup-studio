@@ -24,6 +24,9 @@ export const ADD_SONG_ID = "add-song";
 /** Small print under a control: hints, notes, warnings. */
 export const NOTE = "text-body-6 text-muted";
 
+/** The mix bar's play button, where focus goes once a medley is made. */
+export const PLAY_MIX_ID = "play-mix";
+
 const PATHS = {
   grip: "M104,60A12,12,0,1,1,92,48,12,12,0,0,1,104,60Zm60,12a12,12,0,1,0-12-12A12,12,0,0,0,164,72ZM92,116a12,12,0,1,0,12,12A12,12,0,0,0,92,116Zm72,0a12,12,0,1,0,12,12A12,12,0,0,0,164,116ZM92,184a12,12,0,1,0,12,12A12,12,0,0,0,92,184Zm72,0a12,12,0,1,0,12,12A12,12,0,0,0,164,184Z",
   up: "M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z",

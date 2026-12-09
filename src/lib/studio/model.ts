@@ -1,4 +1,5 @@
 import type {
+  Analysis,
   MixSettings,
   ProjectInput,
   SongInput,
@@ -6,7 +7,7 @@ import type {
   TransitionType,
 } from "../../engine/types";
 
-import { parseTime } from "../time";
+import { formatTime, parseTime } from "../time";
 
 export { formatTime, moveItem, parseTime } from "../time";
 
@@ -105,4 +106,59 @@ export function buildProject(
   }
   const transitions: TransitionInput[] = fitTransitions(saved.rows.length, saved.transitions);
   return { project: { songs, transitions, settings: saved.settings } };
+}
+
+/** Without a suggested part that fits, a song plays a minute from its start. */
+const FALLBACK_SECTION = 60;
+
+export interface FilledTimes {
+  readonly start: string;
+  readonly end: string;
+  /** The suggested part gave at least one of the two. */
+  readonly suggested: boolean;
+}
+
+type Part = Analysis["highlight"];
+
+interface Filled {
+  readonly seconds: number;
+  readonly suggested: boolean;
+}
+
+/** For an empty start: the suggested part's start, if it comes before the end already set. */
+function emptyStart(end: string, part: Part): Filled {
+  const until = end.trim() === "" ? Number.POSITIVE_INFINITY : parseTime(end);
+  return part !== null && until !== null && part.start < until
+    ? { seconds: part.start, suggested: true }
+    : { seconds: 0, suggested: false };
+}
+
+/** For an empty end: the suggested part's end, if it comes after `from`. */
+function emptyEnd(from: number, part: Part, duration: number): Filled {
+  return part !== null && part.end > from
+    ? { seconds: part.end, suggested: true }
+    : { seconds: Math.min(duration, from + FALLBACK_SECTION), suggested: false };
+}
+
+/**
+ * A song's start and end with only the empty ones filled: from its suggested part where that
+ * fits around a time already set, otherwise from 0:00 and a minute after the start. Times that
+ * are set stay exactly as written. null when neither is empty.
+ */
+export function fillEmptyTimes(
+  row: Pick<Row, "start" | "end">,
+  analysis: Pick<Analysis, "duration" | "highlight">,
+): FilledTimes | null {
+  const startEmpty = row.start.trim() === "";
+  const endEmpty = row.end.trim() === "";
+  if (!startEmpty && !endEmpty) return null;
+  const { highlight: part, duration } = analysis;
+  const start = startEmpty ? emptyStart(row.end, part) : null;
+  const from = start?.seconds ?? parseTime(row.start) ?? 0;
+  const end = endEmpty ? emptyEnd(from, part, duration) : null;
+  return {
+    start: start === null ? row.start : formatTime(start.seconds),
+    end: end === null ? row.end : formatTime(end.seconds),
+    suggested: (start?.suggested ?? false) || (end?.suggested ?? false),
+  };
 }
