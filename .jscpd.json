@@ -1,5 +1,5 @@
 {
-  "path": ["web/src", "mashup_helper"],
+  "path": ["src", "mashup_helper"],
   "format": ["typescript", "javascript", "python", "css"],
   "minTokens": 50,
   "minLines": 5,

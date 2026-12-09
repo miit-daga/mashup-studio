@@ -1,6 +1,6 @@
 /**
  * Cross-checks the TypeScript analysis against the Python results cached for real songs.
- * Run from the repo root: node web/scripts/check-analysis.ts [id ...]
+ * Run from the repo root: node scripts/check-analysis.ts [id ...]
  */
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";

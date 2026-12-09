@@ -9,11 +9,11 @@ import * as z from "zod";
 
 const SITE = "https://mashup.miitdaga.in";
 const PAGES = [
-  ["/tools/", "static/tools/index.html"],
-  ["/tools/bpm-finder/", "static/tools/bpm-finder/index.html"],
-  ["/tools/key-finder/", "static/tools/key-finder/index.html"],
-  ["/tools/audio-cutter/", "static/tools/audio-cutter/index.html"],
-  ["/tools/join-songs/", "static/tools/join-songs/index.html"],
+  ["/tools/", "legacy/tools/index.html"],
+  ["/tools/bpm-finder/", "legacy/tools/bpm-finder/index.html"],
+  ["/tools/key-finder/", "legacy/tools/key-finder/index.html"],
+  ["/tools/audio-cutter/", "legacy/tools/audio-cutter/index.html"],
+  ["/tools/join-songs/", "legacy/tools/join-songs/index.html"],
 ] as const;
 
 const read = (path: string): string => readFileSync(path, "utf8");
@@ -102,7 +102,7 @@ describe.each(PAGES)("%s", (path, file) => {
 });
 
 describe("landing page", () => {
-  const html = read("static/index.html");
+  const html = read("legacy/index.html");
 
   it("keeps its question list and structured data in step", () => {
     const visible = visibleFaq(html, "faq");

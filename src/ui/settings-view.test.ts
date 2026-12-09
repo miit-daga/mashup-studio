@@ -16,7 +16,7 @@ function change(control: HTMLInputElement | HTMLSelectElement, value: string | b
 }
 
 beforeEach(() => {
-  loadPage("static/studio/index.html");
+  loadPage("legacy/studio/index.html");
 });
 
 describe("bindSettings", () => {

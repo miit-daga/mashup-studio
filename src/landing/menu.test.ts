@@ -15,7 +15,7 @@ describe("bindMenu", () => {
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    loadPage("static/index.html");
+    loadPage("legacy/index.html");
     frames = manualFrames();
     bindMenu();
   });
@@ -105,7 +105,7 @@ describe("markCurrentSection", () => {
   const observed: Element[] = [];
 
   beforeEach(() => {
-    loadPage("static/index.html");
+    loadPage("legacy/index.html");
     observed.length = 0;
     vi.stubGlobal(
       "IntersectionObserver",

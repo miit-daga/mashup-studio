@@ -35,7 +35,7 @@ See CONTRIBUTING.md for the layout, commands and quality budgets.
 The listenable example is a real medley made with this engine from four tracks by Kevin MacLeod
 (incompetech.com), licensed under CC BY 4.0: "Funkorama", "Local Forecast - Elevator",
 "Monkeys Spinning Monkeys" and "Hustle". To rebuild it, download those four MP3s into a folder and run
-`node web/scripts/build-example.ts <folder>` (needs ffmpeg).
+`node scripts/build-example.ts <folder>` (needs ffmpeg).
 
 ## Credits
 

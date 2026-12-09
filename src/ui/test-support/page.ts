@@ -6,7 +6,7 @@ import { MemoryStorage } from "../../boundary/test-support/memory-storage";
  * Puts the real page markup (templates included) into the test document, without its scripts,
  * and gives the page an empty localStorage.
  */
-export function loadPage(path: "static/studio/index.html" | "static/index.html"): void {
+export function loadPage(path: "legacy/studio/index.html" | "legacy/index.html"): void {
   const html = readFileSync(path, "utf8");
   const body = /<body[^>]*>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
   document.body.innerHTML = body.replaceAll(/<script[\s\S]*?<\/script>/g, "");

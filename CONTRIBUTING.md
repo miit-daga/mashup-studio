@@ -4,11 +4,11 @@
 
 | Path | What it is |
 |---|---|
-| `web/src/engine/` | The audio engine: analysis, planning, rendering, encoding. Pure TypeScript, no DOM or network, runs in a Web Worker and in Node tests. |
-| `web/src/boundary/` | Everything that touches the outside: HTTP, the local helper, audio decoding, browser storage, worker messages. Incoming data is parsed with zod here. |
-| `web/src/ui/`, `web/src/landing/`, `web/src/tools/` | The studio page, the landing page and the single-purpose tool pages (`/tools/`). The tool pages use the studio's engine worker. |
-| `web/src/sw/` | The service worker (offline cache), built to `static/sw.js`. |
-| `static/` | The site Vercel serves. `npm run build` bundles `web/src` into `static/studio/js/`, `static/js/`, `static/tools/js/` and `static/sw.js`. |
+| `src/engine/` | The audio engine: analysis, planning, rendering, encoding. Pure TypeScript, no DOM or network, runs in a Web Worker and in Node tests. |
+| `src/boundary/` | Everything that touches the outside: HTTP, the local helper, audio decoding, browser storage, worker messages. Incoming data is parsed with zod here. |
+| `src/ui/`, `src/landing/`, `src/tools/` | The studio page, the landing page and the single-purpose tool pages (`/tools/`). The tool pages use the studio's engine worker. |
+| `src/sw/` | The service worker (offline cache), built to `static/sw.js`. |
+| `static/` | The site Vercel serves. `npm run build` bundles `src` into `static/studio/js/`, `static/js/`, `static/tools/js/` and `static/sw.js`. |
 | `mashup_helper/` | The optional local helper (`mashup-helper`) that downloads YouTube audio. Python. |
 
 ## Commands
@@ -34,7 +34,7 @@ Every change must pass `npm run quality` before it is done.
 - Network calls, polling, logging and storage go through the modules named in CONVENTIONS.md.
   Never hand-roll a fetch, a retry loop or a console call elsewhere.
 - Zero dead code, zero duplication, zero `any`/`unknown` (TypeScript) and `Any` (Python).
-  Exceptions: catch variables, and the raw input of a schema parse in `web/src/boundary/`.
+  Exceptions: catch variables, and the raw input of a schema parse in `src/boundary/`.
   No type assertions (`as X`) in TypeScript.
 - Comments explain why, never what. No commented-out code, no TODOs without an issue link.
 - Never loosen a threshold, add a blanket suppression, skip a test, or grow a baseline to get

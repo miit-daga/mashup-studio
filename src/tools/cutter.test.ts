@@ -17,7 +17,7 @@ function type(id: string, value: string): void {
 
 /** Opens the cutter page with a fake engine and adds `file`; resolves once the editor shows. */
 async function openWith(file = audioFile()) {
-  openToolPage("static/tools/audio-cutter/index.html");
+  openToolPage("legacy/tools/audio-cutter/index.html");
   const tools = fakeTools();
   const root = find(document, "[data-tool]", HTMLElement);
   new Cutter(root, tools.deps).start();
@@ -179,7 +179,7 @@ describe("audio cutter", () => {
   });
 
   it("shows why a file could not be opened", async () => {
-    openToolPage("static/tools/audio-cutter/index.html");
+    openToolPage("legacy/tools/audio-cutter/index.html");
     const { deps, decode } = fakeTools();
     decode.mockRejectedValueOnce(new Error("bad"));
     const root = find(document, "[data-tool]", HTMLElement);

@@ -1,7 +1,7 @@
 /**
  * Cross-check of the TypeScript renderer against the Python render of the 4-song sample.
  *
- *   node web/scripts/check-render.ts
+ *   node scripts/check-render.ts
  *
  * Rebuilds the sample's project from output/sample_4songs_v2.json and the cached Python
  * analyses, plans and renders it, prints timeline / loudness / alignment figures next to the

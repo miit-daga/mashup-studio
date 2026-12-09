@@ -19,7 +19,7 @@ const output = (mp3Url: string | null) => ({
 });
 
 beforeEach(() => {
-  loadPage("static/studio/index.html");
+  loadPage("legacy/studio/index.html");
   el = mixbarElements();
   studio = new Studio({ rows: [newRow(), newRow()], transitions: [], settings: DEFAULT_SETTINGS });
 });

@@ -67,7 +67,7 @@ function scrollTo(progress: number, frameCount = 1): void {
 }
 
 function open(medley: Medley = data, run: typeof runStage = runStage): void {
-  loadPage("static/index.html");
+  loadPage("legacy/index.html");
   frames = manualFrames();
   vi.stubGlobal(
     "ResizeObserver",

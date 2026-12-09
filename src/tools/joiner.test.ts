@@ -14,7 +14,7 @@ const songButton = (index: number, action: string) =>
   findAll(document, `.join-list [data-action="${action}"]`, HTMLButtonElement)[index];
 
 function open() {
-  openToolPage("static/tools/join-songs/index.html");
+  openToolPage("legacy/tools/join-songs/index.html");
   const tools = fakeTools();
   const root = find(document, "[data-tool]", HTMLElement);
   new Joiner(root, tools.deps).start();

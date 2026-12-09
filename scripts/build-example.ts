@@ -1,7 +1,7 @@
 /**
  * Builds the landing page's example medley from freely licensed tracks with our own engine.
  *
- *   node web/scripts/build-example.ts <folder with the MP3s>
+ *   node scripts/build-example.ts <folder with the MP3s>
  *
  * Takes a 16-bar section of each track (starting on the first bar after 8 s), mixes them with
  * the default crossfades, and writes static/audio/example.mp3 and static/data/medley.json
@@ -41,7 +41,7 @@ const TRACKS = ["Funkorama", "Local Forecast - Elevator", "Monkeys Spinning Monk
 
 const folder = process.argv[2];
 if (folder === undefined)
-  throw new Error("Usage: node web/scripts/build-example.ts <folder with the MP3s>");
+  throw new Error("Usage: node scripts/build-example.ts <folder with the MP3s>");
 
 /** Absolute path of ffmpeg, found once, so the decode call never depends on PATH lookups. */
 const FFMPEG = spawnSync("/usr/bin/which", ["ffmpeg"]).stdout.toString().trim();

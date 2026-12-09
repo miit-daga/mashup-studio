@@ -31,7 +31,7 @@ afterEach(() => {
 describe("tool page script", () => {
   it("starts the studio's engine worker only when the first file arrives", async () => {
     vi.resetModules();
-    openToolPage("static/tools/bpm-finder/index.html");
+    openToolPage("legacy/tools/bpm-finder/index.html");
     vi.stubGlobal("Worker", FakeWorker);
     const register = vi.fn(() => Promise.resolve({}));
     vi.stubGlobal("navigator", { serviceWorker: { register } });

@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe("studio page script", () => {
   it("starts the engine worker and shows the saved songs", async () => {
-    loadPage("static/studio/index.html");
+    loadPage("legacy/studio/index.html");
     manualFrames();
     vi.stubGlobal(
       "Worker",

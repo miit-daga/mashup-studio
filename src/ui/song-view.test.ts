@@ -47,7 +47,7 @@ const song = (patch: Partial<Row> = {}): Row => ({
 const file = new File(["RIFF"], "My_Song.wav", { type: "audio/wav" });
 
 beforeEach(() => {
-  loadPage("static/studio/index.html");
+  loadPage("legacy/studio/index.html");
 });
 
 describe("buildSongCard", () => {

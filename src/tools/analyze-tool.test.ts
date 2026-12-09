@@ -34,7 +34,7 @@ afterEach(() => {
 
 describe("BPM finder", () => {
   it("shows the tempo, key and beat grid of each file, one after another", async () => {
-    const { add, engine } = open("static/tools/bpm-finder/index.html");
+    const { add, engine } = open("legacy/tools/bpm-finder/index.html");
     add(audioFile("One.mp3"), audioFile("Two.wav", "audio/wav"));
     expect(cards().map((card) => text(card, ".r-name"))).toEqual(["One.mp3", "Two.wav"]);
     await vi.waitFor(() => {
@@ -52,7 +52,7 @@ describe("BPM finder", () => {
   });
 
   it("switches the reading to half or double the tempo", async () => {
-    const { add } = open("static/tools/bpm-finder/index.html");
+    const { add } = open("legacy/tools/bpm-finder/index.html");
     add(audioFile());
     await vi.waitFor(() => {
       expect(text(cards()[0], ".r-bpm")).toBe("128 BPM");
@@ -70,7 +70,7 @@ describe("BPM finder", () => {
   });
 
   it("says when the tempo is unsure", async () => {
-    const { add } = open("static/tools/bpm-finder/index.html", toolAnalysis({ beatQuality: 0.3 }));
+    const { add } = open("legacy/tools/bpm-finder/index.html", toolAnalysis({ beatQuality: 0.3 }));
     add(audioFile());
     await vi.waitFor(() => {
       expect(text(cards()[0], ".r-note")).toMatch(/tempo is unsure/);
@@ -80,7 +80,7 @@ describe("BPM finder", () => {
 
   it("hides half and double when no beat was found", async () => {
     const none = toolAnalysis({ beatMethod: "none", beatQuality: 0 });
-    const { add } = open("static/tools/bpm-finder/index.html", none);
+    const { add } = open("legacy/tools/bpm-finder/index.html", none);
     add(audioFile());
     await vi.waitFor(() => {
       expect(text(cards()[0], ".r-bpm")).toBe("No steady beat");
@@ -89,7 +89,7 @@ describe("BPM finder", () => {
   });
 
   it("shows why a file could not be read and carries on with the next", async () => {
-    const { add, decode } = open("static/tools/bpm-finder/index.html");
+    const { add, decode } = open("legacy/tools/bpm-finder/index.html");
     decode.mockRejectedValueOnce(new Error("bad"));
     add(audioFile("Broken.mp3"), audioFile("Fine.mp3"));
     await vi.waitFor(() => {
@@ -102,7 +102,7 @@ describe("BPM finder", () => {
 
 describe("key finder", () => {
   it("leads with the key and lists the keys that mix well with it", async () => {
-    const { add } = open("static/tools/key-finder/index.html");
+    const { add } = open("legacy/tools/key-finder/index.html");
     add(audioFile());
     await vi.waitFor(() => {
       expect(text(cards()[0], ".r-key")).toBe("A minor");

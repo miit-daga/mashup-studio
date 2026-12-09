@@ -13,15 +13,15 @@ const CATCH_PARAM = [
 ];
 const noUnknown = {
   selector: `TSUnknownKeyword:not(${CATCH_PARAM.join(", ")})`,
-  message: "No `unknown`. Pass raw input straight into a schema parse in web/src/boundary.",
+  message: "No `unknown`. Pass raw input straight into a schema parse in src/boundary.",
 };
 const noHandRolledRetry = {
   selector:
     ":matches(ForStatement, ForOfStatement, ForInStatement, WhileStatement, DoWhileStatement) CallExpression[callee.name='setTimeout']",
-  message: "Poll through web/src/boundary/poll.ts, not a timer inside a loop.",
+  message: "Poll through src/boundary/poll.ts, not a timer inside a loop.",
 };
-const viaHttp = "Call services through web/src/boundary/http.ts.";
-const viaLog = "Report through web/src/boundary/log.ts.";
+const viaHttp = "Call services through src/boundary/http.ts.";
+const viaLog = "Report through src/boundary/log.ts.";
 
 export default defineConfig(
   {
@@ -80,7 +80,7 @@ export default defineConfig(
   },
   {
     // Boundary parsers may take raw input as an `unknown` parameter, nothing else.
-    files: ["web/src/boundary/**/*.ts"],
+    files: ["src/boundary/**/*.ts"],
     rules: {
       "no-restricted-syntax": [
         "error",
@@ -93,19 +93,19 @@ export default defineConfig(
     },
   },
   {
-    files: ["web/src/boundary/http.ts"],
+    files: ["src/boundary/http.ts"],
     rules: { "no-restricted-globals": "off", "no-restricted-properties": "off" },
   },
   {
-    files: ["web/src/boundary/log.ts"],
+    files: ["src/boundary/log.ts"],
     rules: { "no-console": "off", "no-restricted-properties": "off" },
   },
   {
-    files: ["web/scripts/**/*.ts"],
+    files: ["scripts/**/*.ts"],
     rules: { "no-console": "off", "no-restricted-properties": "off" },
   },
   {
-    files: ["**/*.test.ts", "web/src/**/test-support/**/*.ts"],
+    files: ["**/*.test.ts", "src/**/test-support/**/*.ts"],
     rules: {
       "max-lines-per-function": "off",
       "max-statements": "off",

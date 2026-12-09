@@ -33,7 +33,7 @@ class Ignore {
 /** Runs the landing page script on a fresh copy of the page. */
 async function openLanding(answer: () => Promise<Response>) {
   vi.resetModules();
-  loadPage("static/index.html");
+  loadPage("legacy/index.html");
   manualFrames();
   vi.stubGlobal("IntersectionObserver", Ignore);
   vi.stubGlobal("ResizeObserver", Ignore);
@@ -70,7 +70,7 @@ describe("landing page script", () => {
 
   it("skips the medley on a page without the stage", async () => {
     vi.resetModules();
-    loadPage("static/index.html");
+    loadPage("legacy/index.html");
     find(document, "#mix", HTMLElement).remove();
     vi.stubGlobal("IntersectionObserver", Ignore);
     const fetchMock = vi.fn();

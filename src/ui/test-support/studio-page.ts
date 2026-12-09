@@ -58,7 +58,7 @@ export function openStudio(
   transitions: readonly Transition[] = [],
   helperSeen = false,
 ) {
-  loadPage("static/studio/index.html");
+  loadPage("legacy/studio/index.html");
   if (helperSeen) rememberHelper();
   const frames = manualFrames();
   vi.mocked(decodeAudio).mockResolvedValue({

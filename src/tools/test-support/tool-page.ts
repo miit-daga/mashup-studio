@@ -7,11 +7,11 @@ import type { Analysis, Progress, Stereo } from "../../engine/types";
 import type { ToolDeps } from "../deps";
 
 export type ToolPagePath =
-  | "static/tools/index.html"
-  | "static/tools/bpm-finder/index.html"
-  | "static/tools/key-finder/index.html"
-  | "static/tools/audio-cutter/index.html"
-  | "static/tools/join-songs/index.html";
+  | "legacy/tools/index.html"
+  | "legacy/tools/bpm-finder/index.html"
+  | "legacy/tools/key-finder/index.html"
+  | "legacy/tools/audio-cutter/index.html"
+  | "legacy/tools/join-songs/index.html";
 
 /** Puts a tool page's markup (templates included, scripts left out) into the test document. */
 export function openToolPage(path: ToolPagePath): void {

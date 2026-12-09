@@ -2,9 +2,9 @@
 
 | Rule | Why | Enforced by |
 |---|---|---|
-| The audio engine (`web/src/engine/` except `worker.ts`) never imports DOM, network or storage code | It must run unchanged in a Web Worker and in Node tests | dependency-cruiser rule `engine-is-pure` |
+| The audio engine (`src/engine/` except `worker.ts`) never imports DOM, network or storage code | It must run unchanged in a Web Worker and in Node tests | dependency-cruiser rule `engine-is-pure` |
 | Song audio never leaves the visitor's computer | Privacy promise on the site | No upload endpoint exists; the only network calls are in `boundary/http.ts` (same-site data and `127.0.0.1` helper) |
-| The offline cache never stores or answers requests to other origins (the local helper included), analytics (`/_vercel/`), sample audio (`/audio/`) or anything but GET | The helper and analytics must always reach the network; audio is large and range-requested | `routeFor` in `web/src/sw/routes.ts`; tests in `routes.test.ts` |
+| The offline cache never stores or answers requests to other origins (the local helper included), analytics (`/_vercel/`), sample audio (`/audio/`) or anything but GET | The helper and analytics must always reach the network; audio is large and range-requested | `routeFor` in `src/sw/routes.ts`; tests in `routes.test.ts` |
 | The helper only answers the official site, its Vercel previews and local pages | Other websites must not be able to drive downloads on a visitor's machine | `ALLOWED_ORIGIN_REGEX` in `mashup_helper/app.py`; tests `test_cors_*` |
 | The helper only listens on 127.0.0.1 | Not reachable from the network | `cli.main` passes `host="127.0.0.1"`; test `test_cli_serves_on_localhost` |
 | yt-dlp and ffmpeg run with argv lists built from fixed parts and a validated 11-character video id | No shell injection | `video_id` regex, `run_command` without a shell; tests `test_*_command_is_exact` |

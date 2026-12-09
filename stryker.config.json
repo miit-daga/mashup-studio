@@ -3,7 +3,7 @@
   "testRunner": "vitest",
   "checkers": ["typescript"],
   "tsconfigFile": "tsconfig.json",
-  "mutate": ["web/src/**/*.ts", "!web/src/**/*.test.ts", "!web/src/**/test-support/**"],
+  "mutate": ["src/**/*.ts", "!src/**/*.test.ts", "!src/**/test-support/**"],
   "coverageAnalysis": "perTest",
   "incremental": true,
   "incrementalFile": "reports/stryker-incremental.json",

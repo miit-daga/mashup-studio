@@ -18,9 +18,9 @@ afterEach(() => {
 
 describe("startTool", () => {
   it.each([
-    ["static/tools/bpm-finder/index.html", ".results .result"],
-    ["static/tools/key-finder/index.html", ".results .result"],
-    ["static/tools/join-songs/index.html", ".join-list .join-song"],
+    ["legacy/tools/bpm-finder/index.html", ".results .result"],
+    ["legacy/tools/key-finder/index.html", ".results .result"],
+    ["legacy/tools/join-songs/index.html", ".join-list .join-song"],
   ] as const)("starts the tool on %s", (path: ToolPagePath, added) => {
     openToolPage(path);
     startTool(document, fakeTools().deps);
@@ -29,7 +29,7 @@ describe("startTool", () => {
   });
 
   it("starts the cutter on the audio cutter page", async () => {
-    openToolPage("static/tools/audio-cutter/index.html");
+    openToolPage("legacy/tools/audio-cutter/index.html");
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:song");
     startTool(document, fakeTools().deps);
     pickFiles(find(document, "input[type=file]", HTMLInputElement), [audioFile()]);
@@ -39,7 +39,7 @@ describe("startTool", () => {
   });
 
   it("does nothing on the tools index, which has no tool", () => {
-    openToolPage("static/tools/index.html");
+    openToolPage("legacy/tools/index.html");
     const { deps } = fakeTools();
     const engine = vi.spyOn(deps, "engine");
     startTool(document, deps);
