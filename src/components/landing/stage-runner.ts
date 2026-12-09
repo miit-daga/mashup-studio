@@ -8,6 +8,7 @@ import {
   LANES,
   loudest,
   range,
+  shareAt,
   speedRamp,
   VIEW,
 } from "./stage-math";
@@ -63,7 +64,13 @@ function makeDrawer(
     const top = loudest(data, point);
     const y = (gainY(LANES[top.index % 2] ?? LANES[0], top.gain) / VIEW.height) * layout.height;
     nodes.rider.style.transform = `translate3d(${String(x * layout.width)}px, ${String(y)}px, 0)`;
-    nodes.clock.textContent = formatTime(t, 0);
+    const clock = formatTime(t, 0);
+    if (nodes.clock.textContent !== clock) {
+      nodes.clock.textContent = clock;
+      // The map is also a slider: its value follows the playhead, a second at a time.
+      nodes.map.setAttribute("aria-valuenow", String(Math.round(t)));
+      nodes.map.setAttribute("aria-valuetext", `${clock} of ${formatTime(data.duration, 0)}`);
+    }
     const next = describe(data, t);
     if (next.key === caption) return;
     caption = next.key;
@@ -74,6 +81,12 @@ function makeDrawer(
 export interface RunningStage {
   /** Where Play starts: where the scroll left the mix, or the top once it reached the end. */
   readonly resumeAt: () => number;
+  /** Moves the playhead to mix time `t`: the music while it plays, else the scroll position. */
+  readonly seek: (t: number) => void;
+  /** Mix time the playhead shows now. */
+  readonly now: () => number;
+  /** Length of the mix in seconds. */
+  readonly duration: number;
   readonly stop: () => void;
 }
 
@@ -105,9 +118,26 @@ export function runStage(nodes: StageNodes, data: Medley, options: StageOptions)
     drawAt(lastTime);
   };
   draw(0);
-  const stopLoop = startLoop(layout, draw, { ...options, audio, drawAt });
+  const control = { snap: false };
+  const stopLoop = startLoop(layout, draw, { ...options, audio, drawAt, control });
+  const seek = (t: number): void => {
+    const time = clamp(t, 0, data.duration);
+    drawAt(time);
+    if (!audio.paused) {
+      audio.currentTime = time;
+      return;
+    }
+    // Paused, the scroll position is the playhead: move it, so scrolling carries on from here.
+    lastTime = time;
+    control.snap = true;
+    const progress = WINDOW[0] + shareAt(timeAt, time) * (WINDOW[1] - WINDOW[0]);
+    window.scrollTo({ top: layout.top + progress * layout.length, behavior: "instant" });
+  };
   return {
     resumeAt: () => (lastTime >= data.duration - 1 ? 0 : lastTime),
+    seek,
+    now: () => (audio.paused ? lastTime : audio.currentTime),
+    duration: data.duration,
     stop: () => {
       stopLoop();
       resize.disconnect();
@@ -119,6 +149,8 @@ interface LoopParts {
   readonly reduced: boolean;
   readonly audio: HTMLAudioElement;
   readonly drawAt: (t: number) => void;
+  /** Set by a drag: show the next scroll position at once instead of easing toward it. */
+  readonly control: { snap: boolean };
 }
 
 /** Every frame: follow the music while it plays, else the scroll while the stage is on screen. */
@@ -135,7 +167,9 @@ function startLoop(layout: Layout, draw: (progress: number) => void, parts: Loop
     } else if (visible) {
       const target = clamp((y - layout.top) / layout.length);
       // Light smoothing on the playhead only; none for visitors who asked for reduced motion.
-      const next = parts.reduced || shown < 0 ? target : shown + (target - shown) * 0.18;
+      const jump = parts.reduced || shown < 0 || parts.control.snap;
+      parts.control.snap = false;
+      const next = jump ? target : shown + (target - shown) * 0.18;
       if (Math.abs(next - shown) > 0.00005) {
         shown = Math.abs(next - target) < 0.0002 ? target : next;
         draw(shown);

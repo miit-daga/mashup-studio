@@ -301,3 +301,98 @@ describe("example stage audio", () => {
     expect(audio().preload).toBe("auto");
   });
 });
+
+describe("dragging across the example's mix", () => {
+  const map = (): HTMLElement =>
+    screen.getByRole("slider", { name: "Position in the example medley" });
+  let scroll: MockInstance<(options: ScrollToOptions) => void>;
+
+  async function openForDrag(): Promise<void> {
+    await open();
+    vi.spyOn(part("map"), "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 300));
+    part("map").setPointerCapture = vi.fn();
+    scroll = vi.fn((options: ScrollToOptions) => {
+      Object.defineProperty(window, "scrollY", { value: options.top, configurable: true });
+    });
+    vi.stubGlobal("scrollTo", scroll);
+    scrollTo(0);
+  }
+
+  const pointer = (type: "pointerDown" | "pointerMove" | "pointerUp", init: PointerEventInit) => {
+    act(() => {
+      fireEvent[type](map(), { pointerId: 1, pointerType: "mouse", button: 0, ...init });
+    });
+  };
+
+  it("moves the playhead under a mouse drag and keeps the scroll in step, with no easing", async () => {
+    await openForDrag();
+    pointer("pointerDown", { clientX: 250 });
+    expect(clock()).toBe("0:25");
+    pointer("pointerMove", { clientX: 750 });
+    expect(clock()).toBe("1:15");
+    scrollTo(0, 0);
+    act(() => {
+      runFrames(1);
+    });
+    expect(clock()).toBe("1:15");
+    const top = scroll.mock.calls.at(-1)?.[0].top ?? 0;
+    expect(top).toBeGreaterThan(TOP);
+    expect(top).toBeLessThan(TOP + LENGTH);
+    pointer("pointerUp", { clientX: 750 });
+    expect(map().getAttribute("aria-valuenow")).toBe("75");
+    expect(map().getAttribute("aria-valuetext")).toBe("1:15 of 1:40");
+  });
+
+  it("seeks the music instead of the page while it plays", async () => {
+    await openForDrag();
+    const seek = vi.spyOn(HTMLMediaElement.prototype, "currentTime", "set");
+    vi.spyOn(HTMLMediaElement.prototype, "paused", "get").mockReturnValue(false);
+    pointer("pointerDown", { clientX: 400 });
+    expect(seek).toHaveBeenLastCalledWith(40);
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
+  it("ignores the right mouse button", async () => {
+    await openForDrag();
+    pointer("pointerDown", { clientX: 600, button: 2 });
+    expect(clock()).toBe("0:00");
+  });
+
+  it("lets a vertical swipe on a touch screen scroll the page", async () => {
+    await openForDrag();
+    pointer("pointerDown", { pointerType: "touch", clientX: 500, clientY: 100 });
+    pointer("pointerMove", { pointerType: "touch", clientX: 503, clientY: 160 });
+    pointer("pointerUp", { pointerType: "touch", clientX: 503, clientY: 160 });
+    expect(clock()).toBe("0:00");
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
+  it("scrubs once a touch moves sideways, and jumps on a tap", async () => {
+    await openForDrag();
+    pointer("pointerDown", { pointerType: "touch", clientX: 100, clientY: 100 });
+    pointer("pointerMove", { pointerType: "touch", clientX: 104, clientY: 100 });
+    expect(clock()).toBe("0:00");
+    pointer("pointerMove", { pointerType: "touch", clientX: 300, clientY: 104 });
+    expect(clock()).toBe("0:30");
+    pointer("pointerUp", { pointerType: "touch", clientX: 300, clientY: 104 });
+    pointer("pointerDown", { pointerId: 2, pointerType: "touch", clientX: 900, clientY: 50 });
+    pointer("pointerUp", { pointerId: 2, pointerType: "touch", clientX: 902, clientY: 52 });
+    expect(clock()).toBe("1:30");
+  });
+
+  it("moves with the arrow, Page, Home and End keys", async () => {
+    await openForDrag();
+    fireEvent.keyDown(map(), { key: "ArrowRight" });
+    expect(clock()).toBe("0:05");
+    fireEvent.keyDown(map(), { key: "PageUp" });
+    expect(clock()).toBe("0:20");
+    fireEvent.keyDown(map(), { key: "End" });
+    expect(clock()).toBe("1:40");
+    fireEvent.keyDown(map(), { key: "ArrowLeft" });
+    expect(clock()).toBe("1:35");
+    fireEvent.keyDown(map(), { key: "Home" });
+    expect(clock()).toBe("0:00");
+    fireEvent.keyDown(map(), { key: "a" });
+    expect(clock()).toBe("0:00");
+  });
+});

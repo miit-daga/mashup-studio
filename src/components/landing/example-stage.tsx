@@ -7,8 +7,9 @@ import { formatTime } from "@/lib/time";
 import { GlassPlayButton } from "./glass-play-button";
 import type { Medley } from "./medley-data";
 import { MixMap, MixTable } from "./mix-map";
+import { useScrub } from "./scrub";
 import type { Caption } from "./stage-math";
-import { runStage, type StageNodes, warmWhenNear } from "./stage-runner";
+import { type RunningStage, runStage, type StageNodes, warmWhenNear } from "./stage-runner";
 
 const NBSP = String.fromCharCode(160);
 
@@ -63,6 +64,7 @@ function useStage(sectionRef: RefObject<HTMLElement | null>) {
   const [data, setData] = useState<Medley | null>(null);
   const [caption, setCaption] = useState<Caption>(FIRST);
   const resumeRef = useRef<() => number>(() => 0);
+  const stageRef = useRef<RunningStage | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -93,10 +95,15 @@ function useStage(sectionRef: RefObject<HTMLElement | null>) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const stage = runStage(stageNodes(section), data, { onCaption: setCaption, reduced });
     resumeRef.current = stage.resumeAt;
-    return stage.stop;
+    stageRef.current = stage;
+    return () => {
+      stageRef.current = null;
+      stage.stop();
+    };
   }, [data, sectionRef]);
 
-  return { data, caption, resumeRef };
+  const scrub = useScrub(stageRef);
+  return { data, caption, resumeRef, scrub };
 }
 
 /** Play, Loading… and Pause. On a slow connection "play" fires long before any sound. */
@@ -160,7 +167,7 @@ function StepBars({ lit }: { readonly lit: number }) {
  */
 export function ExampleStage() {
   const sectionRef = useRef<HTMLElement>(null);
-  const { data, caption, resumeRef } = useStage(sectionRef);
+  const { data, caption, resumeRef, scrub } = useStage(sectionRef);
   const player = usePlayer(sectionRef, resumeRef);
   const [label, name] = PLAYER_TEXT[player.state];
   return (
@@ -178,8 +185,8 @@ export function ExampleStage() {
                 An example medley
               </h2>
               <p className="text-body-3 text-muted max-sm:text-body-6">
-                Four tracks mixed in the studio with the default crossfades. Play it, or scroll to
-                follow the mix.
+                Four tracks mixed in the studio with the default crossfades. Play it, scroll, or
+                drag across the mix to follow it.
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-4">
@@ -196,7 +203,7 @@ export function ExampleStage() {
               </p>
             </div>
           </div>
-          <MixMap data={data} />
+          <MixMap data={data} scrub={scrub} />
           <div className="flex min-h-14 items-end justify-between gap-6 max-sm:flex-col max-sm:items-start max-sm:gap-3">
             <div aria-live="polite" className="max-w-measure">
               <p className="text-title-2">{caption.title}</p>

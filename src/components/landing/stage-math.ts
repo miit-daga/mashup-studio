@@ -42,6 +42,18 @@ export function speedRamp(
   };
 }
 
+/** The inverse of a ramp from `speedRamp`: the share (0 to 1) at which it reaches time `t`. */
+export function shareAt(timeAt: (q: number) => number, t: number): number {
+  let low = 0;
+  let high = 1;
+  for (let step = 0; step < 40; step++) {
+    const mid = (low + high) / 2;
+    if (timeAt(mid) < t) low = mid;
+    else high = mid;
+  }
+  return high;
+}
+
 export interface Caption {
   readonly key: string;
   /** How many progress bars are lit (1-based song count). */

@@ -1,6 +1,15 @@
 import { expect, describe as group, it } from "vitest";
 import type { Medley } from "./medley-data";
-import { clamp, describe, gainY, loudest, range, songPaths, speedRamp } from "./stage-math";
+import {
+  clamp,
+  describe,
+  gainY,
+  loudest,
+  range,
+  shareAt,
+  songPaths,
+  speedRamp,
+} from "./stage-math";
 
 const NBSP = String.fromCharCode(160);
 
@@ -103,5 +112,19 @@ group("paths", () => {
     [3, 1, 1],
   ])("at point %i the loudest song is %i", (k, index, gain) => {
     expect(loudest(data, k)).toEqual({ index, gain });
+  });
+});
+
+group("shareAt", () => {
+  const ramp = speedRamp(100, [50]);
+
+  it("finds the share at which the ramp reaches a time, inverting it", () => {
+    expect(shareAt(ramp, ramp(0.3))).toBeCloseTo(0.3, 4);
+    expect(shareAt(ramp, ramp(0.55))).toBeCloseTo(0.55, 4);
+  });
+
+  it("holds at the ends", () => {
+    expect(shareAt(ramp, 0)).toBeCloseTo(0, 4);
+    expect(shareAt(ramp, 100)).toBeCloseTo(1, 4);
   });
 });
