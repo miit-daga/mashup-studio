@@ -13,6 +13,7 @@ describe("parseToWorker", () => {
     ["plan", { type: "plan", requestId: 2, project }],
     ["full render", { type: "render", requestId: 3, project, preview: null }],
     ["preview", { type: "render", requestId: 4, project, preview: 0 }],
+    ["practice copy", { type: "render", requestId: 5, project, preview: null, speed: 0.8 }],
   ])("accepts a %s message", (_label, message) => {
     expect(parseToWorker(message)).toEqual(message);
   });
@@ -25,6 +26,8 @@ describe("parseToWorker", () => {
     ],
     ["a zero sample rate", { type: "load", requestId: 1, id: "a", ...audio, sampleRate: 0 }],
     ["a negative preview", { type: "render", requestId: 3, project, preview: -1 }],
+    ["a speed above 1", { type: "render", requestId: 3, project, preview: null, speed: 1.5 }],
+    ["a speed below half", { type: "render", requestId: 3, project, preview: null, speed: 0.4 }],
     [
       "a pitch shift past an octave",
       { type: "plan", requestId: 2, project: projectOf([songInput("a", 0, 10, { pitch: 7 })]) },
@@ -58,6 +61,15 @@ describe("parseFromWorker", () => {
   it.each([
     ["progress", { type: "progress", requestId: 1, fraction: 0.5, message: "Analyzing" }],
     ["loaded", { type: "loaded", requestId: 1, id: "a", analysis: analysisFixture() }],
+    [
+      "loaded with a suggested part",
+      {
+        type: "loaded",
+        requestId: 1,
+        id: "a",
+        analysis: analysisFixture({ highlight: { start: 30.5, end: 62.5 } }),
+      },
+    ],
     ["planned", { type: "planned", requestId: 2, plan }],
     [
       "rendered",

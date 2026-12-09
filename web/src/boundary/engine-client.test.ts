@@ -105,6 +105,18 @@ describe("EngineClient", () => {
     });
   });
 
+  it("asks for a practice copy at a slower speed", () => {
+    const { client, worker } = start();
+    void client.render(project, null, undefined, 0.8);
+    expect(worker.posted[0]?.message).toEqual({
+      type: "render",
+      requestId: 1,
+      project,
+      preview: null,
+      speed: 0.8,
+    });
+  });
+
   it("rejects with the worker's message when a request fails", async () => {
     const { client, worker } = start();
     const planned = client.plan(project);

@@ -84,6 +84,7 @@ function toAnalysis(id: string): Analysis {
     lufs: a.lufs,
     peaks: a.peaks,
     peaksPerSecond: a.peaks_per_second,
+    highlight: null,
   };
 }
 

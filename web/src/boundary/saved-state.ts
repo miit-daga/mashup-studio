@@ -6,7 +6,7 @@ import { projectSchema } from "./messages";
 
 const KEY = "mashup-studio-v3";
 
-const row = z.object({
+export const rowSchema = z.object({
   key: z.string().check(z.minLength(1)),
   source: z.nullable(z.enum(["file", "youtube"])),
   origin: z.string(),
@@ -20,7 +20,7 @@ const row = z.object({
 });
 
 const saved = z.object({
-  rows: z.array(row),
+  rows: z.array(rowSchema),
   transitions: projectSchema.shape.transitions,
   settings: projectSchema.shape.settings,
 });

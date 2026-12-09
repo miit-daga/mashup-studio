@@ -19,7 +19,12 @@ export interface Engine {
   load: (id: string, audio: Stereo, progress?: Progress) => Promise<Analysis>;
   drop: (id: string) => void;
   plan: (project: ProjectInput) => Promise<Plan>;
-  render: (project: ProjectInput, preview: number | null, progress?: Progress) => Promise<Rendered>;
+  render: (
+    project: ProjectInput,
+    preview: number | null,
+    progress?: Progress,
+    speed?: number,
+  ) => Promise<Rendered>;
 }
 
 interface Pending {
@@ -96,14 +101,24 @@ export class EngineClient implements Engine {
     return reply.plan;
   }
 
-  /** Render the whole medley (preview = null) or the window around one transition. */
+  /**
+   * Render the whole medley (preview = null) or the window around one transition. A speed
+   * below 1 makes a slowed practice copy of the whole medley.
+   */
   async render(
     project: ProjectInput,
     preview: number | null,
     progress?: Progress,
+    speed = 1,
   ): Promise<Rendered> {
     const reply = await this.request(
-      (requestId) => ({ type: "render", requestId, project, preview }),
+      (requestId) => ({
+        type: "render",
+        requestId,
+        project,
+        preview,
+        ...(speed === 1 ? {} : { speed }),
+      }),
       progress,
     );
     if (reply.type !== "rendered") throw new Error("Unexpected reply from the audio engine.");
