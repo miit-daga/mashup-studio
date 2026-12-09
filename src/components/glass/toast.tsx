@@ -30,7 +30,7 @@ export function Toaster() {
   );
 }
 
-export type NoticeKind = "info" | "success" | "error";
+type NoticeKind = "info" | "success" | "error";
 
 export interface Notice {
   readonly title: string;

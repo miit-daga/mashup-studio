@@ -12,7 +12,7 @@ import { suggestPitch } from "./tempo";
 
 export type DraftTransition = { -readonly [K in keyof TransitionPlan]: TransitionPlan[K] };
 
-export const DEFAULT_BARS = 2;
+const DEFAULT_BARS = 2;
 
 interface Lengths {
   type: ResolvedTransition;
@@ -93,7 +93,7 @@ function lengths(kind: ResolvedTransition, pair: Pair, warnings: string[]): Leng
   }
 }
 
-export interface Pair {
+interface Pair {
   readonly a: DraftSong;
   readonly b: DraftSong;
   readonly bars: number;

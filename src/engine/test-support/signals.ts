@@ -14,7 +14,7 @@ import type {
 
 export const SR = 44100;
 
-export const stereoOf = (mono: Float32Array): Stereo => ({
+const stereoOf = (mono: Float32Array): Stereo => ({
   left: mono,
   right: mono.slice(),
   sampleRate: SR,
@@ -159,7 +159,7 @@ export function analysisFor(spec: AnalysisSpec): Analysis {
   };
 }
 
-export function beatGrid(bpm: number, duration: number, firstBeat: number): number[] {
+function beatGrid(bpm: number, duration: number, firstBeat: number): number[] {
   const beat = 60 / bpm;
   const out: number[] = [];
   for (let t = firstBeat; t < duration - 1; t += beat) out.push(t);
@@ -240,7 +240,7 @@ export const median = (values: readonly number[]): number => {
 };
 
 /** The Python planner's defaults. */
-export const SETTINGS: MixSettings = {
+const SETTINGS: MixSettings = {
   tempoMatch: false,
   targetBpm: null,
   maxStretch: 0.08,

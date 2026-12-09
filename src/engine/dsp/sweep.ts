@@ -2,7 +2,7 @@ import type { Stereo } from "../types";
 import { type BiquadState, design, type FilterKind, freshState, runForward } from "./biquad";
 
 /** 24 dB/octave low or high pass, or a 12 dB/octave band pass, like a ladder filter's modes. */
-export type SweepMode = "LPF24" | "HPF24" | "BPF12";
+type SweepMode = "LPF24" | "HPF24" | "BPF12";
 
 export interface SweepSpec {
   readonly mode: SweepMode;

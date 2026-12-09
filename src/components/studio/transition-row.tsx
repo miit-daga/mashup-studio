@@ -33,7 +33,7 @@ const LENGTHS = [1, 2, 4, 8, 16].map((bars) => ({
 }));
 
 /** The type list, with Auto saying what it picked once there is a plan. */
-export function typeOptions(plan: TransitionPlan | undefined) {
+function typeOptions(plan: TransitionPlan | undefined) {
   return KINDS.map((kind) =>
     kind.value === "auto" && plan?.requested === "auto"
       ? { ...kind, label: `Auto (${TYPE_NAMES[plan.type]})` }
@@ -41,7 +41,7 @@ export function typeOptions(plan: TransitionPlan | undefined) {
   );
 }
 
-export function transitionNote(plan: TransitionPlan | undefined): string {
+function transitionNote(plan: TransitionPlan | undefined): string {
   const parts = [...(plan?.warnings ?? [])];
   if (plan !== undefined && plan.type !== "fade" && plan.type !== "cut" && !plan.keyOk) {
     parts.push(`Keys clash (${plan.keyFrom} and ${plan.keyTo}).`);

@@ -7,7 +7,7 @@ import { type RuntimeView, selectRuntime } from "./selectors";
 import { useController, useStudioOf } from "./use-studio";
 
 /** What the title line says: the song's name once ready, otherwise where it stands. */
-export function statusText(runtime: RuntimeView, title: string): string {
+function statusText(runtime: RuntimeView, title: string): string {
   switch (runtime.status) {
     case "ready":
       return title;

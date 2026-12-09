@@ -19,7 +19,7 @@ import { useController, useStudio } from "./use-studio";
 type Mix = ReturnType<typeof selectMix>;
 
 /** What the state line says next to the clock. */
-export function stateText(mix: Mix): string {
+function stateText(mix: Mix): string {
   if (mix.rendering !== null) {
     return `${mix.rendering.message}… ${String(Math.round(mix.rendering.fraction * 100))}%`;
   }

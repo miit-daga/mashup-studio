@@ -7,7 +7,7 @@ import {
 } from "@/components/liquid-glass/glass-accordion";
 import { WARM_GLASS } from "./look";
 
-export interface AccordionItem {
+interface AccordionItem {
   /** Stable id, unique in the list. */
   readonly value: string;
   readonly title: string;

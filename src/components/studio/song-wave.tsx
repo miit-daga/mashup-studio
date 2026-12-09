@@ -39,7 +39,7 @@ function timeAt(canvas: HTMLCanvasElement, clientX: number, duration: number): n
 }
 
 /** The handle within reach of a press, the nearer one when both are. */
-export function handleNear(
+function handleNear(
   canvas: HTMLCanvasElement,
   press: Press,
   row: Row,

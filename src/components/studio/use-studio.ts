@@ -19,7 +19,7 @@ export function useController(): StudioController {
 type Selector<A, T> = (controller: StudioController, arg: A) => T;
 
 /** Same values in the same places: arrays item by item, plain objects key by key. */
-export function shallowEqual<T>(a: T, b: T): boolean {
+function shallowEqual<T>(a: T, b: T): boolean {
   if (Object.is(a, b)) return true;
   if (!(a instanceof Object) || !(b instanceof Object)) return false;
   const left = Object.keys(a);

@@ -3,7 +3,7 @@ import { butterworth4, filtfilt } from "./biquad";
 import { mapChannels } from "./stereo";
 
 /** Bass and the rest are faded separately so two kick drums never play at once. */
-export const BASS_SPLIT_HZ = 180;
+const BASS_SPLIT_HZ = 180;
 
 export interface Bands {
   readonly low: Stereo;

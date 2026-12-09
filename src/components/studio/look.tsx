@@ -1,7 +1,7 @@
 /** The studio's shared look: song colours, icons and the classes several views repeat. */
 
 /** One colour per song, in list order, on its number, waveform and overview block. */
-export const SONG_COLORS = [
+const SONG_COLORS = [
   "#6ea8fe",
   "#f2a65a",
   "#5fc48a",

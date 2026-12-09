@@ -12,7 +12,7 @@ export { formatTime, moveItem, parseTime } from "../time";
 
 /** Studio state that is saved between visits, and the pure helpers around it. */
 
-export type SourceKind = "file" | "youtube";
+type SourceKind = "file" | "youtube";
 
 export interface Row {
   readonly key: string;

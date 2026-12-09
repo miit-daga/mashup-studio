@@ -12,7 +12,7 @@ export interface PageData {
 }
 
 /** The sharing image every page uses (public/img/og.png). */
-export const OG_IMAGE = {
+const OG_IMAGE = {
   url: "/img/og.png",
   width: 1200,
   height: 630,

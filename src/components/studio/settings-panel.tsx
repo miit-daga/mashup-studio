@@ -57,7 +57,7 @@ const pick = <T extends string>(list: readonly Option<T>[], value: string | null
   list.find((option) => option.value === value)?.value ?? null;
 
 /** A typed tempo, or null for "pick one automatically". */
-export function targetOf(text: string): number | null {
+function targetOf(text: string): number | null {
   const value = Number(text);
   return text.trim() === "" || !Number.isFinite(value) ? null : value;
 }

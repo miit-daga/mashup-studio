@@ -2,8 +2,6 @@ import type { ComponentProps } from "react";
 import { GlassButton, type GlassButtonSize } from "@/components/liquid-glass/glass-button";
 import { type ButtonLook, type ButtonSize, type ButtonVariant, FOCUS_RING } from "./look";
 
-export type { ButtonSize, ButtonVariant } from "./look";
-
 const SIZE: Record<ButtonSize, GlassButtonSize> = { sm: "md", md: "lg" };
 const LOOK: Record<ButtonVariant, string> = {
   primary: "bg-fg text-ground font-semibold",
@@ -34,6 +32,3 @@ export function Button({
     />
   );
 }
-
-/** Also importable from here; import it from "./button-link" on pages without action buttons. */
-export { ButtonLink, type ButtonLinkProps } from "./button-link";

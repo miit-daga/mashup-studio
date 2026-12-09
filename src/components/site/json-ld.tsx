@@ -1,5 +1,5 @@
 /** Escapes `<` so a value can never close the script element early. */
-export function serializeJsonLd(block: object): string {
+function serializeJsonLd(block: object): string {
   return JSON.stringify(block).replaceAll("<", "\\u003c");
 }
 

@@ -55,11 +55,3 @@ export async function getBytes(url: string, options: RequestOptions = {}): Promi
   const response = await send(url, options);
   return response.arrayBuffer();
 }
-
-/**
- * The service worker's request to the network: the response comes back as it is, error
- * statuses included, so pages see the same 404s they would without the worker.
- */
-export function forward(request: Request, timeoutMs = 30_000): Promise<Response> {
-  return fetch(request, { signal: AbortSignal.timeout(timeoutMs) });
-}

@@ -1,8 +1,13 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/engine/worker.ts!", "src/sw/sw.ts!", "scripts/*.ts"],
-  "project": ["src/**/*.{ts,tsx}!", "scripts/**/*.ts"],
+  "entry": [
+    "src/engine/worker.ts!",
+    "src/sw/sw.ts!",
+    "src/components/glass/*.tsx!",
+    "scripts/*.ts"
+  ],
+  "project": ["src/**/*.{ts,tsx}!", "!src/**/test-support/**!", "scripts/**/*.ts"],
   "ignore": ["src/components/liquid-glass/**", "src/components/magicui/**"],
-  "ignoreDependencies": ["@ui-sdk/core", "@ui-sdk/react", "motion", "cn"],
-  "ignoreBinaries": ["uv", "python3"]
+  "ignoreDependencies": ["tailwindcss"],
+  "ignoreBinaries": ["uv", "make"]
 }

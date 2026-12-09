@@ -129,17 +129,6 @@ export function makeSong(options: SongOptions): SyntheticSong {
   return { audio: toStereo(x), beats, downbeats };
 }
 
-/** Plays `a` then `b`: one song whose tempo changes half way. */
-export function concatenate(a: Stereo, b: Stereo): Stereo {
-  const join = (x: Float32Array, y: Float32Array): Float32Array => {
-    const out = new Float32Array(x.length + y.length);
-    out.set(x);
-    out.set(y, x.length);
-    return out;
-  };
-  return { left: join(a.left, b.left), right: join(a.right, b.right), sampleRate: a.sampleRate };
-}
-
 export interface Section {
   readonly bars: number;
   /** Level of the drums and chords; 1 = as loud as makeSong. */

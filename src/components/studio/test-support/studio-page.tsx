@@ -73,7 +73,7 @@ export interface OpenOptions {
 }
 
 /** A fresh, empty localStorage for the page (Node's own one is not a browser's). */
-export function emptyStorage(): void {
+function emptyStorage(): void {
   vi.stubGlobal("localStorage", new MemoryStorage());
 }
 

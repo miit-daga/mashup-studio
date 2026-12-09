@@ -20,7 +20,7 @@ function tempoText(analysis: Analysis, plan: SongPlan | undefined): string {
 }
 
 /** The readouts under the waveform, in order. */
-export function facts(analysis: Analysis, plan: SongPlan | undefined) {
+function facts(analysis: Analysis, plan: SongPlan | undefined) {
   return [
     { term: "Tempo", value: tempoText(analysis, plan) },
     {
@@ -42,7 +42,7 @@ export function facts(analysis: Analysis, plan: SongPlan | undefined) {
 }
 
 /** The plan's warnings, and a word when the beat grid is unsure. */
-export function songNotes(analysis: Analysis, plan: SongPlan | undefined): string {
+function songNotes(analysis: Analysis, plan: SongPlan | undefined): string {
   const notes = [...(plan?.warnings ?? [])];
   if (analysis.beatQuality < 0.5) {
     notes.push("The beat grid is unsure for this song, so cuts may land off the bar.");

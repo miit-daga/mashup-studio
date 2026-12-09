@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Backdrop, wavePath } from "./backdrop";
+import { Backdrop } from "./backdrop";
 import { BackHome, Code, CodeBlock, DocHeading, DocLink, DocPage, DocText } from "./doc-page";
-import { JsonLd, serializeJsonLd } from "./json-ld";
+import { JsonLd } from "./json-ld";
 import { isCurrent } from "./nav-links";
 import { SiteShell } from "./site-shell";
 import { SkipLink } from "./skip-link";
@@ -30,16 +30,20 @@ describe("backdrop", () => {
     expect(container.querySelectorAll("path")).toHaveLength(4);
   });
 
-  it("draws a wave as half-period curves across the full width", () => {
-    const path = wavePath(100, 20, 400);
-    expect(path.startsWith("M0 100 Q100 80 200 100 Q300 120 400 100")).toBe(true);
-    expect(path.split("Q")).toHaveLength(1 + 1600 / 200);
+  it("draws each wave as half-period curves across the full width", () => {
+    const { container } = render(<Backdrop />);
+    const first = container.querySelector("path")?.getAttribute("d") ?? "";
+    expect(first.startsWith("M0 120 Q65 94 130 120 Q195 146 260 120")).toBe(true);
+    expect(first.split("Q")).toHaveLength(1 + Math.ceil(1600 / 130));
   });
 });
 
 describe("structured data", () => {
   it("escapes < so a value cannot end the script element", () => {
-    expect(serializeJsonLd({ name: "</script><b>" })).toBe('{"name":"\\u003c/script>\\u003cb>"}');
+    const { container } = render(<JsonLd blocks={[{ name: "</script><b>" }]} />);
+    expect(container.querySelector("script")?.innerHTML).toBe(
+      '{"name":"\\u003c/script>\\u003cb>"}',
+    );
   });
 
   it("renders one JSON-LD script per block", () => {

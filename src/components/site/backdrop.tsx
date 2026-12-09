@@ -15,7 +15,7 @@ const WAVES = [
 const WIDTH = 1600;
 
 /** A smooth wave across the viewBox: one quadratic segment per half period. */
-export function wavePath(y: number, amplitude: number, period: number): string {
+function wavePath(y: number, amplitude: number, period: number): string {
   const half = period / 2;
   const segments: string[] = [`M0 ${String(y)}`];
   for (let x = 0, up = true; x < WIDTH; x += half, up = !up) {

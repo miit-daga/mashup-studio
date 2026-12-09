@@ -20,7 +20,7 @@ import { roughPeriod, trackBeats } from "./tempo";
  * Onset-envelope peaks trail the true attack by ~9 ms (measured on synthetic kicks at
  * 92-140 BPM, spread 1.5 ms). Subtracted so cuts never chop an attack.
  */
-export const ONSET_LATENCY = 0.009;
+const ONSET_LATENCY = 0.009;
 const COMB_BINS = 96;
 const MIN_QUALITY = 0.45;
 

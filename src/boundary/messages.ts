@@ -85,7 +85,7 @@ const exportReply = z.object({
   duration: z.number(),
 });
 
-export const toWorker = z.discriminatedUnion("type", [
+const toWorker = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("load"),
     requestId: z.number(),
@@ -116,7 +116,7 @@ const keyEstimate = z.object({
   confidence: z.number(),
 });
 
-export const analysisSchema = z.object({
+const analysisSchema = z.object({
   duration: z.number(),
   bpm: z.number(),
   beats: z.readonly(z.array(z.number())),
@@ -178,7 +178,7 @@ const transitionPlan = z.object({
   warnings: z.readonly(z.array(z.string())),
 });
 
-export const planSchema = z.object({
+const planSchema = z.object({
   targetBpm: z.number(),
   settings: mixSettings,
   songs: z.readonly(z.array(songPlan)),
@@ -188,7 +188,7 @@ export const planSchema = z.object({
   duration: z.number(),
 });
 
-export const fromWorker = z.discriminatedUnion("type", [
+const fromWorker = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("progress"),
     requestId: z.number(),
