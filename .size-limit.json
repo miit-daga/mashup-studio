@@ -1,12 +1,32 @@
 [
-  { "name": "Studio app", "path": "static/studio/js/main.js", "limit": "60 kB", "gzip": true },
+  {
+    "name": "Studio app",
+    "path": "static/studio/js/main.js",
+    "limit": "60 kB",
+    "gzip": true
+  },
   {
     "name": "Audio engine worker",
     "path": "static/studio/js/worker.js",
     "limit": "120 kB",
     "gzip": true
   },
-  { "name": "Landing page script", "path": "static/js/landing.js", "limit": "10 kB", "gzip": true },
-  { "name": "Landing styles", "path": "static/landing.css", "limit": "8 kB", "brotli": true },
-  { "name": "Studio styles", "path": "static/studio/style.css", "limit": "8 kB", "brotli": true }
+  {
+    "name": "Landing page script",
+    "path": "static/js/landing.js",
+    "limit": "10 kB",
+    "gzip": true
+  },
+  {
+    "name": "Site styles",
+    "path": ["static/css/base.css", "static/css/chrome.css", "static/css/landing.css"],
+    "limit": "8 kB",
+    "brotli": true
+  },
+  {
+    "name": "Studio styles",
+    "path": ["static/studio/base.css", "static/studio/parts.css"],
+    "limit": "8 kB",
+    "brotli": true
+  }
 ]
