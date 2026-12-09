@@ -405,3 +405,8 @@
   line-height: 1.5;
   color: var(--text);
 }
+
+/* An element's own display rule must not override the hidden attribute (the menu covers the page). */
+.menu[hidden] {
+  display: none;
+}
