@@ -1,6 +1,7 @@
 "use client";
 
-import { Button, TextField } from "@/components/glass";
+import { Button } from "@/components/glass/button";
+import { TextField } from "@/components/glass/fields";
 import { parseTime, type Row } from "@/lib/studio/model";
 import { NOTE } from "./look";
 import { selectRuntime } from "./selectors";

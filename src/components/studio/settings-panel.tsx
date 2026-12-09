@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Select, Surface, TextField, Toggle } from "@/components/glass";
+import { Select, TextField, Toggle } from "@/components/glass/fields";
+import { Surface } from "@/components/glass/surface";
 import type { MixSettings, Outro, Snap } from "@/engine/types";
 import { selectSettings } from "./selectors";
 import { useController, useStudio } from "./use-studio";

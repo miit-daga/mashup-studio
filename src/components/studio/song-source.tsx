@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { type DragEvent, useState } from "react";
-import { Button, TextField } from "@/components/glass";
+import { Button } from "@/components/glass/button";
+import { TextField } from "@/components/glass/fields";
 import type { Row } from "@/lib/studio/model";
 import { NOTE } from "./look";
 import { selectHelperOnline } from "./selectors";

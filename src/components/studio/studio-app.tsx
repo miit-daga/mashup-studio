@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import type { Engine } from "@/boundary/engine-client";
 import { loadSaved } from "@/boundary/saved-state";
 import { useEngine } from "@/components/engine/use-engine";
-import { notify } from "@/components/glass";
+import { notify } from "@/components/glass/toast";
 import { StudioController } from "./studio-controller";
 import { StudioView } from "./studio-view";
 

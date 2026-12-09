@@ -1,6 +1,6 @@
 "use client";
 
-import { Surface } from "@/components/glass";
+import { Surface } from "@/components/glass/surface";
 import { selectRow, selectRuntime } from "./selectors";
 import { SongBody } from "./song-body";
 import { SongHead } from "./song-head";

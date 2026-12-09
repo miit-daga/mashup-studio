@@ -7,7 +7,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogTitle,
-} from "@/components/glass";
+} from "@/components/glass/dialog";
 import { selectQuestion } from "./selectors";
 import { questionText } from "./share-flow";
 import { useController, useStudio } from "./use-studio";

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/glass";
+import { Button } from "@/components/glass/button";
 import { Brand } from "@/components/site/brand";
 import { selectResetArmed } from "./selectors";
 import { useController, useStudio } from "./use-studio";

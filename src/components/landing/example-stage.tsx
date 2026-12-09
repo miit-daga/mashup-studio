@@ -5,7 +5,7 @@ import { reportError } from "@/boundary/log";
 import { Surface } from "@/components/glass/surface";
 import { formatTime } from "@/lib/time";
 import { GlassPlayButton } from "./glass-play-button";
-import { loadMedley, type Medley } from "./medley-data";
+import type { Medley } from "./medley-data";
 import { MixMap, MixTable } from "./mix-map";
 import type { Caption } from "./stage-math";
 import { runStage, type StageNodes, warmWhenNear } from "./stage-runner";
@@ -66,7 +66,9 @@ function useStage(sectionRef: RefObject<HTMLElement | null>) {
 
   useEffect(() => {
     let live = true;
-    loadMedley("/data/medley.json")
+    // The data's schema (zod) loads with the data, not with the page.
+    import("./medley-data")
+      .then(({ loadMedley }) => loadMedley("/data/medley.json"))
       .then((loaded) => {
         if (live) setData(loaded);
       })

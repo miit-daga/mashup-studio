@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Surface, Toggle } from "@/components/glass";
+import { Button } from "@/components/glass/button";
+import { Toggle } from "@/components/glass/fields";
+import { Surface } from "@/components/glass/surface";
 import { NOTE } from "./look";
 import { selectOrder } from "./selectors";
 import { useController, useStudio } from "./use-studio";

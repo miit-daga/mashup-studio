@@ -10,7 +10,7 @@ The site is a Next.js app (App Router, React, TypeScript, Tailwind CSS v4), depl
 | `src/content/` | Each page's title, description and structured data (JSON-LD), and `metadataFor(page)` for its `metadata` export. The sitemap lists `LISTED_PAGES`. |
 | `src/components/glass/` | The site's UI kit: wrappers over Liquid Glass UI with the site's palette, focus ring and sizes. Build pages from these (see below). |
 | `src/components/site/` | Site chrome: `SiteShell` (glass nav pill, mobile menu, footer), the warm `Backdrop`, `SkipLink`, `Brand`, the reading-page parts (`DocPage`), `JsonLd`. |
-| `src/components/engine/` | `useEngine()`: the page's audio engine client, started on first use. |
+| `src/components/engine/` | `useEngine()`: the page's audio engine, loaded and started on first use. |
 | `src/components/liquid-glass/`, `src/components/magicui/` | Third-party components copied in by the shadcn CLI. Not our code: see "Third-party components". |
 | `src/engine/` | The audio engine: analysis, planning, rendering, encoding. Pure TypeScript, no DOM or network, runs in a Web Worker (`worker.ts`) and in Node tests. |
 | `src/boundary/` | Everything that touches the outside: HTTP, the local helper, audio decoding, browser storage, worker messages (zod-checked), starting the engine worker (`engine-worker.ts`). |
@@ -38,13 +38,17 @@ npm run quality            # everything CI runs
 `new Worker(new URL("../engine/worker.ts", import.meta.url), { type: "module" })`. The bundler
 recognises that exact pattern and emits `src/engine/worker.ts` and its imports as a separate
 worker chunk, so the engine is never part of a page's own JavaScript (`npm run size` checks it).
-`EngineClient` takes the worker instance: `new EngineClient(startEngineWorker())`. In React use
-`useEngine()`, which starts it on first use; call the client from event handlers or effects.
+`EngineClient` takes the worker instance: `new EngineClient(startEngineWorker())`. Pages use
+`LazyEngine` (`src/boundary/lazy-engine.ts`, through `useEngine()` in React): the same calls, but
+the client, its zod message schemas and the worker load on the first call. Call it from event
+handlers or effects.
 
 ## The UI kit (`src/components/glass/`)
 
 Pages use these wrappers, never `src/components/liquid-glass/` directly (dependency-cruiser
-rule `glass-through-wrappers`). Each takes `className` for layout.
+rule `glass-through-wrappers`). Import each from its own file (`@/components/glass/button`,
+`@/components/glass/surface`, ...): there is no barrel, so a page only loads what it uses. Each
+takes `className` for layout.
 
 | Component | Use |
 |---|---|
@@ -52,13 +56,18 @@ rule `glass-through-wrappers`). Each takes `className` for layout.
 | `Button` | Actions. `variant="primary"` (cream, one per view) or `"glass"`; `size="md"` (48 px) or `"sm"` (40 px). A Promise from `onClick` keeps it pending. |
 | `ButtonLink` | A link styled as a button (`href`, same `variant`/`size`). `download="name.mp3"` makes it a plain `<a download>` for `blob:` URLs. No glass code in the first load. |
 | `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogAction` | Modal dialogs. Control with `open`/`onOpenChange`. `DialogAction primary` is the main answer; Cancel is a plain `DialogAction`. |
-| `Toaster`, `notify({ title, description?, kind? })` | Toasts. Mount `<Toaster />` in the layouts that need it (studio, tools), never the root layout. Errors stay until dismissed. |
+| `Toaster`, `notify({ title, description?, kind? })` (`toast.tsx`) | Toasts. Mount `<Toaster />` in the layouts that need it (the studio), never the root layout; it loads after the page is interactive. Errors stay until dismissed. |
 | `Accordion` | Questions and answers: `items={[{ value, title, content }]}`. Closed answers stay in the page for search and find-in-page. |
-| `Select`, `TextField`, `Toggle` | Form controls; each takes a required visible `label`. `TextField` is 48 px by default (`size="md"` for 40 px). |
+| `Select`, `TextField`, `Toggle` (`fields.tsx`) | Form controls; each takes a required visible `label`. `TextField` is 48 px by default (`size="md"` for 40 px). |
 
-`Button` and everything below it carry the full glass kit (about 60 kB gzip) into the page's
-first load. On pages that only link somewhere (the landing page, the reading pages) use
-`Surface` and `ButtonLink`, imported from their own files.
+`Button`, `Dialog`, `Accordion` and the form controls carry the glass kit into the page's
+first load (about 60 kB gzip, plus about 70 kB for text fields and switches). On pages that only
+link somewhere (the landing page, the reading pages) use `Surface` and `ButtonLink` only.
+
+Motion: hover styles only on hover-capable pointers (Tailwind's `hover:`), transitions name their
+properties, and anything that moves checks `prefers-reduced-motion` (`useReducedMotion()` in
+`src/components/site/use-reduced-motion.ts`, or a CSS media query). Landing sections fade in once
+with `Reveal` (CSS only).
 
 Every page but the studio renders inside `<SiteShell>` and brings its own `<main id="main">`
 with room for the fixed nav (about `pt-24`). Metadata: `export const metadata = metadataFor(page)`

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button, Surface, TextField } from "@/components/glass";
+import { Button } from "@/components/glass/button";
+import { TextField } from "@/components/glass/fields";
+import { Surface } from "@/components/glass/surface";
 import { NOTE } from "./look";
 import { selectManualLink } from "./selectors";
 import { LINK_CONTENTS } from "./share-flow";

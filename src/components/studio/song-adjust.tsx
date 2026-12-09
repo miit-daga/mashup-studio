@@ -1,6 +1,6 @@
 "use client";
 
-import { Select, Toggle } from "@/components/glass";
+import { Select, Toggle } from "@/components/glass/fields";
 import type { Row } from "@/lib/studio/model";
 import { useController } from "./use-studio";
 

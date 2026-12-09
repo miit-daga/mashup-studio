@@ -67,13 +67,13 @@ describe("EngineCheck", () => {
     render(<EngineCheck />);
     expect(FakeWorker.started).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Check the audio engine" }));
-    expect(FakeWorker.started[0]?.url.pathname).toMatch(/\/src\/engine\/worker\.ts$/);
-    expect(FakeWorker.started[0]?.options).toEqual({ type: "module", name: "audio-engine" });
     await waitFor(() => {
       expect(screen.getByRole("status").textContent).toMatch(
         /^The audio engine works: it found \d+\.\d BPM in \d+\.\d s\.$/,
       );
     });
+    expect(FakeWorker.started[0]?.url.pathname).toMatch(/\/src\/engine\/worker\.ts$/);
+    expect(FakeWorker.started[0]?.options).toEqual({ type: "module", name: "audio-engine" });
   });
 
   it("starts one worker however often it runs", async () => {

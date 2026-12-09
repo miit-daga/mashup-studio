@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Button, ButtonLink, Surface } from "@/components/glass";
+import { Button } from "@/components/glass/button";
+import { ButtonLink } from "@/components/glass/button-link";
+import { Surface } from "@/components/glass/surface";
 import { formatTime } from "@/lib/studio/model";
 import { ICON_BUTTON, Icon } from "./look";
 import { MixOverview } from "./mix-overview";

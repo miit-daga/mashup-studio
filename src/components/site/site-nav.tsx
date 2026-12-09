@@ -6,14 +6,28 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ButtonLink } from "@/components/glass/button-link";
 import { Surface } from "@/components/glass/surface";
 import { Brand } from "./brand";
+import { useCurrentSection } from "./current-section";
 import { isCurrent, NAV_LINKS, type NavLink } from "./nav-links";
 
 const MENU_ID = "site-menu";
 
+/** The `aria-current` a link carries: the page it is on, or the landing section in view. */
+function currentOf(link: NavLink, pathname: string, section: string | null) {
+  if (isCurrent(link, pathname)) return { "aria-current": "page" as const };
+  return section !== null && link.href === `/#${section}` ? { "aria-current": true } : {};
+}
+
 /** Section links are plain anchors (same-page scroll); page links go through next/link. */
-function NavAnchor({ link, className }: { readonly link: NavLink; readonly className: string }) {
-  const current = isCurrent(link, usePathname());
-  const props = { className, ...(current ? { "aria-current": "page" as const } : {}) };
+function NavAnchor({
+  link,
+  className,
+  section = null,
+}: {
+  readonly link: NavLink;
+  readonly className: string;
+  readonly section?: string | null;
+}) {
+  const props = { className, ...currentOf(link, usePathname(), section) };
   return link.href.includes("#") ? (
     <a href={link.href} {...props}>
       {link.label}
@@ -57,10 +71,36 @@ function useDismiss(
 }
 
 const LINK =
-  "flex h-9 items-center rounded-pill px-3 text-title-4 text-muted no-underline transition-colors duration-150 hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:text-fg";
+  "flex h-9 items-center rounded-pill px-3 text-title-4 text-muted no-underline transition-colors duration-150 hover:text-fg [&[aria-current]]:bg-surface-2 [&[aria-current]]:text-fg";
 const MENU_LINK = "block py-2 text-heading-5 no-underline";
 const BAR =
   "absolute inset-x-3.5 top-[21px] h-0.5 rounded-sm bg-current transition-transform duration-300 ease-out-soft";
+
+/** The phone menu's button: two bars that cross into an X while the menu is open. */
+function MenuToggle({
+  ref,
+  open,
+  onToggle,
+}: {
+  readonly ref: React.RefObject<HTMLButtonElement | null>;
+  readonly open: boolean;
+  readonly onToggle: () => void;
+}) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className="relative size-11 rounded-pill text-fg md:hidden"
+      aria-label={open ? "Close menu" : "Open menu"}
+      aria-expanded={open}
+      aria-controls={MENU_ID}
+      onClick={onToggle}
+    >
+      <span className={`${BAR} ${open ? "rotate-45" : "-translate-y-1"}`} />
+      <span className={`${BAR} ${open ? "-rotate-45" : "translate-y-1"}`} />
+    </button>
+  );
+}
 
 /**
  * The floating glass nav pill. Below 768 px the links fold into a menu button; the menu is a
@@ -75,6 +115,7 @@ export function SiteNav() {
     setOpen(false);
   }, []);
   useDismiss(open, close, toggle, panel);
+  const section = useCurrentSection(usePathname() === "/");
 
   return (
     <div className="pointer-events-auto relative max-md:w-full">
@@ -84,7 +125,7 @@ export function SiteNav() {
           <ul className="flex max-md:hidden">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <NavAnchor link={link} className={LINK} />
+                <NavAnchor link={link} className={LINK} section={section} />
               </li>
             ))}
           </ul>
@@ -92,20 +133,13 @@ export function SiteNav() {
         <ButtonLink href="/studio/" variant="primary" size="sm" className="ms-1 max-md:hidden">
           Open the studio
         </ButtonLink>
-        <button
+        <MenuToggle
           ref={toggle}
-          type="button"
-          className="relative size-11 rounded-pill text-fg md:hidden"
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls={MENU_ID}
-          onClick={() => {
+          open={open}
+          onToggle={() => {
             setOpen((was) => !was);
           }}
-        >
-          <span className={`${BAR} ${open ? "rotate-45" : "-translate-y-1"}`} />
-          <span className={`${BAR} ${open ? "-rotate-45" : "translate-y-1"}`} />
-        </button>
+        />
       </Surface>
       {open ? (
         <div ref={panel} id={MENU_ID} className="absolute inset-x-0 top-full mt-2 md:hidden">

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/glass";
+import { Button } from "@/components/glass/button";
 import type { Analysis, SongPlan } from "@/engine/types";
 import { formatTime, type Row } from "@/lib/studio/model";
 import { NOTE } from "./look";

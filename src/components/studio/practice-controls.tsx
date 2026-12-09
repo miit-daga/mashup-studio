@@ -1,6 +1,8 @@
 "use client";
 
-import { Button, ButtonLink, Select } from "@/components/glass";
+import { Button } from "@/components/glass/button";
+import { ButtonLink } from "@/components/glass/button-link";
+import { Select } from "@/components/glass/fields";
 import { SPEEDS, type Speed } from "./mix-output";
 import { selectPractice } from "./selectors";
 import { useController, useStudio } from "./use-studio";

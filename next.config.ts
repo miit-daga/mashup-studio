@@ -9,6 +9,12 @@ const config: NextConfig = {
   trailingSlash: true,
   poweredByHeader: false,
   reactStrictMode: true,
+  experimental: {
+    // Turbopack keeps its work on disk (.next/cache) between runs, so repeat dev starts and
+    // builds (Vercel keeps the cache between deploys) only redo what changed.
+    turbopackFileSystemCacheForDev: true,
+    turbopackFileSystemCacheForBuild: true,
+  },
   typescript: {
     // The copied third-party components are written for plain `strict`; our own code is held
     // to tsconfig.json's stricter settings by `npm run typecheck`. See CONTRIBUTING.md.

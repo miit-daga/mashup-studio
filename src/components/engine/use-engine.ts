@@ -1,18 +1,17 @@
 "use client";
 
 import { useCallback, useRef } from "react";
-import { EngineClient } from "@/boundary/engine-client";
-import { startEngineWorker } from "@/boundary/engine-worker";
+import { LazyEngine } from "@/boundary/lazy-engine";
 
 /**
- * The page's audio engine, started on first use so pages that never analyze anything never
- * download the worker. Call the returned function from event handlers or effects, not while
- * rendering: a worker only exists in the browser.
+ * The page's audio engine. Its client and worker load on the first call, so pages that never
+ * analyze anything never download them. Call the returned function from event handlers or
+ * effects, not while rendering: a worker only exists in the browser.
  */
-export function useEngine(): () => EngineClient {
-  const engine = useRef<EngineClient | null>(null);
+export function useEngine(): () => LazyEngine {
+  const engine = useRef<LazyEngine | null>(null);
   return useCallback(() => {
-    engine.current ??= new EngineClient(startEngineWorker());
+    engine.current ??= new LazyEngine();
     return engine.current;
   }, []);
 }

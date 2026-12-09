@@ -5,7 +5,7 @@ import type { Engine, Rendered } from "@/boundary/engine-client";
 import { rememberHelper } from "@/boundary/saved-state";
 import { loadSongFile } from "@/boundary/store";
 import { MemoryStorage } from "@/boundary/test-support/memory-storage";
-import { notify, Toaster } from "@/components/glass";
+import { notify, Toaster } from "@/components/glass/toast";
 import { makePlan } from "@/engine/plan";
 import { gridAnalysis } from "@/engine/test-support/signals";
 import type { Analysis, Plan, ProjectInput } from "@/engine/types";

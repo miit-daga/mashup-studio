@@ -1,6 +1,8 @@
 "use client";
 
-import { Button, Select, Surface, Toggle } from "@/components/glass";
+import { Button } from "@/components/glass/button";
+import { Select, Toggle } from "@/components/glass/fields";
+import { Surface } from "@/components/glass/surface";
 import type { TransitionPlan, TransitionType } from "@/engine/types";
 import { NOTE } from "./look";
 import { selectTransition } from "./selectors";

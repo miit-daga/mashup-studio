@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
-import { Button } from "@/components/glass";
+import { Button } from "@/components/glass/button";
 import { ADD_SONG_ID } from "./look";
 import { selectKeys } from "./selectors";
 import { SongCard } from "./song-card";
