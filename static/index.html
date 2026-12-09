@@ -80,15 +80,18 @@
     </section>
 
     <!-- The one scroll moment: the sample medley plays as you scroll -->
-    <section class="stage" id="mix" aria-labelledby="mix-title">
+    <section class="stage" id="mix" aria-labelledby="mix-title" data-audio="/audio/example.mp3">
       <div class="stage-pin">
         <div class="container stage-inner">
           <div class="stage-head">
             <div>
               <h2 id="mix-title" class="heading-2">An example medley</h2>
-              <p class="body-3 muted stage-sub">Four Hindi film songs mixed in the studio. Scroll to follow the mix.</p>
+              <p class="body-3 muted stage-sub">Four tracks mixed in the studio with the default crossfades. Play it, or scroll to follow the mix.</p>
             </div>
-            <p class="readout" aria-hidden="true">Mix <span class="clock">0:00</span> / <span class="total">4:37</span></p>
+            <div class="stage-controls">
+              <button class="btn btn-primary btn-small button-sm play-example" type="button" aria-label="Play the example medley">Play the example</button>
+              <p class="readout" aria-hidden="true">Mix <span class="clock">0:00</span> / <span class="total">2:12</span></p>
+            </div>
           </div>
           <div class="mixmap">
             <svg viewBox="0 0 1200 360" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -104,13 +107,14 @@
           </div>
           <div class="stage-foot">
             <div class="step" aria-live="polite">
-              <p class="title-2 step-title">Azeem-O-Shaan Shahenshah</p>
-              <p class="body-6 muted step-body">Plays 0:00 to 0:55 of the original at 102&nbsp;BPM.</p>
+              <p class="title-2 step-title">Funkorama</p>
+              <p class="body-6 muted step-body">Plays 0:09 to 0:47 of the original at 101&nbsp;BPM.</p>
             </div>
             <ol class="step-bars" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
           </div>
+          <p class="caption-2 muted credits">Music: “Funkorama”, “Local Forecast – Elevator”, “Monkeys Spinning Monkeys” and “Hustle” by Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
           <table class="sr-only">
-            <caption>Songs in the sample medley</caption>
+            <caption>Songs in the example medley</caption>
             <thead><tr><th scope="col">Song</th><th scope="col">Part of the original</th><th scope="col">Place in the mix</th></tr></thead>
             <tbody class="mix-table"></tbody>
           </table>

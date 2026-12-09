@@ -69,13 +69,8 @@ interface Layout {
   length: number;
 }
 
-export function runStage(stage: HTMLElement, data: Medley): void {
-  drawStatic(stage, data);
-  const timeAt = speedRamp(
-    data.duration,
-    data.transitions.map((t) => t.at),
-  );
-  const map = find(stage, ".mixmap", HTMLElement);
+/** Draws the stage at a given mix time (playhead, played waveform, rider, clock, caption). */
+function makeDrawer(stage: HTMLElement, data: Medley, layout: Layout): (t: number) => void {
   const clip = find(stage, ".played-rect", SVGRectElement);
   const playhead = find(stage, ".playhead", HTMLElement);
   const rider = find(stage, ".rider", HTMLElement);
@@ -83,13 +78,9 @@ export function runStage(stage: HTMLElement, data: Medley): void {
   const title = find(stage, ".step-title", HTMLElement);
   const body = find(stage, ".step-body", HTMLElement);
   const bars = [...stage.querySelectorAll(".step-bars li")];
-  // Layout is read on resize only, never inside the frame loop.
-  const layout: Layout = { width: 0, height: 0, top: 0, length: 1 };
-  let shown = -1;
   let caption = "";
-  const draw = (progress: number): void => {
-    const t = timeAt(range(progress, WINDOW[0], WINDOW[1]));
-    const x = t / data.duration;
+  return (t) => {
+    const x = clamp(t / data.duration);
     const point = clamp(Math.round(x * (data.points - 1)), 0, data.points - 1);
     clip.setAttribute("width", String(x * VIEW.width));
     playhead.style.transform = `translate3d(${String(x * layout.width)}px, 0, 0)`;
@@ -104,6 +95,59 @@ export function runStage(stage: HTMLElement, data: Medley): void {
     body.textContent = next.body;
     for (const [i, bar] of bars.entries()) bar.classList.toggle("on", i < next.bars);
   };
+}
+
+/** The example's audio: while it plays, the stage follows the music instead of the scroll. */
+function bindPlayer(
+  stage: HTMLElement,
+  drawAt: (t: number) => void,
+  startAt: () => number,
+): HTMLAudioElement {
+  const audio = new Audio(stage.dataset["audio"] ?? "");
+  audio.preload = "none";
+  const button = find(stage, ".play-example", HTMLButtonElement);
+  const label = (): void => {
+    button.textContent = audio.paused ? "Play the example" : "Pause";
+    button.setAttribute(
+      "aria-label",
+      audio.paused ? "Play the example medley" : "Pause the example medley",
+    );
+  };
+  const follow = (): void => {
+    if (audio.paused) return;
+    drawAt(audio.currentTime);
+    requestAnimationFrame(follow);
+  };
+  button.addEventListener("click", () => {
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+    audio.currentTime = startAt();
+    void audio.play().then(() => {
+      requestAnimationFrame(follow);
+    });
+  });
+  for (const event of ["play", "pause", "ended"]) audio.addEventListener(event, label);
+  return audio;
+}
+
+export function runStage(stage: HTMLElement, data: Medley): void {
+  drawStatic(stage, data);
+  const timeAt = speedRamp(
+    data.duration,
+    data.transitions.map((t) => t.at),
+  );
+  const map = find(stage, ".mixmap", HTMLElement);
+  // Layout is read on resize only, never inside the frame loop.
+  const layout: Layout = { width: 0, height: 0, top: 0, length: 1 };
+  const drawAt = makeDrawer(stage, data, layout);
+  let lastTime = 0;
+  const draw = (progress: number): void => {
+    lastTime = timeAt(range(progress, WINDOW[0], WINDOW[1]));
+    drawAt(lastTime);
+  };
+  const audio = bindPlayer(stage, drawAt, () => (lastTime >= data.duration - 1 ? 0 : lastTime));
   const measure = (): void => {
     Object.assign(layout, {
       width: map.clientWidth,
@@ -111,26 +155,23 @@ export function runStage(stage: HTMLElement, data: Medley): void {
       top: stage.getBoundingClientRect().top + window.scrollY,
       length: Math.max(1, stage.offsetHeight - window.innerHeight),
     });
-    if (shown >= 0) draw(shown);
+    drawAt(audio.paused ? lastTime : audio.currentTime);
   };
   measure();
   new ResizeObserver(measure).observe(document.body);
   draw(0);
-  startLoop(layout, (progress) => {
-    shown = progress;
-    draw(progress);
-  });
+  startLoop(layout, draw, () => !audio.paused);
 }
 
-/** Follows the scroll position every frame while the stage is on screen. */
-function startLoop(layout: Layout, draw: (progress: number) => void): void {
+/** Follows the scroll position every frame while the stage is on screen and nothing is playing. */
+function startLoop(layout: Layout, draw: (progress: number) => void, playing: () => boolean): void {
   let shown = -1;
   const frame = (): void => {
     const y = window.scrollY;
-    if (
-      y + window.innerHeight > layout.top &&
-      y < layout.top + layout.length + window.innerHeight
-    ) {
+    const visible =
+      y + window.innerHeight > layout.top && y < layout.top + layout.length + window.innerHeight;
+    if (playing()) shown = -1;
+    else if (visible) {
       const target = clamp((y - layout.top) / layout.length);
       // Light smoothing on the playhead only; none for visitors who asked for reduced motion.
       const next = reduced || shown < 0 ? target : shown + (target - shown) * 0.18;
