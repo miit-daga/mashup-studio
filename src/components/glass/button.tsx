@@ -1,15 +1,14 @@
 import type { ComponentProps } from "react";
 import { GlassButton, type GlassButtonSize } from "@/components/liquid-glass/glass-button";
-import { type ButtonLook, type ButtonSize, type ButtonVariant, FOCUS_RING } from "./look";
+import { BUTTON_LOOK, BUTTON_TINT, type ButtonLook, type ButtonSize, FOCUS_RING } from "./look";
 
 const SIZE: Record<ButtonSize, GlassButtonSize> = { sm: "md", md: "lg" };
-const LOOK: Record<ButtonVariant, string> = {
-  primary: "bg-fg text-ground font-semibold",
-  glass: "font-semibold",
-};
 
 export type ButtonProps = ButtonLook &
-  Omit<ComponentProps<typeof GlassButton>, "material" | "size" | "pull" | "asChild" | "className">;
+  Omit<
+    ComponentProps<typeof GlassButton>,
+    "material" | "size" | "pull" | "asChild" | "className" | "tint"
+  >;
 
 /**
  * A glass button for actions. Return a Promise from `onClick` and it stays pending (no second
@@ -24,11 +23,12 @@ export function Button({
   return (
     <GlassButton
       {...rest}
-      material={variant === "primary" ? "tinted" : "clear"}
+      material="clear"
+      tint={BUTTON_TINT[variant]}
       size={SIZE[size]}
       // A dragged button stays in place: no gel pull on the site's buttons.
       pull={false}
-      className={`${LOOK[variant]} ${FOCUS_RING} ${className}`}
+      className={`font-semibold ${BUTTON_LOOK[variant]} ${FOCUS_RING} ${className}`}
     />
   );
 }

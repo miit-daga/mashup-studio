@@ -50,8 +50,8 @@ describe("Dialog", () => {
     const dialog = await screen.findByRole("dialog", { name: "Replace your medley?" });
     expect(dialog.textContent).toContain("The link has 3 songs.");
     const replace = screen.getByRole("button", { name: "Replace" });
-    expect(replace.className).toContain("bg-fg!");
-    expect(screen.getByRole("button", { name: "Cancel" }).className).not.toContain("bg-fg!");
+    expect(replace.className).toContain("bg-cream!");
+    expect(screen.getByRole("button", { name: "Cancel" }).className).not.toContain("bg-cream!");
     fireEvent.click(replace);
     expect(onReplace).toHaveBeenCalledOnce();
     await waitFor(() => {

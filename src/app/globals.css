@@ -19,6 +19,10 @@
   --color-muted: #a8a69c;
   --color-faint: #8a887e;
   --color-accent: #f0b45b;
+
+  /* The primary button's cream glass, and its hover. */
+  --color-cream: #f6e8cb;
+  --color-cream-hover: #fbf1dc;
   --color-danger: #f07a6a;
 
   /* Studio surfaces (static/studio/base.css today): slightly cooler, denser. */
@@ -124,7 +128,9 @@
     }
   }
 
+  /* The backdrop is laid out against the body, as tall as the page. */
   body {
+    position: relative;
     min-height: 100dvh;
     color: var(--color-fg);
     font-family: var(--font-sans);
@@ -165,14 +171,44 @@
   }
 }
 
-/* The warm light behind the glass. Gradients, not images, so the glass can picture them. */
+/* The warm light behind the glass (components/site/backdrop.tsx). Gradients, not images, so the
+   glass can picture them. One 1800 px tile of light fields repeats down the page; the last
+   26rem fade to the ground, under the footer's faint text. */
 @layer components {
   .site-backdrop {
+    --glow-amber: rgb(240 180 91 / 22%);
+    --glow-orange: rgb(232 112 48 / 24%);
+    --glow-wine: rgb(168 48 72 / 34%);
+    --glow-gold: rgb(240 180 91 / 18%);
+
     background:
-      radial-gradient(40rem 28rem at 12% 8%, rgb(240 180 91 / 14%), transparent 70%),
-      radial-gradient(36rem 30rem at 88% 32%, rgb(214 120 60 / 10%), transparent 70%),
-      radial-gradient(48rem 32rem at 30% 92%, rgb(240 180 91 / 9%), transparent 70%),
+      linear-gradient(to top, var(--color-ground) 12rem, transparent 26rem),
+      radial-gradient(38rem 26rem at 10% 260px, var(--glow-amber), transparent 70%),
+      radial-gradient(34rem 30rem at 92% 640px, var(--glow-orange), transparent 70%),
+      radial-gradient(40rem 26rem at 30% 1180px, var(--glow-wine), transparent 70%),
+      radial-gradient(36rem 28rem at 78% 1500px, var(--glow-gold), transparent 70%),
       var(--color-ground);
+    background-size:
+      100% 100%,
+      100% 1800px,
+      100% 1800px,
+      100% 1800px,
+      100% 1800px;
+    background-repeat: no-repeat, repeat-y, repeat-y, repeat-y, repeat-y;
+  }
+
+  /* On a phone the fields overlap under the text: each one a little dimmer. */
+  @media (width <= 640px) {
+    .site-backdrop {
+      --glow-amber: rgb(240 180 91 / 17%);
+      --glow-orange: rgb(232 112 48 / 15%);
+      --glow-wine: rgb(168 48 72 / 28%);
+      --glow-gold: rgb(240 180 91 / 14%);
+    }
+  }
+
+  .site-backdrop-bands {
+    bottom: 26rem;
   }
 }
 

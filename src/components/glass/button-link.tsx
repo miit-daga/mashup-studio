@@ -1,7 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LazyGlassLayer } from "./lazy-layer";
-import type { ButtonLook, ButtonSize, ButtonVariant } from "./look";
+import {
+  BUTTON_LOOK,
+  BUTTON_TINT,
+  type ButtonLook,
+  type ButtonSize,
+  type ButtonVariant,
+} from "./look";
 
 export interface ButtonLinkProps extends ButtonLook {
   readonly href: string;
@@ -19,8 +25,8 @@ const LINK_SIZE: Record<ButtonSize, string> = {
   md: "h-12 gap-2 px-6 text-[15px]",
 };
 const LINK_FALLBACK: Record<ButtonVariant, string> = {
-  primary: "bg-fg text-ground",
-  glass: "border border-white/15 bg-white/10 text-fg backdrop-blur-md",
+  primary: "",
+  glass: "border border-white/15 bg-white/10 backdrop-blur-md",
 };
 const BASE =
   "relative isolate inline-flex shrink-0 items-center justify-center rounded-full font-semibold whitespace-nowrap no-underline select-none";
@@ -39,10 +45,8 @@ export function ButtonLink({
   size = "md",
   className = "",
 }: Readonly<ButtonLinkProps>) {
-  const look = `${BASE} ${LINK_SIZE[size]} ${LINK_FALLBACK[variant]} ${className}`;
-  const glass = (
-    <LazyGlassLayer material={variant === "primary" ? "tinted" : "clear"} pull={false} />
-  );
+  const look = `${BASE} ${LINK_SIZE[size]} ${LINK_FALLBACK[variant]} ${BUTTON_LOOK[variant]} ${className}`;
+  const glass = <LazyGlassLayer material="clear" tint={BUTTON_TINT[variant]} pull={false} />;
   if (download !== undefined) {
     return (
       <a href={href} download={download} data-glass-host="" className={look}>

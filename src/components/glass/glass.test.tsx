@@ -36,7 +36,7 @@ describe("ButtonLink", () => {
     );
     const link = screen.getByRole("link", { name: "Open the studio" });
     expect(link.getAttribute("href")).toBe("/studio/");
-    expect(link.className).toContain("bg-fg");
+    expect(link.className).toContain("bg-cream");
     expect(link.className).toContain("h-10");
   });
 
@@ -78,12 +78,12 @@ describe("Button", () => {
     fireEvent.click(button);
     expect(onClick).toHaveBeenCalledOnce();
     expect(button.className).toContain("focus-visible:outline-accent!");
-    expect(button.className).toContain("bg-fg");
+    expect(button.className).toContain("bg-cream");
   });
 
   it("is clear glass by default", () => {
     render(<Button>Preview</Button>);
-    expect(screen.getByRole("button", { name: "Preview" }).className).not.toContain("bg-fg");
+    expect(screen.getByRole("button", { name: "Preview" }).className).not.toContain("bg-cream");
   });
 });
 

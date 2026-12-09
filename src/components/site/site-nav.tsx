@@ -119,7 +119,10 @@ export function SiteNav() {
 
   return (
     <div className="pointer-events-auto relative max-md:w-full">
-      <Surface className="flex items-center gap-1 rounded-pill p-1 max-md:justify-between">
+      <Surface
+        look="chrome"
+        className="flex items-center gap-1 rounded-pill p-1 max-md:justify-between"
+      >
         <nav aria-label="Main" className="contents">
           <Brand className="ps-2 pe-3" />
           <ul className="flex max-md:hidden">
@@ -143,7 +146,7 @@ export function SiteNav() {
       </Surface>
       {open ? (
         <div ref={panel} id={MENU_ID} className="absolute inset-x-0 top-full mt-2 md:hidden">
-          <Surface className="flex flex-col gap-6 overscroll-contain p-6">
+          <Surface look="overlay" className="flex flex-col gap-6 overscroll-contain p-6">
             <nav aria-label="Menu" onClick={close}>
               <ul className="flex flex-col gap-1">
                 {NAV_LINKS.map((link) => (

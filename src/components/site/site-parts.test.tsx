@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Backdrop } from "./backdrop";
+import { BANDS, Backdrop, barsPath, wavePath } from "./backdrop";
 import { BackHome, Code, CodeBlock, DocHeading, DocLink, DocPage, DocText } from "./doc-page";
 import { JsonLd } from "./json-ld";
 import { isCurrent } from "./nav-links";
@@ -27,14 +27,49 @@ describe("backdrop", () => {
     const layer = container.firstElementChild;
     expect(layer?.getAttribute("aria-hidden")).toBe("true");
     expect(layer?.className).toContain("pointer-events-none");
-    expect(container.querySelectorAll("path")).toHaveLength(4);
+  });
+
+  it("scrolls with the page instead of being pinned to the window", () => {
+    const { container } = render(<Backdrop />);
+    const layer = container.firstElementChild;
+    expect(layer?.className).toContain("absolute");
+    expect(layer?.className).not.toContain("fixed");
+  });
+
+  it("draws one band of sound for every place in BANDS, strings and bars in turn", () => {
+    const { container } = render(<Backdrop />);
+    const bands = [...container.querySelectorAll("svg")];
+    expect(bands).toHaveLength(BANDS.length);
+    expect(bands.map((band) => band.style.top)).toEqual(
+      BANDS.map((band) => `${String(band.top)}px`),
+    );
+    expect(bands[0]?.querySelectorAll("path")).toHaveLength(7);
+    expect(bands[1]?.querySelectorAll("path")).toHaveLength(1);
   });
 
   it("draws each wave as half-period curves across the full width", () => {
-    const { container } = render(<Backdrop />);
-    const first = container.querySelector("path")?.getAttribute("d") ?? "";
-    expect(first.startsWith("M0 120 Q65 94 130 120 Q195 146 260 120")).toBe(true);
-    expect(first.split("Q")).toHaveLength(1 + Math.ceil(1600 / 130));
+    const wave = wavePath(120, 26, 260);
+    expect(wave.startsWith("M0 120q65 -26 130 0t130 0t130 0")).toBe(true);
+    expect(wave.split(/[qt]/)).toHaveLength(1 + Math.ceil(1600 / 130));
+  });
+
+  it("starts a shifted wave before the left edge, so it still covers the band", () => {
+    const wave = wavePath(100, 10, 200, 50);
+    expect(wave.startsWith("M-50 100q50 -10 100 0t100 0")).toBe(true);
+    expect(wave.split(/[qt]/)).toHaveLength(1 + Math.ceil(1650 / 100));
+  });
+
+  it("draws a bar every 9 px, each centred on the band and at least 6 px tall", () => {
+    const bars = (barsPath(150, 1.3).match(/M\d+ \d+v\d+/g) ?? []).map((bar) =>
+      bar.slice(1).split(/[ v]/).map(Number),
+    );
+    const lengths = bars.map(([, , length = 0]) => length);
+    expect(bars).toHaveLength(Math.ceil((1600 - 5) / 9));
+    expect(new Set(bars.map(([, top = 0, length = 0]) => Math.round(top + length / 2)))).toEqual(
+      new Set([220]),
+    );
+    expect(Math.min(...lengths)).toBeGreaterThanOrEqual(6);
+    expect(Math.max(...lengths)).toBeLessThanOrEqual(150);
   });
 });
 

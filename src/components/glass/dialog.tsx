@@ -37,7 +37,7 @@ export type DialogActionProps = Omit<
   readonly primary?: boolean;
 };
 
-const PRIMARY = "bg-fg! text-ground! hover:bg-white!";
+const PRIMARY = "bg-cream! text-ground! hover:bg-cream-hover!";
 
 /** An answer that closes the dialog. Name it with a verb for what it does, and Cancel for the way out. */
 export function DialogAction({ primary = false, ...rest }: Readonly<DialogActionProps>) {
