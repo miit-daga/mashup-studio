@@ -1,0 +1,12 @@
+{
+  "//": "Used by `next build` only. The copied third-party components (Liquid Glass UI, Magic UI) are written for plain `strict`; our own code is held to the stricter tsconfig.json by `npm run typecheck`. See CONTRIBUTING.md.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": false,
+    "exactOptionalPropertyTypes": false,
+    "noPropertyAccessFromIndexSignature": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noImplicitReturns": false
+  }
+}

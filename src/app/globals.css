@@ -1,0 +1,198 @@
+/* Mashup Studio design tokens and base styles.
+   One accent (amber) with one meaning: the playing medley, progress and keyboard focus.
+   Neutrals are tinted toward the warm ground. Spacing is Tailwind's 4px step. */
+
+@layer ui-sdk;
+
+@import "tailwindcss";
+
+/* The site is dark only; the glass components read `dark:` from the class on <html>. */
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-ground: #131209;
+  --color-surface: #1b1a14;
+  --color-surface-2: #23221b;
+  --color-line: rgb(240 236 224 / 8%);
+  --color-line-strong: rgb(240 236 224 / 16%);
+  --color-fg: #f0efea;
+  --color-muted: #a8a69c;
+  --color-faint: #8a887e;
+  --color-accent: #f0b45b;
+  --color-danger: #f07a6a;
+
+  /* Studio surfaces (static/studio/base.css today): slightly cooler, denser. */
+  --color-studio-surface: #181818;
+  --color-studio-surface-2: #1f1f1f;
+  --color-studio-border: #272727;
+  --color-studio-border-strong: #313131;
+  --color-studio-fg: #ededed;
+  --color-studio-muted: #a3a29a;
+  --color-studio-faint: #6f6e66;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-control: 8px;
+  --radius-code: 8px;
+  --radius-card: 24px;
+  --radius-pill: 999px;
+  --container-site: 72rem;
+  --container-doc: 45.5rem;
+  --container-measure: 60ch;
+
+  /* Type roles from the current site, one class per role (size, line height, weight, tracking). */
+  --text-hero: 4.5rem;
+  --text-hero--line-height: 1;
+  --text-hero--font-weight: 600;
+  --text-hero--letter-spacing: -0.035em;
+  --text-heading-2: 3rem;
+  --text-heading-2--line-height: 1.05;
+  --text-heading-2--font-weight: 600;
+  --text-heading-2--letter-spacing: -0.03em;
+  --text-heading-3: 2.25rem;
+  --text-heading-3--line-height: 1.1;
+  --text-heading-3--font-weight: 600;
+  --text-heading-3--letter-spacing: -0.025em;
+  --text-heading-5: 1.5rem;
+  --text-heading-5--line-height: 1.3;
+  --text-heading-5--font-weight: 600;
+  --text-heading-5--letter-spacing: -0.015em;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: -0.01em;
+  --text-title-2: 1.125rem;
+  --text-title-2--line-height: 1.5;
+  --text-title-2--font-weight: 500;
+  --text-title-2--letter-spacing: -0.01em;
+  --text-title-3: 1rem;
+  --text-title-3--line-height: 1.5;
+  --text-title-3--font-weight: 500;
+  --text-title-4: 0.875rem;
+  --text-title-4--line-height: 1.4;
+  --text-title-4--font-weight: 500;
+  --text-body-3: 1rem;
+  --text-body-3--line-height: 1.6;
+  --text-body-6: 0.875rem;
+  --text-body-6--line-height: 1.5;
+  --text-button-md: 1rem;
+  --text-button-md--line-height: 1.5;
+  --text-button-md--font-weight: 600;
+  --text-button-sm: 0.875rem;
+  --text-button-sm--line-height: 1.4;
+  --text-button-sm--font-weight: 600;
+  --text-caption-2: 0.875rem;
+  --text-caption-2--line-height: 1.4;
+  --text-readout: 0.75rem;
+  --text-readout--line-height: 1.3;
+  --text-readout--font-weight: 500;
+  --text-readout--letter-spacing: 0.1em;
+  --text-studio: 0.875rem;
+  --text-studio--line-height: 1.25rem;
+  --text-studio--letter-spacing: -0.01em;
+}
+
+/* Headings step down on smaller screens, as they do today. */
+@media (width <= 1024px) {
+  :root {
+    --text-hero: 3.5rem;
+    --text-heading-2: 2.5rem;
+  }
+}
+
+@media (width <= 640px) {
+  :root {
+    --text-hero: 2.5rem;
+    --text-hero--line-height: 1.05;
+    --text-heading-2: 2rem;
+    --text-heading-2--line-height: 1.1;
+    --text-lead: 1.125rem;
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ground);
+    overflow-x: clip;
+    scroll-padding-top: 6rem;
+    text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  dt {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
+  ::selection {
+    background: rgb(240 180 91 / 35%);
+    color: var(--color-fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* The warm light behind the glass. Gradients, not images, so the glass can picture them. */
+@layer components {
+  .site-backdrop {
+    background:
+      radial-gradient(40rem 28rem at 12% 8%, rgb(240 180 91 / 14%), transparent 70%),
+      radial-gradient(36rem 30rem at 88% 32%, rgb(214 120 60 / 10%), transparent 70%),
+      radial-gradient(48rem 32rem at 30% 92%, rgb(240 180 91 / 9%), transparent 70%),
+      var(--color-ground);
+  }
+}
+
+/* Inline links in running text: underlined, with the line drawn from the font. */
+@utility prose-link {
+  color: var(--color-fg);
+  text-decoration-line: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 3px;
+}
+
+/* A number that changes while you watch it (clock, tempo, progress). */
+@utility readout {
+  font-family: var(--font-mono);
+  font-size: var(--text-readout);
+  line-height: var(--text-readout--line-height);
+  font-weight: var(--text-readout--font-weight);
+  letter-spacing: var(--text-readout--letter-spacing);
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}

@@ -4,6 +4,7 @@ export default {
   reportNeedlessDisables: true,
   reportInvalidScopeDisables: true,
   reportDescriptionlessDisables: true,
+  ignoreFiles: ["src/components/liquid-glass/**", "src/components/magicui/**"],
   rules: {
     "max-nesting-depth": 3,
     "selector-max-compound-selectors": 3,
@@ -15,4 +16,19 @@ export default {
     "no-duplicate-selectors": true,
     "declaration-block-no-duplicate-properties": true,
   },
+  overrides: [
+    {
+      // Tailwind CSS v4 syntax: its at-rules, `@import "tailwindcss"`, and theme variables
+      // whose modifiers use a double dash (--text-lead--line-height).
+      files: ["src/**/*.css"],
+      rules: {
+        "at-rule-no-unknown": [
+          true,
+          { ignoreAtRules: ["theme", "utility", "custom-variant", "variant", "apply", "source"] },
+        ],
+        "import-notation": "string",
+        "custom-property-pattern": "^[a-z][a-z0-9]*(--?[a-z0-9]+)*$",
+      },
+    },
+  ],
 };

@@ -1,7 +1,9 @@
 // @ts-check
 import js from "@eslint/js";
 import comments from "@eslint-community/eslint-plugin-eslint-comments/configs";
+import nextPlugin from "@next/eslint-plugin-next";
 import { defineConfig } from "eslint/config";
+import reactHooks from "eslint-plugin-react-hooks";
 import sonarjs from "eslint-plugin-sonarjs";
 import tseslint from "typescript-eslint";
 
@@ -25,7 +27,18 @@ const viaLog = "Report through src/boundary/log.ts.";
 
 export default defineConfig(
   {
-    ignores: ["static/**", "coverage/**", "reports/**", ".stryker-tmp/**", "tools/**", ".venv/**"],
+    ignores: [
+      ".next/**",
+      "next-env.d.ts",
+      "coverage/**",
+      "reports/**",
+      ".stryker-tmp/**",
+      "tools/**",
+      ".venv/**",
+      // Third-party components copied in by the shadcn CLI (see CONTRIBUTING.md).
+      "src/components/liquid-glass/**",
+      "src/components/magicui/**",
+    ],
   },
   { linterOptions: { reportUnusedDisableDirectives: "error", reportUnusedInlineConfigs: "error" } },
   js.configs.recommended,
@@ -33,6 +46,8 @@ export default defineConfig(
   tseslint.configs.stylisticTypeChecked,
   sonarjs.configs.recommended,
   comments.recommended,
+  reactHooks.configs.flat["recommended-latest"],
+  nextPlugin.configs["core-web-vitals"],
   {
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
@@ -105,7 +120,12 @@ export default defineConfig(
     rules: { "no-console": "off", "no-restricted-properties": "off" },
   },
   {
-    files: ["**/*.test.ts", "src/**/test-support/**/*.ts"],
+    files: [
+      "**/*.test.ts",
+      "**/*.test.tsx",
+      "src/**/test-support/**/*.ts",
+      "src/**/test-support/**/*.tsx",
+    ],
     rules: {
       "max-lines-per-function": "off",
       "max-statements": "off",

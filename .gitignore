@@ -31,3 +31,6 @@ coverage-*/
 static/tools/js/
 static/sw.js
 static/sw.js.map
+.next/
+next-env.d.ts
+*.tsbuildinfo
