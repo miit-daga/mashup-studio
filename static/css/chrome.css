@@ -249,6 +249,8 @@
 
 /* ------------------------------------------------------------ responsive */
 
+/* Landing-only breakpoints live at the end of landing.css, which loads after this file. */
+
 @media (width <= 1024px) {
   .heading-hero {
     font-size: 56px;
@@ -256,22 +258,6 @@
 
   .heading-2 {
     font-size: 40px;
-  }
-
-  .kinds {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .row {
-    grid-template-columns: 180px minmax(0, 1fr);
-  }
-
-  .row .body-3 {
-    grid-column: 2;
-  }
-
-  .mixmap {
-    height: 280px;
   }
 }
 
@@ -289,20 +275,6 @@
     width: 100%;
     justify-content: space-between;
   }
-
-  .split-inner,
-  .qa {
-    grid-template-columns: 1fr;
-    gap: var(--s-16);
-  }
-
-  .split-title {
-    position: static;
-  }
-
-  .kinds {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (width <= 640px) {
@@ -310,8 +282,7 @@
     padding: 0 var(--s-16);
   }
 
-  .section,
-  .statement {
+  .section {
     padding: var(--s-96) 0;
   }
 
@@ -335,61 +306,6 @@
 
   .lead {
     font-size: 18px;
-  }
-
-  .hero {
-    padding-top: calc(var(--nav-h) + var(--s-48));
-    padding-bottom: var(--s-64);
-  }
-
-  .shot {
-    margin-top: var(--s-48);
-    padding: var(--s-4);
-    border-radius: 12px;
-  }
-
-  .shot img {
-    border-radius: 8px;
-  }
-
-  .stage {
-    height: 260svh;
-  }
-
-  .stage-head {
-    flex-direction: column;
-    gap: var(--s-8);
-  }
-
-  .mixmap {
-    height: 36svh;
-  }
-
-  .lab-name {
-    display: none;
-  }
-
-  .stage-foot {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .row {
-    grid-template-columns: 1fr;
-    gap: var(--s-8);
-  }
-
-  .row .body-3 {
-    grid-column: auto;
-  }
-
-  .kinds {
-    grid-template-columns: 1fr;
-    gap: var(--s-24);
-  }
-
-  .diagram {
-    max-width: 320px;
   }
 }
 

@@ -97,6 +97,12 @@ function makeDrawer(stage: HTMLElement, data: Medley, layout: Layout): (t: numbe
   };
 }
 
+const PLAYER_TEXT = {
+  paused: ["Play the example", "Play the example medley"],
+  loading: ["Loading…", "Loading the example medley"],
+  playing: ["Pause", "Pause the example medley"],
+} as const;
+
 /** The example's audio: while it plays, the stage follows the music instead of the scroll. */
 function bindPlayer(
   stage: HTMLElement,
@@ -104,14 +110,20 @@ function bindPlayer(
   startAt: () => number,
 ): HTMLAudioElement {
   const audio = new Audio(stage.dataset["audio"] ?? "");
-  audio.preload = "none";
+  audio.preload = "metadata";
   const button = find(stage, ".play-example", HTMLButtonElement);
+  // On a slow connection "play" fires long before any sound: show loading until "playing".
+  let loading = false;
   const label = (): void => {
-    button.textContent = audio.paused ? "Play the example" : "Pause";
-    button.setAttribute(
-      "aria-label",
-      audio.paused ? "Play the example medley" : "Pause the example medley",
-    );
+    let state: keyof typeof PLAYER_TEXT = loading ? "loading" : "playing";
+    if (audio.paused) state = "paused";
+    button.textContent = PLAYER_TEXT[state][0];
+    button.setAttribute("aria-label", PLAYER_TEXT[state][1]);
+    button.setAttribute("aria-busy", String(state === "loading"));
+  };
+  const setLoading = (value: boolean): void => {
+    loading = value;
+    label();
   };
   const follow = (): void => {
     if (audio.paused) return;
@@ -123,10 +135,22 @@ function bindPlayer(
       audio.pause();
       return;
     }
-    audio.currentTime = startAt();
-    void audio.play().then(() => {
-      requestAnimationFrame(follow);
-    });
+    setLoading(true);
+    const from = startAt();
+    if (from > 0) audio.currentTime = from;
+    audio.play().then(
+      () => requestAnimationFrame(follow),
+      () => {
+        audio.pause();
+        setLoading(false);
+      },
+    );
+  });
+  audio.addEventListener("waiting", () => {
+    setLoading(true);
+  });
+  audio.addEventListener("playing", () => {
+    setLoading(false);
   });
   for (const event of ["play", "pause", "ended"]) audio.addEventListener(event, label);
   return audio;
