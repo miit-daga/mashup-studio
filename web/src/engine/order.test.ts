@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  keyCost,
-  type OrderSong,
-  orderCost,
-  suggestOrder,
-  tempoCost,
-  transitionCost,
-} from "./order";
+import { suggestOrder } from "./order";
+import { keyCost, type OrderSong, orderCost, tempoCost, transitionCost } from "./order-cost";
 
 const song = (bpm: number, camelot = "8B", lufs = -14): OrderSong => ({ bpm, camelot, lufs });
 

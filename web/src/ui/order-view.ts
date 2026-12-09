@@ -1,5 +1,6 @@
 import { camelot } from "../engine/music";
-import { type OrderSong, suggestOrder } from "../engine/order";
+import { suggestOrder } from "../engine/order";
+import type { OrderSong } from "../engine/order-cost";
 import { find } from "./dom";
 import type { Row } from "./model";
 import type { Studio } from "./studio";

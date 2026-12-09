@@ -51,7 +51,6 @@ const recipeSchema = z
   .check(z.refine((recipe) => recipe.transitions.length < MAX_ROWS, "Too many transitions"));
 
 export type Recipe = z.infer<typeof recipeSchema>;
-export type RecipeRow = Recipe["rows"][number];
 
 export function recipeOf(saved: Saved): Recipe {
   return {

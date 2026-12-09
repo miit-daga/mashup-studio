@@ -18,7 +18,7 @@ import type { Studio } from "./studio";
  * after asking when it would replace songs already in the studio.
  */
 
-export const LINK_CONTENTS = "It holds song names, YouTube links, file names and times; no audio.";
+const LINK_CONTENTS = "It holds song names, YouTube links, file names and times; no audio.";
 
 export interface ShareHost {
   readonly studio: Studio;
