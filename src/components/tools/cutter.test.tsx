@@ -2,7 +2,9 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
 import { Cutter } from "./cutter";
-import { audioFile, fakeTools, renderTool } from "./test-support/fake-engine";
+import { audioFile, fakeTools, renderedToolDeps, renderTool } from "./test-support/fake-engine";
+
+vi.mock("./use-tool-deps", () => ({ useToolDeps: () => renderedToolDeps() }));
 
 let play: MockInstance<HTMLMediaElement["play"]>;
 let click: MockInstance<HTMLElement["click"]>;

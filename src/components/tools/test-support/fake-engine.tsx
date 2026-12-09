@@ -6,7 +6,6 @@ import { analysisFor } from "@/engine/test-support/signals";
 import type { ExportFormat, ExportJob } from "@/engine/tools";
 import type { Analysis, Progress, Stereo } from "@/engine/types";
 import type { ToolDeps } from "../deps";
-import { ToolDepsContext } from "../use-tool-deps";
 
 /** A 30 s song at 128 BPM in A minor, as the engine would describe it. */
 export function toolAnalysis(extra: Partial<Analysis> = {}): Analysis {
@@ -45,9 +44,21 @@ export function fakeTools(analysis: Analysis = toolAnalysis()) {
   return { deps, engine, decode };
 }
 
+let current: ToolDeps | null = null;
+
+/**
+ * What `useToolDeps` gives the tool `renderTool` rendered last. Tool tests mock the hook with it:
+ * `vi.mock("./use-tool-deps", () => ({ useToolDeps: () => renderedToolDeps() }))`.
+ */
+export function renderedToolDeps(): ToolDeps {
+  if (current === null) throw new Error("renderTool has not rendered a tool yet");
+  return current;
+}
+
 /** Renders a tool with the stand-in engine. */
 export function renderTool(tool: ReactElement, deps: ToolDeps) {
-  return render(<ToolDepsContext value={deps}>{tool}</ToolDepsContext>);
+  current = deps;
+  return render(tool);
 }
 
 /** An audio file with a name, as the file picker or a drop would hand it over. */

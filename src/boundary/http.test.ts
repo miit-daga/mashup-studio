@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as z from "zod/mini";
-import { getBytes, getJson, HttpError } from "./http";
+import { getBytes, getJson } from "./http";
 
 const schema = z.object({ name: z.string() });
 
@@ -55,7 +55,6 @@ describe("getJson", () => {
   ])("turns an error response %s into an HttpError saying %s", async (body, message) => {
     serve(new Response(body, { status: 400 }));
     const error = await getJson("/x", schema).catch((caught: unknown) => caught);
-    expect(error).toBeInstanceOf(HttpError);
     expect(error).toMatchObject({ name: "HttpError", status: 400, message });
   });
 });

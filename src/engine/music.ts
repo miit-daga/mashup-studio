@@ -25,3 +25,11 @@ export function camelotCompatible(a: string, b: string): boolean {
   const diff = (((Number.parseInt(a, 10) - Number.parseInt(b, 10)) % 12) + 12) % 12;
   return diff === 0 || diff === 1 || diff === 11;
 }
+
+/** Brings a tempo into [80, 160) by octaves, so half- and double-time readings compare. */
+export function foldBpm(bpm: number): number {
+  let b = bpm;
+  while (b < 80) b *= 2;
+  while (b >= 160) b /= 2;
+  return b;
+}

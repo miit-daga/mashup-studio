@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { decodeAudio } from "@/boundary/decode";
 import { makePlan } from "@/engine/plan";
 import type { Plan, ProjectInput } from "@/engine/types";
-import { semitoneLabel } from "./song-adjust";
 import {
   analysisFixture,
   card,
@@ -130,7 +129,9 @@ describe("Tempo, key and bar start", () => {
     ["Tempo reading", "Half-time", { tempoMult: 0.5 }],
     ["Tempo reading", "As detected", { tempoMult: 1 }],
     ["Tempo reading", "Double-time", { tempoMult: 2 }],
+    ["Key shift", "+1 semitone", { pitch: 1 }],
     ["Key shift", "+2 semitones", { pitch: 2 }],
+    ["Key shift", "−6 semitones", { pitch: -6 }],
     ["Bar starts on", "Beat 2", { barPhase: 1 }],
   ])("saves %s: %s", async (label, option, expected) => {
     const { studio } = await openAdjust();
@@ -153,12 +154,11 @@ describe("Tempo, key and bar start", () => {
     expect(studio.saved.rows[0]?.keepTempo).toBe(true);
   });
 
-  it.each([
-    [0, "None"],
-    [1, "+1 semitone"],
-    [-6, "−6 semitones"],
-  ])("names a key shift of %i as %s", (semitones, label) => {
-    expect(semitoneLabel(semitones)).toBe(label);
+  it("takes a key shift back to none", async () => {
+    const { studio } = await openAdjust();
+    await choose("Key shift", "+2 semitones");
+    await choose("Key shift", "None");
+    expect(studio.saved.rows[0]?.pitch).toBe(0);
   });
 });
 

@@ -2,14 +2,14 @@ import { integratedLoudness } from "../dsp/loudness";
 import type { Analysis, Progress, Stereo } from "../types";
 import { beatGrid } from "./beatgrid";
 import { downbeatPhase } from "./downbeat";
-import { findHighlight } from "./highlight";
+import { barFeatures, pickHighlight } from "./highlight";
 import { chromaFrames, keyFromProfile, meanChroma } from "./key";
 import { computePeaks, PEAKS_PER_SECOND } from "./peaks";
 import { resample, toMono } from "./resample";
 import { round } from "./series";
 
 /** Beat, key and downbeat analysis run at this rate: enough bandwidth, a quarter of the work. */
-export const ANALYSIS_RATE = 22_050;
+const ANALYSIS_RATE = 22_050;
 /** Loudness of audio too short or too quiet to measure; also the BS.1770 absolute gate. */
 const SILENT_LUFS = -70;
 
@@ -37,13 +37,14 @@ export function analyze(audio: Stereo, progress: Progress = noop): Analysis {
   const chroma = chromaFrames(signal, ANALYSIS_RATE);
   const key = keyFromProfile(meanChroma(chroma));
   progress(0.95, "Looking for the chorus");
-  const highlight = findHighlight({
+  const bars = barFeatures({
     signal,
     sampleRate: ANALYSIS_RATE,
     beats: grid.beats,
     downbeatPhase: phase,
     chroma,
   });
+  const highlight = pickHighlight(bars, signal.length / ANALYSIS_RATE);
   progress(1, "Done");
   return {
     duration,

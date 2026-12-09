@@ -2,8 +2,6 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Row, Transition } from "@/lib/studio/model";
-import { ORDER_NOTE } from "./order-panel";
-import { SUGGEST_NOTE } from "./song-times";
 import {
   analysisFixture,
   choose,
@@ -14,6 +12,10 @@ import {
   rendered,
   storedSong,
 } from "./test-support/studio-page";
+
+const ORDER_NOTE = "Experimental: orders songs so tempo and key change smoothly. Check it by ear.";
+const SUGGEST_NOTE =
+  "Experimental: picks a loud part that repeats, usually the chorus. Check it by ear.";
 
 vi.mock("@/boundary/decode");
 vi.mock("@/boundary/helper");

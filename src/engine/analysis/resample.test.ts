@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resample, sinc, toMono } from "./resample";
+import { resample, toMono } from "./resample";
 
 const sine = (hz: number, rate: number, seconds = 1): Float32Array =>
   Float32Array.from({ length: Math.round(rate * seconds) }, (_, i) =>
@@ -59,14 +59,5 @@ describe("resampling", () => {
     const left = Float32Array.of(1, 0.5, -1);
     const right = Float32Array.of(0, 0.5, 1);
     expect(Array.from(toMono({ left, right, sampleRate: 1 }))).toEqual([0.5, 0.5, 0]);
-  });
-
-  it.each([
-    [0, 1],
-    [1, 0],
-    [0.5, 2 / Math.PI],
-    [-1.5, -2 / (3 * Math.PI)],
-  ])("sinc(%d) is %d", (x, expected) => {
-    expect(sinc(x)).toBeCloseTo(expected, 12);
   });
 });

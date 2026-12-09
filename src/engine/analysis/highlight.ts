@@ -21,7 +21,7 @@ const DB_SCALE = 6;
 const PHRASE_BONUS = 0.15;
 const FLOOR_DB = -80;
 
-export interface Bars {
+interface Bars {
   /** Start and end of each bar, seconds; bar 0 starts on the first downbeat. */
   readonly starts: readonly number[];
   readonly ends: readonly number[];
@@ -41,7 +41,7 @@ export interface HighlightInput {
 }
 
 /** Centred and scaled to unit length; all zeros when flat. */
-export function unitChroma(values: ArrayLike<number>): Float64Array {
+function unitChroma(values: ArrayLike<number>): Float64Array {
   const m = mean(values);
   const centred = Float64Array.from(values, (v) => v - m);
   const norm = Math.hypot(...centred);
@@ -83,7 +83,7 @@ export function barFeatures(input: HighlightInput): Bars {
 }
 
 /** Window length in bars: about 30 s, a whole number of phrases, 8 to 16 bars. */
-export function windowBars(barSeconds: number): number {
+function windowBars(barSeconds: number): number {
   const phrases = Math.round(TARGET_SECONDS / (4 * barSeconds));
   return Math.min(MAX_BARS, Math.max(MIN_BARS, 4 * phrases));
 }
@@ -141,8 +141,4 @@ export function pickHighlight(bars: Bars, duration: number): Highlight | null {
     return { start: round(at(bars.starts, s), 3), end: round(at(bars.ends, s + length - 1), 3) };
   }
   return null;
-}
-
-export function findHighlight(input: HighlightInput): Highlight | null {
-  return pickHighlight(barFeatures(input), input.signal.length / input.sampleRate);
 }

@@ -1,6 +1,6 @@
 import type { BeatMethod } from "../types";
 import { onsetEnvelopes } from "./onset";
-import { at, diff, f64, median, parabolicOffset, round } from "./series";
+import { at, diff, f64, median, parabolicOffset, round, slidingMedian } from "./series";
 import { roughPeriod, trackBeats } from "./tempo";
 
 /**
@@ -31,7 +31,7 @@ export interface BeatGrid {
   readonly quality: number;
 }
 
-export interface CombScore {
+interface CombScore {
   /** Peak of the folded envelope over its mean. */
   readonly strength: number;
   /** Frame offset of the peak within one period. */
@@ -39,7 +39,7 @@ export interface CombScore {
 }
 
 /** Folds `env` at `period` frames into a phase histogram and locates its peak. */
-export function combScore(env: Float64Array, period: number): CombScore {
+function combScore(env: Float64Array, period: number): CombScore {
   const hist = new Float64Array(COMB_BINS);
   for (let i = 0; i < env.length; i++) {
     const bin = Math.floor(((i % period) / period) * COMB_BINS) % COMB_BINS;
@@ -62,7 +62,7 @@ export function combScore(env: Float64Array, period: number): CombScore {
   return { strength: b / (total / COMB_BINS + 1e-9), phase: (pos / COMB_BINS) * period };
 }
 
-export interface PeriodFit {
+interface PeriodFit {
   readonly period: number;
   readonly phase: number;
 }
@@ -73,7 +73,7 @@ const SEARCHES: readonly { readonly span: number; readonly steps: number }[] = [
 ];
 
 /** Coarse search within 4% of the rough period, then a fine one within 0.06% of the best. */
-export function fitPeriod(env: Float64Array, p0: number): PeriodFit {
+function fitPeriod(env: Float64Array, p0: number): PeriodFit {
   let best = { strength: -1, period: p0, phase: 0 };
   for (const { span, steps } of SEARCHES) {
     const centre = best.period;
@@ -88,7 +88,7 @@ export function fitPeriod(env: Float64Array, p0: number): PeriodFit {
 }
 
 /** Offset (frames) from each frame to the strongest onset peak within `w`; NaN if weak. */
-export function peakOffsets(env: Float64Array, frames: readonly number[], w: number): number[] {
+function peakOffsets(env: Float64Array, frames: readonly number[], w: number): number[] {
   const threshold = median(env) * 2;
   return frames.map((f) => {
     const c = Math.round(f);
@@ -120,30 +120,18 @@ function fillGaps(values: readonly number[]): number[] {
   });
 }
 
-/** Running median over `size` values, edges padded with the end values. */
-export function medianSmooth(values: readonly number[], size: number): number[] {
-  const half = Math.floor(size / 2);
-  const last = values.length - 1;
-  return values.map((_, i) => {
-    const window = Array.from({ length: size }, (_, j) =>
-      at(values, Math.min(last, Math.max(0, i + j - half))),
-    );
-    return median(window);
-  });
-}
-
-export interface Refined {
+interface Refined {
   readonly frames: number[];
   readonly quality: number;
 }
 
 /** Nudges each frame onto its onset peak; quality = share of beats with a clear, close peak. */
-export function refine(env: Float64Array, frames: readonly number[], w: number): Refined {
+function refine(env: Float64Array, frames: readonly number[], w: number): Refined {
   const offsets = peakOffsets(env, frames, w);
   const close = offsets.filter((o) => Math.abs(o) < w * 0.7).length;
   const quality = frames.length > 0 ? close / frames.length : 0;
   if (offsets.filter((o) => !Number.isNaN(o)).length < 4) return { frames: [...frames], quality };
-  const smooth = medianSmooth(fillGaps(offsets), 9);
+  const smooth = slidingMedian(Float64Array.from(fillGaps(offsets)), 9);
   return { frames: frames.map((f, i) => f + at(smooth, i)), quality };
 }
 
@@ -171,12 +159,7 @@ interface Candidate {
 }
 
 /** The comb grid, or the tracked beats when the grid fits badly and tracking fits clearly better. */
-export function bestCandidate(
-  env: Float64Array,
-  period: number,
-  phase: number,
-  w: number,
-): Candidate {
+function bestCandidate(env: Float64Array, period: number, phase: number, w: number): Candidate {
   const fitted = refine(env, grid(phase, period, env.length), w);
   if (fitted.quality >= MIN_QUALITY) return { ...fitted, method: "grid" };
   const tracked = trackBeats(env, period);
@@ -187,12 +170,7 @@ export function bestCandidate(
 }
 
 /** Shifts the grid half a beat when the kick sits between beats rather than on them. */
-export function onTheKick(
-  frames: number[],
-  kick: Float64Array,
-  beat: Float64Array,
-  w: number,
-): number[] {
+function onTheKick(frames: number[], kick: Float64Array, beat: Float64Array, w: number): number[] {
   if (frames.length <= 8) return frames;
   const mids = frames.slice(0, -1).map((f, i) => (f + at(frames, i + 1)) / 2);
   if (strengthAt(kick, mids) <= 1.15 * strengthAt(kick, frames)) return frames;

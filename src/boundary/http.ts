@@ -2,7 +2,7 @@ import type { ZodMiniType } from "zod/mini";
 
 /** The one place the app talks to a server. Every call has a timeout. */
 
-export class HttpError extends Error {
+class HttpError extends Error {
   readonly status: number;
 
   constructor(status: number, message: string) {

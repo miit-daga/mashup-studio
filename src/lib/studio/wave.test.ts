@@ -1,17 +1,20 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { SongPlan } from "../../engine/types";
 import { newRow, type Row } from "./model";
 import { analysisFixture, planFixture } from "./test-support/fixtures";
 
-const rect = (left: number, width: number): DOMRect => new DOMRect(left, 0, width, 40);
-
-import { bindWave, drawWave, paintWave, type WaveHandlers, type WaveInput } from "./wave";
+import { drawWave, type WaveInput } from "./wave";
 
 /** Records every rectangle drawn, with the colour it was drawn in. */
 class Recorder {
   fillStyle: string | CanvasGradient | CanvasPattern = "";
   readonly rects: { style: string; x: number; y: number; w: number; h: number }[] = [];
+  scaled = false;
+
+  scale(): void {
+    this.scaled = true;
+  }
 
   fillRect(x: number, y: number, w: number, h: number): void {
     const style = typeof this.fillStyle === "string" ? this.fillStyle : "gradient";
@@ -30,7 +33,14 @@ const BAR_LINE = "rgba(255,255,255,0.06)";
 
 function paint(extra: Partial<WaveInput>): Recorder {
   const recorder = new Recorder();
-  paintWave(recorder, size, {
+  const canvas = {
+    clientWidth: size.w,
+    clientHeight: size.h,
+    width: 0,
+    height: 0,
+    getContext: () => recorder,
+  };
+  drawWave(canvas, {
     analysis: analysisFixture(),
     row: row("0:10", "0:20"),
     plan: undefined,
@@ -41,7 +51,11 @@ function paint(extra: Partial<WaveInput>): Recorder {
   return recorder;
 }
 
-describe("paintWave", () => {
+describe("drawWave painting", () => {
+  it("scales the context to the screen's pixel density", () => {
+    expect(paint({}).scaled).toBe(true);
+  });
+
   it("shades the kept section in the song's colour", () => {
     // 40 s over 400 px: 10 s to 20 s is x 100 to 200.
     expect(paint({}).of("#6ea8fe26")).toEqual([{ x: 100, y: 0, w: 100, h: 48 }]);
@@ -104,80 +118,5 @@ describe("drawWave", () => {
       playhead: null,
     });
     expect(canvas.width).toBe(300);
-  });
-});
-
-/** A 400 px wide canvas at x = 50 for a 40 s song with handles at 10 s and 20 s. */
-function boundCanvas(current: Row = row("0:10", "0:20")) {
-  const canvas = document.createElement("canvas");
-  vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue(rect(50, 400));
-  const capture = vi.spyOn(canvas, "setPointerCapture").mockImplementation(() => undefined);
-  const handlers = {
-    duration: () => 40,
-    row: () => current,
-    setTime: vi.fn<WaveHandlers["setTime"]>(),
-    dragEnd: vi.fn<WaveHandlers["dragEnd"]>(),
-    listenFrom: vi.fn<WaveHandlers["listenFrom"]>(),
-  };
-  bindWave(canvas, handlers);
-  const pointer = (type: string, clientX: number): void => {
-    canvas.dispatchEvent(new PointerEvent(type, { clientX, pointerId: 1 }));
-  };
-  return { canvas, capture, handlers, pointer };
-}
-
-describe("bindWave", () => {
-  it.each([
-    ["on the start handle", 153, "ew-resize"],
-    ["near the end handle", 245, "ew-resize"],
-    ["away from the handles", 200, "pointer"],
-  ])("shows the right cursor %s", (_label, x, cursor) => {
-    const { canvas, pointer } = boundCanvas();
-    pointer("pointermove", x);
-    expect(canvas.style.cursor).toBe(cursor);
-  });
-
-  it("drags the start handle to a new time", () => {
-    const { capture, handlers, pointer } = boundCanvas();
-    pointer("pointerdown", 150);
-    pointer("pointermove", 170);
-    pointer("pointerup", 170);
-    expect(capture).toHaveBeenCalledWith(1);
-    expect(handlers.setTime).toHaveBeenCalledWith("start", "0:12.0");
-    expect(handlers.dragEnd).toHaveBeenCalledTimes(1);
-    expect(handlers.listenFrom).not.toHaveBeenCalled();
-  });
-
-  it("keeps a dragged handle inside the song", () => {
-    const { handlers, pointer } = boundCanvas();
-    pointer("pointerdown", 250);
-    pointer("pointermove", 900);
-    pointer("pointermove", -100);
-    expect(handlers.setTime.mock.calls).toEqual([
-      ["end", "0:40.0"],
-      ["end", "0:00.0"],
-    ]);
-  });
-
-  it("listens from the clicked time away from the handles", () => {
-    const { handlers, pointer } = boundCanvas();
-    pointer("pointerdown", 350);
-    pointer("pointerup", 350);
-    expect(handlers.listenFrom).toHaveBeenCalledWith(30);
-    expect(handlers.setTime).not.toHaveBeenCalled();
-  });
-
-  it("stops dragging when the pointer is cancelled", () => {
-    const { handlers, pointer } = boundCanvas();
-    pointer("pointerdown", 150);
-    pointer("pointercancel", 150);
-    pointer("pointermove", 200);
-    expect(handlers.setTime).not.toHaveBeenCalled();
-  });
-
-  it("has no handles to grab before times are set", () => {
-    const { canvas, pointer } = boundCanvas(row("", ""));
-    pointer("pointermove", 50);
-    expect(canvas.style.cursor).toBe("pointer");
   });
 });

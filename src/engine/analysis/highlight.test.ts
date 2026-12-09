@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeStructuredSong } from "../test-support/synth";
-import { type Bars, barFeatures, pickHighlight, unitChroma, windowBars } from "./highlight";
+import { barFeatures, pickHighlight } from "./highlight";
 import { analyze } from "./index";
 import type { ChromaFrames } from "./key";
 
@@ -12,10 +12,16 @@ interface Part {
   readonly roots: readonly number[];
 }
 
-const triad = (root: number): Float64Array =>
-  unitChroma(
-    Array.from({ length: 12 }, (_, c) => ([0, 4, 7].includes((c - root + 12) % 12) ? 1 : 0)),
+type Bars = Parameters<typeof pickHighlight>[0];
+
+/** A major triad's chroma, zero mean and unit length like a bar's (a triad's mean is 3/12). */
+function triad(root: number): Float64Array {
+  const centred = Array.from({ length: 12 }, (_, c) =>
+    [0, 4, 7].includes((c - root + 12) % 12) ? 0.75 : -0.25,
   );
+  const norm = Math.hypot(...centred);
+  return Float64Array.from(centred, (v) => v / norm);
+}
 
 /** Bar features of a song made of `parts`, bars of `barSeconds` from 0.5 s. */
 function barsOf(parts: readonly Part[], barSeconds = 2): Bars {
@@ -85,29 +91,22 @@ describe("pickHighlight", () => {
   });
 });
 
-describe("windowBars", () => {
+describe("highlight length", () => {
   it.each([
     [2, 16],
     [(60 / 90) * 4, 12],
     [(60 / 170) * 4, 16],
     [4, 8],
     [6, 8],
-  ])("a bar of %f s gives %i bars", (barSeconds, bars) => {
-    expect(windowBars(barSeconds)).toBe(bars);
+  ])("a bar of %f s gives a part of %i bars, about 30 s of whole phrases", (barSeconds, length) => {
+    const bars = barsOf([{ bars: 64, db: -14, roots: [0, 5, 7, 0] }], barSeconds);
+    const found = pickHighlight(bars, durationOf(bars));
+    expect(((found?.end ?? 0) - (found?.start ?? 0)) / barSeconds).toBeCloseTo(length, 2);
   });
 });
 
-describe("unitChroma", () => {
-  it("scales to unit length around zero", () => {
-    const v = unitChroma([1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0]);
-    expect(v.reduce((s, x) => s + x, 0)).toBeCloseTo(0, 9);
-    expect(Math.hypot(...v)).toBeCloseTo(1, 9);
-  });
-
-  it("gives zeros for a flat profile", () => {
-    expect([...unitChroma(new Array<number>(12).fill(0.3))]).toEqual(new Array<number>(12).fill(0));
-  });
-});
+/** C, E and G strong, the other pitch classes faint. */
+const C_MAJOR = Array.from({ length: 12 }, (_, c) => ([0, 4, 7].includes(c) ? 1 : 0.1));
 
 describe("barFeatures", () => {
   const chroma: ChromaFrames = { frames: 100, data: new Float64Array(1200).fill(1), hop: 0.1 };
@@ -119,6 +118,38 @@ describe("barFeatures", () => {
     expect(bars.starts).toEqual([0.5, 2.5, 4.5]);
     expect(bars.ends).toEqual([2.5, 4.5, 6.5]);
     expect(bars.energy[0]).toBeCloseTo(10 * Math.log10(0.25), 6);
+  });
+
+  it("gives each bar zero-mean, unit-length chroma", () => {
+    const beats = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    const signal = new Float32Array(9 * 1000);
+    const frames = {
+      frames: 100,
+      data: Float64Array.from({ length: 1200 }, (_, i) => C_MAJOR[i % 12] ?? 0),
+      hop: 0.1,
+    };
+    const [first] = barFeatures({
+      signal,
+      sampleRate: 1000,
+      beats,
+      downbeatPhase: 0,
+      chroma: frames,
+    }).chroma;
+    expect([...(first ?? [])].reduce((s, x) => s + x, 0)).toBeCloseTo(0, 9);
+    expect(Math.hypot(...(first ?? []))).toBeCloseTo(1, 9);
+  });
+
+  it("gives flat chroma zeros", () => {
+    const beats = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    const signal = new Float32Array(9 * 1000);
+    const [first] = barFeatures({
+      signal,
+      sampleRate: 1000,
+      beats,
+      downbeatPhase: 0,
+      chroma,
+    }).chroma;
+    expect([...(first ?? [])]).toEqual(new Array<number>(12).fill(0));
   });
 
   it("gives silence a floor loudness instead of minus infinity", () => {

@@ -1,20 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { formatG, formatTime, round2, roundHalfEven } from "./format";
-import { nearestIndex, snapSection } from "./snap";
-import { bestMult, chooseTarget, foldBpm, suggestPitch } from "./tempo";
+import { snapSection } from "./snap";
+import { bestMult, chooseTarget, suggestPitch } from "./tempo";
 
 describe("tempo", () => {
-  it.each([
-    [60, 120],
-    [80, 80],
-    [159.9, 159.9],
-    [160, 80],
-    [344, 86],
-    [35, 140],
-  ])("folds %d BPM to %d", (bpm, folded) => {
-    expect(foldBpm(bpm)).toBe(folded);
-  });
-
   it.each([
     [172, 106, 0.5],
     [53, 106, 2],
@@ -60,13 +49,13 @@ describe("snap", () => {
   const beats = Array.from({ length: 40 }, (_, i) => 1 + i * 0.5);
 
   it.each([
-    [[0, 1, 2], 1.4, 1],
-    [[0, 1, 2], 1.5, 1],
-    [[0, 1, 2], 1.6, 2],
-    [[0, 1, 2], -3, 0],
-    [[0, 1, 2], 9, 2],
-  ])("finds the nearest of %j to %d", (grid, t, index) => {
-    expect(nearestIndex(grid, t)).toBe(index);
+    [1.4, 9, 1, 3],
+    [1.5, 9, 1, 3],
+    [1.6, 9, 2, 3],
+    [-3, 2.5, 0, 2],
+  ])("snaps %d-%d to the nearest beats %d-%d, the earlier on a tie", (start, end, s, e) => {
+    const out = snapSection({ beats: [0, 1, 2, 3], phase: 0, start, end, snap: "beat" });
+    expect([out.start, out.end]).toEqual([s, e]);
   });
 
   it.each([

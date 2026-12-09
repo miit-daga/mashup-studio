@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { suggestOrder } from "./order";
-import { keyCost, type OrderSong, orderCost, tempoCost, transitionCost } from "./order-cost";
+import { costTable, type OrderSong, pathCost } from "./order-cost";
 
 const song = (bpm: number, camelot = "8B", lufs = -14): OrderSong => ({ bpm, camelot, lufs });
+
+/** What handing over from `from` to `to` costs. */
+const handOver = (from: OrderSong, to: OrderSong): number => costTable([from, to])(0, 1);
+
+/** Total cost of playing the songs in `order`. */
+const orderCost = (songs: readonly OrderSong[], order: readonly number[]): number =>
+  pathCost(order, costTable(songs));
 
 function permutations(items: readonly number[]): number[][] {
   if (items.length <= 1) return [[...items]];
@@ -37,7 +44,7 @@ const isMonotonic = (values: readonly number[]): boolean =>
   values.every((v, i) => i === 0 || v >= (values[i - 1] ?? 0)) ||
   values.every((v, i) => i === 0 || v <= (values[i - 1] ?? 0));
 
-describe("tempoCost", () => {
+describe("tempo cost", () => {
   it.each([
     [120, 120, 0],
     [120, 60, 0],
@@ -45,18 +52,18 @@ describe("tempoCost", () => {
     [100, 108, 1],
     [108, 100, 1],
   ])("%i to %i BPM costs %f", (from, to, cost) => {
-    expect(tempoCost(from, to)).toBeCloseTo(cost, 6);
+    expect(handOver(song(from), song(to))).toBeCloseTo(cost, 6);
   });
 
   it.each([
     [90, 128],
     [0, 120],
   ])("caps the cost of %i to %i BPM", (from, to) => {
-    expect(tempoCost(from, to)).toBe(3);
+    expect(handOver(song(from), song(to))).toBe(3);
   });
 });
 
-describe("keyCost", () => {
+describe("key cost", () => {
   it.each([
     ["8B", "8B", 0],
     ["8B", "9B", 0.25],
@@ -66,14 +73,14 @@ describe("keyCost", () => {
     ["8B", "10B", 1],
     ["1A", "7A", 1.4],
   ])("%s to %s costs %f", (from, to, cost) => {
-    expect(keyCost(from, to)).toBeCloseTo(cost, 6);
+    expect(handOver(song(120, from), song(120, to))).toBeCloseTo(cost, 6);
   });
 });
 
-describe("transitionCost", () => {
+describe("loudness cost", () => {
   it("only charges for getting quieter, and only a little", () => {
-    expect(transitionCost(song(120, "8B", -16), song(120, "8B", -10))).toBe(0);
-    expect(transitionCost(song(120, "8B", -10), song(120, "8B", -14))).toBeCloseTo(0.2, 6);
+    expect(handOver(song(120, "8B", -16), song(120, "8B", -10))).toBe(0);
+    expect(handOver(song(120, "8B", -10), song(120, "8B", -14))).toBeCloseTo(0.2, 6);
   });
 });
 

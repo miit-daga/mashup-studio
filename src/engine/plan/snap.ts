@@ -17,7 +17,7 @@ export interface Section {
 }
 
 /** Index of the grid point closest to t (the earlier one on a tie). */
-export function nearestIndex(grid: readonly number[], t: number): number {
+function nearestIndex(grid: readonly number[], t: number): number {
   let best = 0;
   let bestDistance = Number.POSITIVE_INFINITY;
   grid.forEach((g, i) => {

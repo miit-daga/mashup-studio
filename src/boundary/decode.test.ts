@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { decodeAudio, SAMPLE_RATE } from "./decode";
+import { decodeAudio } from "./decode";
+
+const SAMPLE_RATE = 44_100;
 
 /** The browser's OfflineAudioContext, reduced to what decoding uses; records every context made. */
 function fakeAudioContext(duration: number, channels: Float32Array[]) {

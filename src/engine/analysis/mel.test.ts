@@ -1,49 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { hzToMel, melFilterbank, melFrequencies, melSpectrogramDb, melToHz } from "./mel";
+import { melFrequencies, melSpectrogramDb } from "./mel";
 
 const OPTIONS = { sampleRate: 22_050, nFft: 1024, nMels: 96, fmax: 11_025 };
 
 describe("Slaney mel scale", () => {
-  it.each([
-    [0, 0],
-    [500, 7.5],
-    [1000, 15],
-    [6400, 42],
-  ])("%d Hz is %d mel", (hz, mel) => {
-    expect(hzToMel(hz)).toBeCloseTo(mel, 9);
-    expect(melToHz(mel)).toBeCloseTo(hz, 6);
-  });
-
-  it("spaces frequencies evenly in mel, ends included", () => {
+  it("spaces frequencies evenly in mel, linear below 1 kHz", () => {
     expect(Array.from(melFrequencies(3, 0, 1000))).toEqual([0, 500, 1000]);
   });
-});
 
-describe("mel filterbank", () => {
-  const bank = melFilterbank(OPTIONS);
-  const df = OPTIONS.sampleRate / OPTIONS.nFft;
-  const areas = bank.map((f) => f.weights.reduce((a, b) => a + b, 0) * df);
-
-  it("has one filter per band, ordered by frequency", () => {
-    const starts = bank.map((f) => f.start);
-    expect(bank).toHaveLength(96);
-    expect(starts).toEqual(starts.toSorted((a, b) => a - b));
-  });
-
-  it("scales the wide upper triangles to unit area", () => {
-    expect(Math.min(...areas.slice(40))).toBeGreaterThan(0.97);
-    expect(Math.max(...areas.slice(40))).toBeLessThan(1.03);
-  });
-
-  it("holds only positive weights", () => {
-    expect(Math.min(...bank.flatMap((f) => Array.from(f.weights)))).toBeGreaterThan(0);
-  });
-
-  it("starts each triangle at the first bin above its lower edge", () => {
-    const edges = melFrequencies(98, 0, 11_025);
-    expect(bank.slice(20).map((f) => f.start)).toEqual(
-      Array.from(edges.slice(20, 96), (e) => Math.floor(e / df) + 1),
-    );
+  it.each([
+    // 1 kHz is 15 mel and 6.4 kHz is 42 mel, so the middle is 1000 * 6.4^(1/2).
+    [1000, 6400, 1000 * Math.sqrt(6.4)],
+    // 0 to 42 mel: the middle, 21 mel, is 6 mel into the logarithmic part.
+    [0, 6400, 1000 * 6.4 ** (6 / 27)],
+  ])("spaces %d to %d Hz logarithmically above 1 kHz", (fmin, fmax, middle) => {
+    const [low, mid, high] = melFrequencies(3, fmin, fmax);
+    expect(low).toBeCloseTo(fmin, 6);
+    expect(high).toBeCloseTo(fmax, 6);
+    expect(mid).toBeCloseTo(middle, 6);
   });
 });
 
@@ -64,6 +38,14 @@ describe("log-power mel spectrogram", () => {
     const centres = melFrequencies(98, 0, 11_025);
     expect(centres[loudest + 1]).toBeGreaterThan(900);
     expect(centres[loudest + 1]).toBeLessThan(1100);
+  });
+
+  it("gives a click's flat spectrum the same power in every upper band (unit-area filters)", () => {
+    const click = new Float32Array(4096);
+    click[2048] = 1;
+    const frame = melSpectrogramDb(click, OPTIONS, 512);
+    const row = Array.from(frame.data.slice(4 * 96 + 40, 5 * 96));
+    expect([frame.bins, Math.max(...row) - Math.min(...row)]).toEqual([96, expect.closeTo(0, 0)]);
   });
 
   it("is all 0 dB for silence", () => {

@@ -19,7 +19,7 @@ const SILENT_LUFS = -70;
  * A crossfade takes at most half of the
  * shorter song, so a short song in the middle still has room for both of its fades.
  */
-export function overlaps(lengths: readonly number[], crossfade: number): number[] {
+function overlaps(lengths: readonly number[], crossfade: number): number[] {
   return lengths.slice(1).map((length, i) => {
     const shorter = Math.min(length, lengths[i] ?? 0);
     return Math.max(0, Math.min(Math.round(crossfade), Math.floor(shorter / 2)));

@@ -1,15 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SETTINGS, newRow, type Saved } from "../lib/studio/model";
-import {
-  decodeRecipe,
-  encodeRecipe,
-  LINK_DAMAGED,
-  LINK_TOO_LONG,
-  LINK_UNSUPPORTED,
-  recipeOf,
-  recipePayload,
-  shareUrl,
-} from "./recipe";
+import { decodeRecipe, encodeRecipe, recipeOf, recipePayload, shareUrl } from "./recipe";
+
+const LINK_TOO_LONG = "This medley link is too long to open.";
+const LINK_DAMAGED = "This medley link is damaged or incomplete, so it was not opened.";
+const LINK_UNSUPPORTED =
+  "This browser can't unpack medley links. Open the link in a current browser.";
 
 const saved: Saved = {
   rows: [
@@ -72,14 +68,14 @@ describe("medley recipe links", () => {
   });
 
   it("round-trips through a compressed, URL-safe payload", async () => {
-    const payload = await encodeRecipe(saved);
+    const payload = await encodeRecipe(recipeOf(saved));
     expect(payload).toMatch(/^z[\w-]+$/);
     expect(await decodeRecipe(payload)).toEqual({ recipe: recipeOf(saved) });
   });
 
   it("falls back to plain JSON where the browser cannot compress", async () => {
     vi.stubGlobal("CompressionStream", undefined);
-    const payload = await encodeRecipe(saved);
+    const payload = await encodeRecipe(recipeOf(saved));
     expect(payload).toMatch(/^j[\w-]+$/);
     expect(await decodeRecipe(payload)).toEqual({ recipe: recipeOf(saved) });
   });
@@ -131,7 +127,7 @@ describe("medley recipe links", () => {
   });
 
   it("says when the browser cannot unpack a compressed link", async () => {
-    const payload = await encodeRecipe(saved);
+    const payload = await encodeRecipe(recipeOf(saved));
     vi.stubGlobal("DecompressionStream", undefined);
     expect(await decodeRecipe(payload)).toEqual({ error: LINK_UNSUPPORTED });
   });

@@ -16,9 +16,9 @@ const MAX_JSON = 64_000;
 const MAX_ROWS = 40;
 const YOUTUBE = /^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//;
 
-export const LINK_TOO_LONG = "This medley link is too long to open.";
-export const LINK_DAMAGED = "This medley link is damaged or incomplete, so it was not opened.";
-export const LINK_UNSUPPORTED =
+const LINK_TOO_LONG = "This medley link is too long to open.";
+const LINK_DAMAGED = "This medley link is damaged or incomplete, so it was not opened.";
+const LINK_UNSUPPORTED =
   "This browser can't unpack medley links. Open the link in a current browser.";
 
 const time = z.string().check(z.maxLength(16), z.regex(/^(\d+(:\d+)*(\.\d+)?)?$/));
@@ -52,6 +52,7 @@ const recipeSchema = z
 
 export type Recipe = z.infer<typeof recipeSchema>;
 
+/** What a link carries of a saved medley: everything but the audio. */
 export function recipeOf(saved: Saved): Recipe {
   return {
     version: 1,
@@ -111,8 +112,8 @@ function through(bytes: Uint8Array, transform: CompressionStream | Decompression
 }
 
 /** The part of a share link after "#mix=". */
-export async function encodeRecipe(saved: Saved): Promise<string> {
-  const json = new TextEncoder().encode(JSON.stringify(recipeOf(saved)));
+export async function encodeRecipe(recipe: Recipe): Promise<string> {
+  const json = new TextEncoder().encode(JSON.stringify(recipe));
   if (typeof CompressionStream !== "function") return `j${toBase64Url(json)}`;
   const packed = await readAll(through(json, new CompressionStream("deflate-raw")), Infinity);
   return `z${toBase64Url(packed)}`;

@@ -2,7 +2,15 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Joiner } from "./joiner";
-import { audioFile, fakeTools, renderTool, toolAnalysis } from "./test-support/fake-engine";
+import {
+  audioFile,
+  fakeTools,
+  renderedToolDeps,
+  renderTool,
+  toolAnalysis,
+} from "./test-support/fake-engine";
+
+vi.mock("./use-tool-deps", () => ({ useToolDeps: () => renderedToolDeps() }));
 
 beforeEach(() => {
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
