@@ -55,16 +55,10 @@ export interface BiquadState {
 
 export const freshState = (): BiquadState => ({ z1: 0, z2: 0 });
 
-/** Runs x[from, to) through f in place, oldest sample first. */
-export function runForward(
-  x: Float32Array,
-  f: Biquad,
-  s: BiquadState,
-  from = 0,
-  to = x.length,
-): void {
+/** Runs `count` samples of x through f in place, starting at `first` and stepping by `step`. */
+function run(x: Float32Array, f: Biquad, s: BiquadState, span: Span): void {
   let { z1, z2 } = s;
-  for (let i = from; i < to; i++) {
+  for (let n = 0, i = span.first; n < span.count; n++, i += span.step) {
     const xi = x[i] ?? 0;
     const y = f.b0 * xi + z1;
     z1 = f.b1 * xi - f.a1 * y + z2;
@@ -75,15 +69,25 @@ export function runForward(
   s.z2 = z2;
 }
 
+interface Span {
+  readonly first: number;
+  readonly count: number;
+  readonly step: 1 | -1;
+}
+
+/** Runs x[from, to) through f in place, oldest sample first. */
+export function runForward(
+  x: Float32Array,
+  f: Biquad,
+  s: BiquadState,
+  from = 0,
+  to = x.length,
+): void {
+  run(x, f, s, { first: from, count: to - from, step: 1 });
+}
+
 function runBackward(x: Float32Array, f: Biquad, s: BiquadState): void {
-  let { z1, z2 } = s;
-  for (let i = x.length - 1; i >= 0; i--) {
-    const xi = x[i] ?? 0;
-    const y = f.b0 * xi + z1;
-    z1 = f.b1 * xi - f.a1 * y + z2;
-    z2 = f.b2 * xi - f.a2 * y;
-    x[i] = y;
-  }
+  run(x, f, s, { first: x.length - 1, count: x.length, step: -1 });
 }
 
 /** State a section would hold after a long constant input u, so filtering starts without a jump. */

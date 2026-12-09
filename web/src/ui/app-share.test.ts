@@ -35,6 +35,15 @@ const titles = (): (string | null)[] =>
   cards().map((card) => find(card, ".song-title", HTMLElement).textContent);
 const toastText = (): string | null | undefined => document.querySelector(".toast")?.textContent;
 const dialog = (): HTMLDialogElement => find(document, "#dlg-replace", HTMLDialogElement);
+const filesOnly: Saved = { ...shared, rows: shared.rows.slice(1), transitions: [] };
+
+/** Waits for the question and answers it with the button of that class. */
+async function answer(action: ".act-keep" | ".act-replace"): Promise<void> {
+  await vi.waitFor(() => {
+    expect(dialog().open).toBe(true);
+  });
+  find(dialog(), action, HTMLButtonElement).click();
+}
 
 /** Puts a medley link in the address bar without a hashchange event, as on page load. */
 async function arriveWith(saved: Saved): Promise<void> {
@@ -94,9 +103,38 @@ describe("Share", () => {
 });
 
 describe("Opening a shared link", () => {
-  it("fills an empty studio without asking and clears the link from the address bar", async () => {
+  it("fills an empty studio without asking when the link has no YouTube songs", async () => {
+    await arriveWith(filesOnly);
+    const { studio } = openStudio([{}]);
+    await vi.waitFor(() => {
+      expect(studio.saved.rows.map((row) => row.title)).toEqual(["Second song"]);
+    });
+    expect(dialog().open).toBe(false);
+    expect(location.hash).toBe("");
+  });
+
+  it("asks before a link makes the helper download YouTube songs", async () => {
     await arriveWith(shared);
     const { studio } = openStudio([{}, {}]);
+    await vi.waitFor(() => {
+      expect(dialog().open).toBe(true);
+    });
+    expect(find(dialog(), ".dlg-body", HTMLElement).textContent).toBe(
+      "It has 1 YouTube song. The helper on your computer downloads it when you open it.",
+    );
+    expect(find(dialog(), ".act-replace", HTMLButtonElement).textContent).toBe("Open the medley");
+    find(dialog(), ".act-keep", HTMLButtonElement).click();
+    await vi.waitFor(() => {
+      expect(location.hash).toBe("");
+    });
+    expect(fetchFromYouTube).not.toHaveBeenCalled();
+    expect(studio.saved.rows.map((row) => row.title)).toEqual(["", ""]);
+  });
+
+  it("fills an empty studio after the question and clears the link from the address bar", async () => {
+    await arriveWith(shared);
+    const { studio } = openStudio([{}, {}]);
+    await answer(".act-replace");
     await vi.waitFor(() => {
       expect(studio.saved.rows.map((row) => row.title)).toEqual(["Shared one", "Second song"]);
     });
@@ -110,6 +148,7 @@ describe("Opening a shared link", () => {
   it("shows the helper guidance with the link filled in, and asks for the file by name", async () => {
     await arriveWith(shared);
     openStudio([{}, {}]);
+    await answer(".act-replace");
     await vi.waitFor(() => {
       expect(titles()).toEqual([
         "The YouTube helper isn't running on this computer. Set it up, start it, then try again.",
@@ -129,6 +168,7 @@ describe("Opening a shared link", () => {
     });
     await arriveWith(shared);
     const { studio } = openStudio([{}, {}]);
+    await answer(".act-replace");
     await vi.waitFor(() => {
       expect(studio.saved.rows[0]?.title).toBe("From YouTube");
     });
@@ -171,6 +211,9 @@ describe("Opening a shared link", () => {
     await vi.waitFor(() => {
       expect(dialog().open).toBe(true);
     });
+    expect(find(dialog(), ".dlg-body", HTMLElement).textContent).toBe(
+      "It replaces the songs in your studio. Their audio is removed from this browser. It has 1 YouTube song. The helper on your computer downloads it when you open it.",
+    );
     find(dialog(), ".act-replace", HTMLButtonElement).click();
     await vi.waitFor(() => {
       expect(studio.saved.rows.map((row) => row.title)).toEqual(["Shared one", "Second song"]);
@@ -194,6 +237,7 @@ describe("Opening a shared link", () => {
     const { studio } = openStudio([{}, {}]);
     await arriveWith(shared);
     window.dispatchEvent(new HashChangeEvent("hashchange"));
+    await answer(".act-replace");
     await vi.waitFor(() => {
       expect(studio.saved.rows.map((row) => row.title)).toEqual(["Shared one", "Second song"]);
     });

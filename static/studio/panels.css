@@ -88,3 +88,8 @@
     min-height: 44px;
   }
 }
+
+/* Last rule of the last stylesheet, so an element's own display rule never overrides the hidden attribute */
+[hidden] {
+  display: none;
+}

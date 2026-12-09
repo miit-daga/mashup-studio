@@ -83,7 +83,7 @@ export class Share {
         toast(decoded.error);
         return false;
       }
-      if (this.hasSongs() && !(await this.confirmReplace())) return false;
+      if (!(await this.confirmOpen(decoded.recipe))) return false;
       this.apply(decoded.recipe);
       return true;
     } finally {
@@ -93,8 +93,35 @@ export class Share {
     }
   }
 
-  private confirmReplace(): Promise<boolean> {
+  /**
+   * Asks first when the link would replace songs or start downloads: a link is written by someone
+   * else, so it must not make the helper fetch videos on this computer without a click.
+   */
+  private confirmOpen(recipe: Recipe): Promise<boolean> {
+    const replacing = this.hasSongs();
+    const youtube = recipe.rows.filter((row) => row.source === "youtube").length;
+    if (!replacing && youtube === 0) return Promise.resolve(true);
     const dialog = this.dialog;
+    const lines: string[] = [];
+    if (replacing) {
+      lines.push("It replaces the songs in your studio. Their audio is removed from this browser.");
+    }
+    if (youtube === 1) {
+      lines.push(
+        "It has 1 YouTube song. The helper on your computer downloads it when you open it.",
+      );
+    } else if (youtube > 1) {
+      lines.push(
+        `It has ${String(youtube)} YouTube songs. The helper on your computer downloads them when you open it.`,
+      );
+    }
+    find(dialog, ".dlg-body", HTMLElement).textContent = lines.join(" ");
+    find(dialog, ".act-keep", HTMLButtonElement).textContent = replacing
+      ? "Keep my songs"
+      : "Not now";
+    find(dialog, ".act-replace", HTMLButtonElement).textContent = replacing
+      ? "Replace my songs"
+      : "Open the medley";
     return new Promise((resolve) => {
       const answer = (replace: boolean): void => {
         dialog.close();

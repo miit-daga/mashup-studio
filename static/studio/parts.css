@@ -490,8 +490,3 @@
     display: none;
   }
 }
-
-/* last, so an element's own display rule never overrides the hidden attribute */
-[hidden] {
-  display: none;
-}
