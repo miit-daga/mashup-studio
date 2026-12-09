@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Song medleys cut on the bar, crossfaded and exported in the browser",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
     "@breezystack/lamejs": "1.2.7",
     "zod": "4.6.7"

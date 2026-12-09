@@ -45,4 +45,4 @@ Fonts: Geist and Geist Mono (SIL Open Font License). Icons: Phosphor (MIT).
 
 ## License
 
-MIT. The songs you use keep their own copyright.
+Copyright (c) 2026 Miit Daga. All rights reserved. The code is public to read, not to reuse: see [LICENSE](LICENSE) for what is allowed. The songs you use keep their own copyright.
