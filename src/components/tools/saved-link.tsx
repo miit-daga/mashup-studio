@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ButtonLink } from "@/components/glass/button-link";
 import { type SavedFile, savedFile, startDownload } from "./files";
 
 /**
@@ -29,14 +30,15 @@ export function useSavedFile() {
   return { saved, save };
 }
 
+/** The fallback link to the last saved file, in case the browser blocked the download. */
 export function SavedLink({ saved }: { readonly saved: SavedFile | null }) {
   if (saved === null) return null;
   return (
-    <p className="text-body-6 text-muted">
-      Saved. If the download did not start, use this link:{" "}
-      <a href={saved.url} download={saved.name} className="prose-link break-all">
-        {saved.name}
-      </a>
-    </p>
+    <div className="flex flex-col items-start gap-2">
+      <p className="text-body-6 text-muted">Saved. If the download did not start, use this link:</p>
+      <ButtonLink href={saved.url} download={saved.name} className="max-w-full">
+        <span className="min-w-0 truncate">{saved.name}</span>
+      </ButtonLink>
+    </div>
   );
 }
