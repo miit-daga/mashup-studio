@@ -14,6 +14,7 @@ export const PRECACHE: readonly string[] = [
   "/studio/",
   "/studio/base.css",
   "/studio/parts.css",
+  "/studio/panels.css",
   "/studio/js/main.js",
   "/studio/js/worker.js",
   "/tools/",

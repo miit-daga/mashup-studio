@@ -67,4 +67,18 @@ describe("PRECACHE", () => {
   it.each(PRECACHE.filter((path) => path.endsWith(".js")))("%s is a build output", (path) => {
     expect(built).toContain(`"static${path}"`);
   });
+
+  it.each(["studio/index.html", "tools/bpm-finder/index.html"])(
+    "holds every local script and stylesheet static/%s loads",
+    (page) => {
+      const html = readFileSync(`static/${page}`, "utf8");
+      const local = [...html.matchAll(/(?:href|src)="([^"]*)"/g)]
+        .map((match) => new URL(match[1] ?? "", `${ORIGIN}/${page}`))
+        .filter((url) => url.origin === ORIGIN && !url.pathname.startsWith("/_vercel/"))
+        .map((url) => url.pathname)
+        .filter((path) => path.endsWith(".css") || path.endsWith(".js"));
+      expect(local.length).toBeGreaterThan(2);
+      expect(PRECACHE).toEqual(expect.arrayContaining(local));
+    },
+  );
 });
