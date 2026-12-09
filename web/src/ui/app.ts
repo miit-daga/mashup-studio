@@ -3,11 +3,15 @@ import { helperAvailable } from "../boundary/helper";
 import { reportError } from "../boundary/log";
 import { clearSaved, helperRemembered, storeSaved } from "../boundary/saved-state";
 import { deleteSongFile } from "../boundary/store";
+import type { ProjectInput } from "../engine/types";
 import { find, findAll, toast } from "./dom";
 import type { Loader } from "./loader";
 import { mixbarElements, updateMixbar, updatePlayhead } from "./mixbar";
-import { buildProject, moveItem, newRow, parseTime, type Row } from "./model";
+import { buildProject, formatTime, moveItem, newRow, parseTime, type Row } from "./model";
+import { OrderView } from "./order-view";
+import { Practice } from "./practice";
 import { bindSettings } from "./settings-view";
+import { Share } from "./share";
 import {
   buildSongCard,
   buildTransitionRow,
@@ -31,12 +35,31 @@ export class App {
   private sectionStop: number | null = null;
   private previewBusy = false;
   private planTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly order: OrderView;
+  private readonly practice: Practice;
 
   constructor(
     private readonly studio: Studio,
     private readonly engine: Engine,
     private readonly loader: Loader,
-  ) {}
+  ) {
+    this.order = new OrderView(studio, () => {
+      this.stopAll();
+    });
+    this.practice = new Practice({
+      studio,
+      engine,
+      mixAudio: this.mixAudio,
+      projectKey: () => this.projectKey(),
+      project: () => this.project(),
+      refresh: () => {
+        this.refresh();
+      },
+      progress: () => {
+        updateMixbar(this.mixbar, this.studio, false, false);
+      },
+    });
+  }
 
   start(): void {
     this.studio.onChange((structural) => {
@@ -45,13 +68,28 @@ export class App {
       else this.refresh();
       this.schedulePlan();
     });
-    bindSettings(this.studio.saved.settings, (settings) => {
+    const showSettings = bindSettings(this.studio.saved.settings, (settings) => {
       this.studio.saved = { ...this.studio.saved, settings };
       this.studio.changed();
     });
+    const share = new Share({
+      studio: this.studio,
+      engine: this.engine,
+      loader: this.loader,
+      showSettings,
+      beforeReplace: () => {
+        this.stopAll();
+      },
+    });
+    share.bind();
+    this.order.bind();
+    this.practice.bind();
     this.bindButtons();
     this.rebuild();
-    for (const row of this.studio.saved.rows) void this.loader.restore(row);
+    const saved = this.studio.saved.rows;
+    void share.openLink().then((replaced) => {
+      if (!replaced) for (const row of saved) void this.loader.restore(row);
+    });
     // Contacting the helper on 127.0.0.1 makes browsers ask about local network access, so only
     // check on load for people who have used it before; everyone else is asked on first use.
     if (helperRemembered()) void this.checkHelper();
@@ -81,6 +119,8 @@ export class App {
         this.removeRow(i);
       },
       edit: (i, patch) => {
+        if ("start" in patch || "end" in patch)
+          this.studio.runtimeOf(this.keyAt(i)).suggested = false;
         this.studio.updateRow(i, patch);
         this.studio.changed();
       },
@@ -88,7 +128,20 @@ export class App {
         this.toggleSection(i);
       },
       preview: (i) => void this.preview(i),
+      suggest: (i) => {
+        this.suggestPart(i);
+      },
     };
+  }
+
+  /** Sets a song's start and end to its suggested part. */
+  private suggestPart(index: number): void {
+    const runtime = this.studio.runtimeOf(this.keyAt(index));
+    const part = runtime.analysis?.highlight ?? null;
+    if (part === null) return;
+    this.studio.updateRow(index, { start: formatTime(part.start), end: formatTime(part.end) });
+    runtime.suggested = true;
+    this.studio.changed();
   }
 
   private keyAt(index: number): string {
@@ -125,6 +178,7 @@ export class App {
       duration: () => this.studio.runtimeOf(this.keyAt(index)).analysis?.duration ?? 1,
       row: () => this.studio.saved.rows[index] ?? newRow(),
       setTime: (field, text) => {
+        this.studio.runtimeOf(this.keyAt(index)).suggested = false;
         this.studio.updateRow(index, { [field]: text });
         find(card, field === "start" ? ".in-start" : ".in-end", HTMLInputElement).value = text;
         this.drawWave(index);
@@ -154,6 +208,8 @@ export class App {
     notice.hidden = this.studio.planProblem === null || plan !== null;
     notice.textContent = this.studio.planProblem ?? "";
     updateMixbar(this.mixbar, this.studio, this.isCurrent(), !this.mixAudio.paused);
+    this.order.update();
+    this.practice.update();
   }
 
   private drawWave(index: number): void {
@@ -193,6 +249,11 @@ export class App {
       : `Song ${String(row + 1)} has no audio yet.`;
   }
 
+  private project(): ProjectInput | null {
+    const built = buildProject(this.studio.saved, (key) => this.studio.ready(key));
+    return "problem" in built ? null : built.project;
+  }
+
   private async replan(): Promise<void> {
     const built = buildProject(this.studio.saved, (key) => this.studio.ready(key));
     if ("problem" in built) {
@@ -212,15 +273,15 @@ export class App {
   }
 
   private async render(): Promise<void> {
-    const built = buildProject(this.studio.saved, (key) => this.studio.ready(key));
-    if ("problem" in built) return;
+    const project = this.project();
+    if (project === null) return;
     const key = this.projectKey();
     this.stopAll();
     this.studio.rendering = { fraction: 0, message: "Starting" };
     this.studio.renderError = null;
     this.refresh();
     try {
-      const result = await this.engine.render(built.project, null, (fraction, message) => {
+      const result = await this.engine.render(project, null, (fraction, message) => {
         this.studio.rendering = { fraction, message };
         updateMixbar(this.mixbar, this.studio, false, false);
       });
@@ -256,12 +317,12 @@ export class App {
   }
 
   private async preview(index: number): Promise<void> {
-    const built = buildProject(this.studio.saved, (key) => this.studio.ready(key));
-    if ("problem" in built || this.previewBusy) return;
+    const project = this.project();
+    if (project === null || this.previewBusy) return;
     this.previewBusy = true;
     this.refresh();
     try {
-      const result = await this.engine.render(built.project, index);
+      const result = await this.engine.render(project, index);
       this.stopAll();
       URL.revokeObjectURL(this.previewAudio.src);
       this.previewAudio.src = URL.createObjectURL(

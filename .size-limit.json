@@ -25,7 +25,7 @@
   },
   {
     "name": "Studio styles",
-    "path": ["static/studio/base.css", "static/studio/parts.css"],
+    "path": ["static/studio/base.css", "static/studio/parts.css", "static/studio/panels.css"],
     "limit": "8 kB",
     "brotli": true
   }

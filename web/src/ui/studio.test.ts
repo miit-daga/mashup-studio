@@ -29,6 +29,7 @@ describe("Studio", () => {
       progress: 0,
       analysis: null,
       url: null,
+      suggested: false,
     });
     runtime.status = "ready";
     expect(studio.runtimeOf("k")).toBe(runtime);

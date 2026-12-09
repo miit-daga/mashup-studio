@@ -31,6 +31,7 @@ export interface SongActions {
   readonly edit: (index: number, patch: Partial<Row>) => void;
   readonly playSection: (index: number) => void;
   readonly preview: (index: number) => void;
+  readonly suggest: (index: number) => void;
 }
 
 function bindSource(card: HTMLElement, index: number, actions: SongActions): void {
@@ -59,11 +60,16 @@ function bindSource(card: HTMLElement, index: number, actions: SongActions): voi
   });
 }
 
+const TIME_FIELDS = [
+  [".in-start", "start"],
+  [".in-end", "end"],
+] as const;
+
 function bindTimes(card: HTMLElement, row: Row, index: number, actions: SongActions): void {
-  for (const [selector, field] of [
-    [".in-start", "start"],
-    [".in-end", "end"],
-  ] as const) {
+  find(card, ".act-suggest", HTMLButtonElement).addEventListener("click", () => {
+    actions.suggest(index);
+  });
+  for (const [selector, field] of TIME_FIELDS) {
     const input = find(card, selector, HTMLInputElement);
     input.value = row[field];
     input.addEventListener("input", () => {
@@ -167,6 +173,14 @@ function tempoText(plan: SongPlan): string {
   return `${plan.nativeBpm.toFixed(1)} BPM`;
 }
 
+/** Shows times set elsewhere (loading, a suggestion), leaving a field being typed in alone. */
+function syncTimes(card: HTMLElement, row: Row): void {
+  for (const [selector, field] of TIME_FIELDS) {
+    const input = find(card, selector, HTMLInputElement);
+    if (input !== document.activeElement && input.value !== row[field]) input.value = row[field];
+  }
+}
+
 export function updateSongCard(
   card: HTMLElement,
   studio: Studio,
@@ -177,6 +191,9 @@ export function updateSongCard(
   const runtime = studio.runtimeOf(row.key);
   const analysis = runtime.status === "ready" ? runtime.analysis : null;
   find(card, ".song-body", HTMLElement).hidden = analysis === null;
+  syncTimes(card, row);
+  find(card, ".act-suggest", HTMLButtonElement).disabled = (analysis?.highlight ?? null) === null;
+  find(card, ".song-suggest", HTMLElement).hidden = !runtime.suggested;
   find(card, ".yt", HTMLElement).classList.toggle("off", studio.helperOnline !== true);
   find(card, ".drop-text", HTMLElement).firstChild?.replaceWith(
     row.source === "file" ? `${row.origin}. Drop another file or ` : "Drop an audio file here or ",

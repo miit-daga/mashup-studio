@@ -28,18 +28,35 @@
   <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="parts.css">
+  <link rel="stylesheet" href="panels.css">
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
 <body>
   <header class="topbar">
     <h1><a class="home" href="/"><img src="/favicon.svg" alt="" width="24" height="24">Mashup Studio</a></h1>
-    <button id="btn-reset" class="btn btn-quiet">Start over</button>
+    <div class="topbar-actions">
+      <button id="btn-share" class="btn btn-quiet tap" type="button">Share</button>
+      <button id="btn-reset" class="btn btn-quiet">Start over</button>
+    </div>
   </header>
 
   <main class="page">
     <section class="setlist" aria-label="Songs">
+      <div id="share-panel" class="panel" hidden>
+        <label class="field"><span>Copy this link by hand</span><input id="share-link" type="text" readonly></label>
+        <p class="panel-note">It holds song names, YouTube links, file names and times; no audio.</p>
+        <button id="btn-share-close" class="btn tap" type="button">Close</button>
+      </div>
       <p id="notice" class="notice" role="status" hidden></p>
+      <div id="order" class="order" hidden>
+        <div class="order-row">
+          <button id="btn-order" class="btn tap" type="button" disabled>Suggest an order</button>
+          <label class="check tap"><input id="order-keep" type="checkbox"> Keep song 1 first</label>
+        </div>
+        <p class="order-note">Experimental: orders songs so tempo and key change smoothly. Check it by ear.</p>
+        <p class="order-status" role="status"><span id="order-text"></span><button id="btn-order-undo" class="btn btn-small btn-undo tap" type="button" hidden>Undo</button></p>
+      </div>
       <div id="songs" class="songs-list"></div>
       <button id="btn-add" class="btn btn-add">Add song</button>
     </section>
@@ -121,11 +138,31 @@
       <span id="mix-time" class="mix-time">0:00</span>
       <span id="mix-state" class="mix-state"></span>
       <span class="spacer"></span>
+      <label class="speed"><span>Speed</span>
+        <select id="mix-speed" class="tap">
+          <option value="1" selected>100%</option>
+          <option value="0.9">90%</option>
+          <option value="0.8">80%</option>
+          <option value="0.75">75%</option>
+          <option value="0.6">60%</option>
+        </select>
+      </label>
+      <button id="btn-practice" class="btn tap" type="button" hidden>Make practice copy</button>
+      <a id="dl-practice" class="btn tap" hidden>Download practice copy</a>
       <a id="dl-mp3" class="btn" hidden>Download MP3</a>
       <a id="dl-wav" class="btn dl-wav" hidden>Download WAV</a>
       <button id="btn-render" class="btn btn-primary" disabled>Render mix</button>
     </div>
   </footer>
+
+  <dialog id="dlg-replace" class="dialog" aria-labelledby="dlg-replace-title">
+    <h2 id="dlg-replace-title">Open the shared medley?</h2>
+    <p>It replaces the songs in your studio. Their audio is removed from this browser.</p>
+    <div class="dialog-row">
+      <button class="btn act-keep tap" type="button">Keep my songs</button>
+      <button class="btn btn-primary act-replace tap" type="button">Replace my songs</button>
+    </div>
+  </dialog>
 
   <template id="tpl-song">
     <article class="song">
@@ -162,7 +199,9 @@
       <div class="song-fields">
         <label class="field"><span>Start</span><input class="in-start" type="text" placeholder="0:00" inputmode="decimal" autocomplete="off"></label>
         <label class="field"><span>End</span><input class="in-end" type="text" placeholder="1:30" inputmode="decimal" autocomplete="off"></label>
+        <button class="btn act-suggest tap" type="button" disabled>Suggest a part</button>
       </div>
+      <p class="song-suggest" hidden>Experimental: picks a loud part that repeats, usually the chorus. Check it by ear.</p>
       <div class="song-body" hidden>
         <canvas class="wave" aria-label="Waveform. Drag the handles to set start and end, click to listen."></canvas>
         <div class="song-facts">

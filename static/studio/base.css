@@ -130,7 +130,9 @@ svg {
   color: var(--muted);
 }
 
-.topbar .btn-quiet {
+.topbar-actions {
+  display: flex;
+  align-items: center;
   margin-right: -12px;
 }
 

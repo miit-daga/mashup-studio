@@ -22,6 +22,7 @@ function fakeActions() {
     edit: vi.fn<SongActions["edit"]>(),
     playSection: vi.fn<SongActions["playSection"]>(),
     preview: vi.fn<SongActions["preview"]>(),
+    suggest: vi.fn<SongActions["suggest"]>(),
   };
 }
 
@@ -202,6 +203,14 @@ describe("buildSongCard", () => {
     expect(actions.remove).toHaveBeenCalledWith(1);
     expect(actions.playSection).toHaveBeenCalledWith(1);
   });
+
+  it("asks for the suggested part", () => {
+    const actions = fakeActions();
+    const card = buildSongCard(song(), 2, 3, actions);
+    find(card, ".act-suggest", HTMLButtonElement).disabled = false;
+    el(card, ".act-suggest").click();
+    expect(actions.suggest).toHaveBeenCalledWith(2);
+  });
 });
 
 describe("updateSongCard", () => {
@@ -318,6 +327,54 @@ describe("updateSongCard", () => {
     updateSongCard(node, s, row, songPlanFixture({ warnings }));
     expect(el(node, ".f-tempo").classList.contains("warn")).toBe(true);
     expect(el(node, ".song-note").textContent).toBe(warnings.join(" "));
+  });
+
+  it.each([
+    [{ start: 30, end: 62 }, false],
+    [null, true],
+  ])("with a suggested part %j, Suggest a part is disabled: %s", (highlight, disabled) => {
+    const row = song();
+    const { node, s } = card(row, "ready", (x) => {
+      Object.assign(x.runtimeOf(row.key), { analysis: analysisFixture({ highlight }) });
+    });
+    updateSongCard(node, s, row, undefined);
+    expect(find(node, ".act-suggest", HTMLButtonElement).disabled).toBe(disabled);
+  });
+
+  it("cannot suggest a part before the song has audio", () => {
+    const row = song();
+    const { node, s } = card(row, "loading");
+    updateSongCard(node, s, row, undefined);
+    expect(find(node, ".act-suggest", HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it.each([
+    [true, false],
+    [false, true],
+  ])(
+    "with times from the suggestion = %s, hides the experimental note: %s",
+    (suggested, hidden) => {
+      const row = song();
+      const { node, s } = card(row, "ready", (x) => {
+        x.runtimeOf(row.key).suggested = suggested;
+      });
+      updateSongCard(node, s, row, undefined);
+      expect(el(node, ".song-suggest").hidden).toBe(hidden);
+      expect(el(node, ".song-suggest").textContent).toBe(
+        "Experimental: picks a loud part that repeats, usually the chorus. Check it by ear.",
+      );
+    },
+  );
+
+  it("shows times set elsewhere, but not in a field being typed in", () => {
+    const row = song();
+    const { node, s } = card(row, "ready");
+    document.body.append(node);
+    input(node, ".in-end").focus();
+    input(node, ".in-end").value = "0:4";
+    updateSongCard(node, s, { ...row, start: "1:02.50", end: "1:34.00" }, undefined);
+    expect(input(node, ".in-start").value).toBe("1:02.50");
+    expect(input(node, ".in-end").value).toBe("0:4");
   });
 
   it("warns when the beat grid is unsure", () => {

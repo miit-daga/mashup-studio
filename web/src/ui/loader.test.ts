@@ -208,3 +208,70 @@ describe("Loader.restore", () => {
     expect(studio.saved.rows[0]).toMatchObject({ start: "0:10", end: "0:50" });
   });
 });
+
+describe("Loader suggested part", () => {
+  const highlight = { start: 62.5, end: 94.25 };
+
+  function withHighlight(row: Partial<Row> = {}) {
+    const opened = setup(row, 200);
+    opened.engine.load.mockResolvedValue(analysisFixture({ duration: 200, highlight }));
+    return opened;
+  }
+
+  it("fills empty times with the suggested part and marks them as suggested", async () => {
+    const { studio, key, loader } = withHighlight();
+    await loader.fromFile(key, file("a.wav"));
+    expect(studio.saved.rows[0]).toMatchObject({ start: "1:02.50", end: "1:34.25" });
+    expect(studio.runtimeOf(key).suggested).toBe(true);
+  });
+
+  it("keeps a start someone typed and falls back to the first minute", async () => {
+    const { studio, key, loader } = withHighlight({
+      source: "file",
+      origin: "a.wav",
+      start: "0:10",
+    });
+    await loader.fromFile(key, file("a.wav"));
+    expect(studio.saved.rows[0]).toMatchObject({ start: "0:10", end: "1:00" });
+    expect(studio.runtimeOf(key).suggested).toBe(false);
+  });
+
+  it("keeps the times when the same file is added again", async () => {
+    const { studio, key, loader } = withHighlight({
+      source: "file",
+      origin: "a.wav",
+      start: "0:20",
+      end: "0:50",
+    });
+    await loader.fromFile(key, file("a.wav"));
+    expect(studio.saved.rows[0]).toMatchObject({ start: "0:20", end: "0:50" });
+  });
+
+  it("keeps the times when the same YouTube link is fetched again", async () => {
+    const link = "https://youtu.be/abcdefghijk";
+    vi.mocked(fetchFromYouTube).mockResolvedValue({
+      video: "abcdefghijk",
+      title: "A Song",
+      bytes: new ArrayBuffer(4),
+    });
+    const { studio, key, loader } = withHighlight({
+      source: "youtube",
+      origin: link,
+      start: "0:20",
+      end: "0:50",
+    });
+    await loader.fromYouTube(key, link);
+    expect(studio.saved.rows[0]).toMatchObject({ title: "A Song", start: "0:20", end: "0:50" });
+  });
+});
+
+describe("Loader.expectFile", () => {
+  it("asks for a shared song's file by name", () => {
+    const { studio, key, loader } = setup();
+    loader.expectFile(key, "My song.mp3");
+    expect(studio.runtimeOf(key)).toMatchObject({
+      status: "missing",
+      message: "Add the file: My song.mp3",
+    });
+  });
+});

@@ -4,6 +4,7 @@ import { fetchFromYouTube, helperAvailable } from "../boundary/helper";
 import { reportError } from "../boundary/log";
 import { rememberHelper } from "../boundary/saved-state";
 import { loadSongFile, saveSongFile } from "../boundary/store";
+import type { Analysis } from "../engine/types";
 import { formatTime, type Row } from "./model";
 import type { Studio } from "./studio";
 
@@ -40,6 +41,7 @@ export class Loader {
   /** Decode, analyze and remember the audio for `key`; fills in start and end when empty. */
   private async ingest(key: string, blob: Blob): Promise<void> {
     const runtime = this.studio.runtimeOf(key);
+    runtime.suggested = false;
     this.status(key, "loading", "Decoding");
     const audio = await decodeAudio(await blob.arrayBuffer());
     const analysis = await this.engine.load(key, audio, (fraction, message) => {
@@ -55,16 +57,31 @@ export class Loader {
       analysis,
       url: URL.createObjectURL(blob),
     });
+    this.fillTimes(key, analysis);
+    this.studio.changed();
+  }
+
+  /** Empty times get the suggested part, or the first minute when there is none. */
+  private fillTimes(key: string, analysis: Analysis): void {
     const index = this.indexOf(key);
     const row = this.studio.saved.rows[index];
-    if (row?.end === "") {
-      const patch: Partial<Row> = {
-        start: row.start || "0:00",
-        end: formatTime(Math.min(analysis.duration, DEFAULT_SECTION), 0),
-      };
-      this.studio.updateRow(index, patch);
+    if (row?.end !== "") return;
+    const part = row.start === "" ? analysis.highlight : null;
+    if (part !== null) {
+      this.studio.updateRow(index, { start: formatTime(part.start), end: formatTime(part.end) });
+      this.studio.runtimeOf(key).suggested = true;
+      return;
     }
-    this.studio.changed();
+    this.studio.updateRow(index, {
+      start: row.start || "0:00",
+      end: formatTime(Math.min(analysis.duration, DEFAULT_SECTION), 0),
+    });
+  }
+
+  /** Times stay when the same song comes back (a shared link, or audio added again). */
+  private keptTimes(key: string, source: Row["source"], origin: string): Partial<Row> {
+    const row = this.studio.saved.rows[this.indexOf(key)];
+    return row?.source === source && row.origin === origin ? {} : { start: "", end: "" };
   }
 
   private async guard(key: string, work: () => Promise<void>): Promise<void> {
@@ -82,13 +99,11 @@ export class Loader {
 
   fromFile(key: string, file: File): Promise<void> {
     return this.guard(key, async () => {
-      const index = this.indexOf(key);
-      this.studio.updateRow(index, {
+      this.studio.updateRow(this.indexOf(key), {
+        ...this.keptTimes(key, "file", file.name),
         source: "file",
         origin: file.name,
         title: titleFromFileName(file.name),
-        start: "",
-        end: "",
       });
       await saveSongFile(key, file);
       await this.ingest(key, file);
@@ -113,15 +128,19 @@ export class Loader {
       });
       const blob = new Blob([song.bytes], { type: "audio/wav" });
       this.studio.updateRow(this.indexOf(key), {
+        ...this.keptTimes(key, "youtube", url),
         source: "youtube",
         origin: url,
         title: song.title,
-        start: "",
-        end: "",
       });
       await saveSongFile(key, blob);
       await this.ingest(key, blob);
     });
+  }
+
+  /** A song from a shared link whose file only the sender has. */
+  expectFile(key: string, name: string): void {
+    this.status(key, "missing", `Add the file: ${name}`);
   }
 
   /** After a reload: bring back stored audio, or ask for the file again. */
