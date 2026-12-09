@@ -6,40 +6,57 @@
 
 import type { PageData } from "./page-data";
 
+/** The WebApplication fields every tool page shares. */
+const SHARED_APP = {
+  applicationCategory: "MultimediaApplication",
+  operatingSystem: "Any (web browser)",
+  browserRequirements: "Requires JavaScript and Web Audio",
+  image: "https://mashup.miitdaga.in/img/og.png",
+  isAccessibleForFree: true,
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+  isPartOf: {
+    "@type": "WebSite",
+    name: "Mashup Studio",
+    url: "https://mashup.miitdaga.in/",
+  },
+  author: {
+    "@type": "Person",
+    name: "Miit Daga",
+    url: "https://miitdaga.in",
+  },
+};
+
+/** A tool page's WebApplication block, its fields in the order the pages had them. */
+function toolApp(name: string, url: string, description: string): object {
+  const { applicationCategory, operatingSystem, browserRequirements, ...rest } = SHARED_APP;
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name,
+    url,
+    applicationCategory,
+    operatingSystem,
+    browserRequirements,
+    description,
+    ...rest,
+  };
+}
+
 export const tools: PageData = {
   path: "/tools/",
   title: "Free audio tools: BPM finder, key finder, cutter, joiner · Mashup Studio",
   description:
     "Free audio tools that run in your browser: find a song's BPM or key, cut an MP3 with fades, or join songs with a crossfade. Your files are never uploaded.",
   jsonLd: [
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      name: "Mashup Studio tools",
-      url: "https://mashup.miitdaga.in/tools/",
-      applicationCategory: "MultimediaApplication",
-      operatingSystem: "Any (web browser)",
-      browserRequirements: "Requires JavaScript and Web Audio",
-      description:
-        "Free audio tools that run in your browser: find a song's BPM or key, cut an MP3 with fades, or join songs with a crossfade. Your files are never uploaded.",
-      image: "https://mashup.miitdaga.in/img/og.png",
-      isAccessibleForFree: true,
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "USD",
-      },
-      isPartOf: {
-        "@type": "WebSite",
-        name: "Mashup Studio",
-        url: "https://mashup.miitdaga.in/",
-      },
-      author: {
-        "@type": "Person",
-        name: "Miit Daga",
-        url: "https://miitdaga.in",
-      },
-    },
+    toolApp(
+      "Mashup Studio tools",
+      "https://mashup.miitdaga.in/tools/",
+      "Free audio tools that run in your browser: find a song's BPM or key, cut an MP3 with fades, or join songs with a crossfade. Your files are never uploaded.",
+    ),
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -87,34 +104,11 @@ export const bpmFinder: PageData = {
   description:
     "Free BPM finder. Add audio files to see each song's tempo, key and how steady its beat is. Runs in your browser; your files are never uploaded.",
   jsonLd: [
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      name: "BPM finder",
-      url: "https://mashup.miitdaga.in/tools/bpm-finder/",
-      applicationCategory: "MultimediaApplication",
-      operatingSystem: "Any (web browser)",
-      browserRequirements: "Requires JavaScript and Web Audio",
-      description:
-        "Free BPM finder. Add audio files to see each song's tempo, key and how steady its beat is. Runs in your browser; your files are never uploaded.",
-      image: "https://mashup.miitdaga.in/img/og.png",
-      isAccessibleForFree: true,
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "USD",
-      },
-      isPartOf: {
-        "@type": "WebSite",
-        name: "Mashup Studio",
-        url: "https://mashup.miitdaga.in/",
-      },
-      author: {
-        "@type": "Person",
-        name: "Miit Daga",
-        url: "https://miitdaga.in",
-      },
-    },
+    toolApp(
+      "BPM finder",
+      "https://mashup.miitdaga.in/tools/bpm-finder/",
+      "Free BPM finder. Add audio files to see each song's tempo, key and how steady its beat is. Runs in your browser; your files are never uploaded.",
+    ),
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -162,34 +156,11 @@ export const keyFinder: PageData = {
   description:
     "Free song key finder. Add audio files to see each song's key, its Camelot code and the keys it mixes well with. Runs in your browser; your files are never uploaded.",
   jsonLd: [
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      name: "Key finder",
-      url: "https://mashup.miitdaga.in/tools/key-finder/",
-      applicationCategory: "MultimediaApplication",
-      operatingSystem: "Any (web browser)",
-      browserRequirements: "Requires JavaScript and Web Audio",
-      description:
-        "Free song key finder. Add audio files to see each song's key, its Camelot code and the keys it mixes well with. Runs in your browser; your files are never uploaded.",
-      image: "https://mashup.miitdaga.in/img/og.png",
-      isAccessibleForFree: true,
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "USD",
-      },
-      isPartOf: {
-        "@type": "WebSite",
-        name: "Mashup Studio",
-        url: "https://mashup.miitdaga.in/",
-      },
-      author: {
-        "@type": "Person",
-        name: "Miit Daga",
-        url: "https://miitdaga.in",
-      },
-    },
+    toolApp(
+      "Key finder",
+      "https://mashup.miitdaga.in/tools/key-finder/",
+      "Free song key finder. Add audio files to see each song's key, its Camelot code and the keys it mixes well with. Runs in your browser; your files are never uploaded.",
+    ),
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -237,34 +208,11 @@ export const audioCutter: PageData = {
   description:
     "Free audio cutter. Cut a part out of a song, add a fade in or out, listen, and save it as MP3 or WAV. Runs in your browser; your file is never uploaded.",
   jsonLd: [
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      name: "Audio cutter",
-      url: "https://mashup.miitdaga.in/tools/audio-cutter/",
-      applicationCategory: "MultimediaApplication",
-      operatingSystem: "Any (web browser)",
-      browserRequirements: "Requires JavaScript and Web Audio",
-      description:
-        "Free audio cutter. Cut a part out of a song, add a fade in or out, listen, and save it as MP3 or WAV. Runs in your browser; your file is never uploaded.",
-      image: "https://mashup.miitdaga.in/img/og.png",
-      isAccessibleForFree: true,
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "USD",
-      },
-      isPartOf: {
-        "@type": "WebSite",
-        name: "Mashup Studio",
-        url: "https://mashup.miitdaga.in/",
-      },
-      author: {
-        "@type": "Person",
-        name: "Miit Daga",
-        url: "https://miitdaga.in",
-      },
-    },
+    toolApp(
+      "Audio cutter",
+      "https://mashup.miitdaga.in/tools/audio-cutter/",
+      "Free audio cutter. Cut a part out of a song, add a fade in or out, listen, and save it as MP3 or WAV. Runs in your browser; your file is never uploaded.",
+    ),
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -312,34 +260,11 @@ export const joinSongs: PageData = {
   description:
     "Free tool to join songs into one file. Put whole songs in order with a crossfade between each, match their loudness and save as MP3 or WAV. Runs in your browser.",
   jsonLd: [
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      name: "Join songs",
-      url: "https://mashup.miitdaga.in/tools/join-songs/",
-      applicationCategory: "MultimediaApplication",
-      operatingSystem: "Any (web browser)",
-      browserRequirements: "Requires JavaScript and Web Audio",
-      description:
-        "Free tool to join songs into one file. Put whole songs in order with a crossfade between each, match their loudness and save as MP3 or WAV. Runs in your browser.",
-      image: "https://mashup.miitdaga.in/img/og.png",
-      isAccessibleForFree: true,
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "USD",
-      },
-      isPartOf: {
-        "@type": "WebSite",
-        name: "Mashup Studio",
-        url: "https://mashup.miitdaga.in/",
-      },
-      author: {
-        "@type": "Person",
-        name: "Miit Daga",
-        url: "https://miitdaga.in",
-      },
-    },
+    toolApp(
+      "Join songs",
+      "https://mashup.miitdaga.in/tools/join-songs/",
+      "Free tool to join songs into one file. Put whole songs in order with a crossfade between each, match their loudness and save as MP3 or WAV. Runs in your browser.",
+    ),
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",

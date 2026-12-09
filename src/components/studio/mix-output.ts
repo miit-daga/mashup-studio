@@ -54,22 +54,41 @@ export class MixOutput {
   }
 
   async render(): Promise<void> {
+    await this.renderWith("render", undefined, (result, key) => {
+      this.useRender(result, key);
+    });
+  }
+
+  /**
+   * Renders the whole mix (at `speed` for a practice copy), showing progress in the studio,
+   * and hands the result to `keep`. Does nothing while a render runs or a song is missing.
+   */
+  private async renderWith(
+    what: string,
+    speed: number | undefined,
+    keep: (result: Rendered, key: string) => void,
+  ): Promise<void> {
     const { studio, engine } = this.host;
     const project = this.host.project();
     if (project === null || studio.rendering !== null) return;
     const key = this.host.projectKey();
-    this.host.stopAll();
+    if (speed === undefined) this.host.stopAll();
     studio.rendering = { fraction: 0, message: "Starting" };
     studio.renderError = null;
     this.host.emit();
+    const progress = (fraction: number, message: string): void => {
+      studio.rendering = { fraction, message };
+      this.host.emit();
+    };
     try {
-      const result = await engine.render(project, null, (fraction, message) => {
-        studio.rendering = { fraction, message };
-        this.host.emit();
-      });
-      this.useRender(result, key);
+      keep(
+        await (speed === undefined
+          ? engine.render(project, null, progress)
+          : engine.render(project, null, progress, speed)),
+        key,
+      );
     } catch (error: unknown) {
-      reportError("render", error);
+      reportError(what, error);
       studio.renderError = error instanceof Error ? error.message : "Render failed.";
     }
     studio.rendering = null;
@@ -157,29 +176,13 @@ export class MixOutput {
   }
 
   async makePracticeCopy(): Promise<void> {
-    const { studio, engine } = this.host;
-    const project = this.host.project();
-    if (project === null || studio.rendering !== null) return;
-    const key = this.host.projectKey();
+    const { studio } = this.host;
     const speed = studio.speed;
-    studio.rendering = { fraction: 0, message: "Starting" };
-    studio.renderError = null;
-    this.host.emit();
-    try {
-      const progress = (fraction: number, message: string): void => {
-        studio.rendering = { fraction, message };
-        this.host.emit();
-      };
-      const result = await engine.render(project, null, progress, speed);
+    await this.renderWith("practice copy", speed, (result, key) => {
       if (studio.practice !== null) URL.revokeObjectURL(studio.practice.url);
       const mp3 = result.mp3 !== null;
       const url = objectUrl(result.mp3 ?? result.wav, mp3 ? "audio/mpeg" : "audio/wav");
       studio.practice = { key, speed, url, extension: mp3 ? "mp3" : "wav" };
-    } catch (error: unknown) {
-      reportError("practice copy", error);
-      studio.renderError = error instanceof Error ? error.message : "Render failed.";
-    }
-    studio.rendering = null;
-    this.host.emit();
+    });
   }
 }
