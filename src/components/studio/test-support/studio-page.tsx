@@ -10,6 +10,8 @@ import { makePlan } from "@/engine/plan";
 import { gridAnalysis } from "@/engine/test-support/signals";
 import type { Analysis, Plan, ProjectInput } from "@/engine/types";
 import { DEFAULT_SETTINGS, newRow, type Row, type Transition } from "@/lib/studio/model";
+import type { DragKit } from "../drag-kit";
+import { DRAG_KIT } from "../song-drag";
 import { StudioController } from "../studio-controller";
 import { StudioView } from "../studio-view";
 
@@ -70,6 +72,8 @@ export interface OpenOptions {
   /** The helper has answered on this computer before. */
   readonly helperSeen?: boolean;
   readonly engine?: FakeEngine;
+  /** Drag and drop for the song list; on by default, null for the page without it. */
+  readonly dragKit?: DragKit | null;
 }
 
 /** A fresh, empty localStorage for the page (Node's own one is not a browser's). */
@@ -99,7 +103,10 @@ export function openStudio(rows: readonly Partial<Row>[], options: OpenOptions =
   });
   const view = render(
     <>
-      <StudioView controller={controller} />
+      <StudioView
+        controller={controller}
+        dragKit={options.dragKit === undefined ? DRAG_KIT : options.dragKit}
+      />
       <Toaster />
     </>,
   );
