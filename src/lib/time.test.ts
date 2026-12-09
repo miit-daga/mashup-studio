@@ -23,8 +23,15 @@ describe("formatTime", () => {
     [65.5, 1, "1:05.5"],
     [5, 1, "0:05.0"],
     [-3, 0, "0:00"],
+    [65.25, 2, "1:05.25"],
   ] as const)("%d s with %d decimals reads %s", (seconds, decimals, text) => {
     expect(formatTime(seconds, decimals)).toBe(text);
+  });
+});
+
+describe("formatTime by default", () => {
+  it("writes the studio's cut times to the hundredth", () => {
+    expect(formatTime(83.456)).toBe("1:23.46");
   });
 });
 

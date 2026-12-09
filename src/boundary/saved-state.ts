@@ -1,5 +1,5 @@
 import * as z from "zod/mini";
-import { DEFAULT_SETTINGS, fitTransitions, newRow, type Saved } from "../ui/model";
+import { DEFAULT_SETTINGS, fitTransitions, newRow, type Saved } from "../lib/studio/model";
 import { projectSchema } from "./messages";
 
 /** The studio's song list and settings in localStorage, validated on the way back in. */

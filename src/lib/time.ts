@@ -7,13 +7,13 @@ export function parseTime(text: string): number | null {
   return trimmed.split(":").reduce((total, part) => total * 60 + Number(part), 0);
 }
 
-/** Seconds to "m:ss" (decimals = 0) or "m:ss.d" (decimals = 1). */
-export function formatTime(seconds: number, decimals: 0 | 1 = 0): string {
+/** Seconds to "m:ss" (decimals = 0), "m:ss.d" (1) or "m:ss.dd" (2, the studio's cut times). */
+export function formatTime(seconds: number, decimals: 0 | 1 | 2 = 2): string {
   const safe = Math.max(0, seconds);
   const minutes = Math.floor(safe / 60);
   const rest = safe - minutes * 60;
-  const width = decimals === 0 ? 2 : 4;
-  const text = decimals === 0 ? String(Math.floor(rest)) : rest.toFixed(1);
+  const width = decimals === 0 ? 2 : 3 + decimals;
+  const text = decimals === 0 ? String(Math.floor(rest)) : rest.toFixed(decimals);
   return `${String(minutes)}:${text.padStart(width, "0")}`;
 }
 

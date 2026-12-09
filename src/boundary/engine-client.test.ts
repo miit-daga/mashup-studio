@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { projectOf, songInput } from "../engine/test-support/signals";
-import { analysisFixture, planFixture } from "../ui/test-support/fixtures";
+import { analysisFixture, planFixture } from "../lib/studio/test-support/fixtures";
 import { EngineClient } from "./engine-client";
 import { startEngineWorker } from "./engine-worker";
 

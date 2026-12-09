@@ -1,4 +1,4 @@
-import { formatTime } from "@/components/tools/time";
+import { formatTime } from "@/lib/time";
 import type { Medley } from "./medley-data";
 
 /** Pure maths for the landing page's scroll moment. */

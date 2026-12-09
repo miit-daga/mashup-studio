@@ -1,10 +1,10 @@
-import { decodeAudio } from "../boundary/decode";
-import type { Engine } from "../boundary/engine-client";
-import { fetchFromYouTube, helperAvailable } from "../boundary/helper";
-import { reportError } from "../boundary/log";
-import { rememberHelper } from "../boundary/saved-state";
-import { loadSongFile, saveSongFile } from "../boundary/store";
-import type { Analysis } from "../engine/types";
+import { decodeAudio } from "../../boundary/decode";
+import type { Engine } from "../../boundary/engine-client";
+import { fetchFromYouTube, helperAvailable } from "../../boundary/helper";
+import { reportError } from "../../boundary/log";
+import { rememberHelper } from "../../boundary/saved-state";
+import { loadSongFile, saveSongFile } from "../../boundary/store";
+import type { Analysis } from "../../engine/types";
 import { formatTime, type Row } from "./model";
 import type { Studio } from "./studio";
 

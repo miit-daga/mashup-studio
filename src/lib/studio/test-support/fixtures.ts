@@ -1,6 +1,6 @@
-import { makePlan } from "../../engine/plan";
-import { gridAnalysis, projectOf, songInput } from "../../engine/test-support/signals";
-import type { Analysis, Plan, SongPlan, TransitionPlan } from "../../engine/types";
+import { makePlan } from "../../../engine/plan";
+import { gridAnalysis, projectOf, songInput } from "../../../engine/test-support/signals";
+import type { Analysis, Plan, SongPlan, TransitionPlan } from "../../../engine/types";
 
 /** A 40 s song at 120 BPM with a waveform, as the engine would describe it. */
 export function analysisFixture(extra: Partial<Analysis> = {}): Analysis {

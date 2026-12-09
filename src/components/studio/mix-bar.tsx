@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Button, ButtonLink, Surface } from "@/components/glass";
-import { formatTime } from "@/ui/model";
+import { formatTime } from "@/lib/studio/model";
 import { ICON_BUTTON, Icon } from "./look";
 import { MixOverview } from "./mix-overview";
 import { PracticeControls } from "./practice-controls";

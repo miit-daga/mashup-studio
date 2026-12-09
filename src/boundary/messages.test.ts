@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { projectOf, songInput } from "../engine/test-support/signals";
-import { analysisFixture, planFixture } from "../ui/test-support/fixtures";
+import { analysisFixture, planFixture } from "../lib/studio/test-support/fixtures";
 import { parseFromWorker, parseToWorker } from "./messages";
 
 const project = projectOf([songInput("a", 0, 10), songInput("b", 5, 20)]);

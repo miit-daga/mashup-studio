@@ -4,7 +4,11 @@ import type {
   SongInput,
   TransitionInput,
   TransitionType,
-} from "../engine/types";
+} from "../../engine/types";
+
+import { parseTime } from "../time";
+
+export { formatTime, moveItem, parseTime } from "../time";
 
 /** Studio state that is saved between visits, and the pure helpers around it. */
 
@@ -67,35 +71,10 @@ export function newRow(): Row {
   };
 }
 
-/** "1:23", "83", "1:02:03.5" to seconds; null when empty or not a time. */
-export function parseTime(text: string): number | null {
-  const trimmed = text.trim();
-  if (trimmed === "" || !/^\d+(:\d+)*(\.\d+)?$/.test(trimmed)) return null;
-  return trimmed.split(":").reduce((total, part) => total * 60 + Number(part), 0);
-}
-
-/** Seconds to "m:ss.dd" (decimals = 2) or "m:ss" (decimals = 0). */
-export function formatTime(seconds: number, decimals: 0 | 1 | 2 = 2): string {
-  const safe = Math.max(0, seconds);
-  const minutes = Math.floor(safe / 60);
-  const rest = safe - minutes * 60;
-  const width = decimals === 0 ? 2 : 3 + decimals;
-  const text = decimals === 0 ? String(Math.floor(rest)) : rest.toFixed(decimals);
-  return `${String(minutes)}:${text.padStart(width, "0")}`;
-}
-
 /** Keep one transition between each pair of rows, preserving existing choices. */
 export function fitTransitions(rows: number, transitions: readonly Transition[]): Transition[] {
   const need = Math.max(0, rows - 1);
   return Array.from({ length: need }, (_, i) => transitions[i] ?? DEFAULT_TRANSITION);
-}
-
-export function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
-  const copy = [...items];
-  const [item] = copy.splice(from, 1);
-  if (item === undefined || to < 0 || to > copy.length) return [...items];
-  copy.splice(to, 0, item);
-  return copy;
 }
 
 export type ProjectProblem =

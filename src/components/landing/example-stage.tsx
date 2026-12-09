@@ -3,7 +3,7 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { reportError } from "@/boundary/log";
 import { Surface } from "@/components/glass/surface";
-import { formatTime } from "@/components/tools/time";
+import { formatTime } from "@/lib/time";
 import { GlassPlayButton } from "./glass-play-button";
 import { loadMedley, type Medley } from "./medley-data";
 import { MixMap, MixTable } from "./mix-map";
@@ -190,7 +190,7 @@ export function ExampleStage() {
               </GlassPlayButton>
               <p className="readout" aria-hidden="true">
                 Mix <span data-stage="clock">0:00</span> /{" "}
-                <span>{formatTime(data?.duration ?? TOTAL)}</span>
+                <span>{formatTime(data?.duration ?? TOTAL, 0)}</span>
               </p>
             </div>
           </div>

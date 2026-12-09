@@ -1,20 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { decodeAudio } from "../boundary/decode";
-import type { Engine } from "../boundary/engine-client";
-import { fetchFromYouTube, helperAvailable } from "../boundary/helper";
-import { reportError } from "../boundary/log";
-import { rememberHelper } from "../boundary/saved-state";
-import { loadSongFile, saveSongFile } from "../boundary/store";
+import { decodeAudio } from "../../boundary/decode";
+import type { Engine } from "../../boundary/engine-client";
+import { fetchFromYouTube, helperAvailable } from "../../boundary/helper";
+import { reportError } from "../../boundary/log";
+import { rememberHelper } from "../../boundary/saved-state";
+import { loadSongFile, saveSongFile } from "../../boundary/store";
 import { Loader } from "./loader";
 import { DEFAULT_SETTINGS, newRow, type Row } from "./model";
 import { Studio } from "./studio";
 import { analysisFixture } from "./test-support/fixtures";
 
-vi.mock("../boundary/decode");
-vi.mock("../boundary/helper");
-vi.mock("../boundary/log");
-vi.mock("../boundary/saved-state");
-vi.mock("../boundary/store");
+vi.mock("../../boundary/decode");
+vi.mock("../../boundary/helper");
+vi.mock("../../boundary/log");
+vi.mock("../../boundary/saved-state");
+vi.mock("../../boundary/store");
 
 const audio = { left: new Float32Array(4), right: new Float32Array(4), sampleRate: 44_100 };
 

@@ -9,7 +9,7 @@ import { notify, Toaster } from "@/components/glass";
 import { makePlan } from "@/engine/plan";
 import { gridAnalysis } from "@/engine/test-support/signals";
 import type { Analysis, Plan, ProjectInput } from "@/engine/types";
-import { DEFAULT_SETTINGS, newRow, type Row, type Transition } from "@/ui/model";
+import { DEFAULT_SETTINGS, newRow, type Row, type Transition } from "@/lib/studio/model";
 import { StudioController } from "../studio-controller";
 import { StudioView } from "../studio-view";
 

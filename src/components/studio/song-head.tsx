@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/glass";
-import type { Row } from "@/ui/model";
+import type { Row } from "@/lib/studio/model";
 import { ADD_SONG_ID, colorOf, ICON_BUTTON, Icon } from "./look";
 import { type RuntimeView, selectRuntime } from "./selectors";
 import { useController, useStudioOf } from "./use-studio";

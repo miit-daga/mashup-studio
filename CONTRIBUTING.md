@@ -15,8 +15,7 @@ The site is a Next.js app (App Router, React, TypeScript, Tailwind CSS v4), depl
 | `src/engine/` | The audio engine: analysis, planning, rendering, encoding. Pure TypeScript, no DOM or network, runs in a Web Worker (`worker.ts`) and in Node tests. |
 | `src/boundary/` | Everything that touches the outside: HTTP, the local helper, audio decoding, browser storage, worker messages (zod-checked), starting the engine worker (`engine-worker.ts`). |
 | `src/sw/` | The offline cache: routing rules (`routes.ts`, `plugins.ts`, pure and tested) and the Serwist worker (`sw.ts`), served at `/serwist/sw.js`. |
-| `src/ui/`, `src/landing/`, `src/tools/` | The page scripts from before the move to Next.js, kept while their pages are ported. Not shipped. |
-| `legacy/` | The old pages' HTML and CSS, the reference for porting them and the fixtures for the old scripts' tests. Not deployed. |
+| `src/lib/` | Plain TypeScript shared by pages: `time.ts` (reading and writing times), `studio/` (the studio's saved state, song loading and waveform drawing, framework-free). |
 | `public/` | Files served as they are: images, the example audio, `install.sh`, the IndexNow key. |
 | `scripts/` | Node scripts: `typecheck.ts`, `route-budgets.ts`, the example and analysis checks. |
 | `mashup_helper/` | The optional local helper (`mashup-helper`) that downloads YouTube audio. Python. |

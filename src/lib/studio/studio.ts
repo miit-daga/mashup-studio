@@ -1,4 +1,4 @@
-import type { Analysis, Plan } from "../engine/types";
+import type { Analysis, Plan } from "../../engine/types";
 import { fitTransitions, type Row, type Saved, type Transition } from "./model";
 
 /** All studio state in one place. Views read it and call `changed()` after edits. */

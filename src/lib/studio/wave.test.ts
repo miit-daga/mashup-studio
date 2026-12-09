@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest";
-import type { SongPlan } from "../engine/types";
+import type { SongPlan } from "../../engine/types";
 import { newRow, type Row } from "./model";
 import { analysisFixture, planFixture } from "./test-support/fixtures";
-import { rect } from "./test-support/page";
+
+const rect = (left: number, width: number): DOMRect => new DOMRect(left, 0, width, 40);
+
 import { bindWave, drawWave, paintWave, type WaveHandlers, type WaveInput } from "./wave";
 
 /** Records every rectangle drawn, with the colour it was drawn in. */

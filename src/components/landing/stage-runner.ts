@@ -1,4 +1,4 @@
-import { formatTime } from "@/components/tools/time";
+import { formatTime } from "@/lib/time";
 import type { Medley } from "./medley-data";
 import {
   type Caption,
@@ -63,7 +63,7 @@ function makeDrawer(
     const top = loudest(data, point);
     const y = (gainY(LANES[top.index % 2] ?? LANES[0], top.gain) / VIEW.height) * layout.height;
     nodes.rider.style.transform = `translate3d(${String(x * layout.width)}px, ${String(y)}px, 0)`;
-    nodes.clock.textContent = formatTime(t);
+    nodes.clock.textContent = formatTime(t, 0);
     const next = describe(data, t);
     if (next.key === caption) return;
     caption = next.key;

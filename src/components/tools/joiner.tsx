@@ -6,13 +6,13 @@ import { TextField, Toggle } from "@/components/glass/fields";
 import { Surface } from "@/components/glass/surface";
 import type { ExportJob } from "@/engine/tools";
 import { joinedLength } from "@/engine/tools/join";
+import { formatTime, moveItem } from "@/lib/time";
 import { nextSongId, type ToolDeps } from "./deps";
 import { DropZone } from "./drop-zone";
 import { attempt, loadFile, progressText, runExport } from "./files";
 import { fadeSeconds } from "./format";
 import { type JoinAction, JoinList, type JoinSong } from "./join-list";
 import { SavedLink, useSavedFile } from "./saved-link";
-import { formatTime, moveItem } from "./time";
 import { useToolDeps } from "./use-tool-deps";
 
 /** The engine works at 44.1 kHz; lengths are estimated in its samples. */
@@ -79,7 +79,7 @@ function useJoinSongs(deps: ToolDeps) {
     // A song removed while it loaded is released as soon as the engine has it.
     if (removed.current.has(song.id)) deps.engine().drop(song.id);
     else if (analysis !== null)
-      update(song.id, { analysis, status: formatTime(analysis.duration) });
+      update(song.id, { analysis, status: formatTime(analysis.duration, 0) });
   };
 
   const add = (files: readonly File[]): void => {
@@ -220,7 +220,7 @@ function JoinLength({
     <p aria-live="polite" className="text-body-6 tabular-nums">
       {songs.length < 2
         ? "Add at least two songs."
-        : `Length of the joined file: ${formatTime(seconds)}`}
+        : `Length of the joined file: ${formatTime(seconds, 0)}`}
     </p>
   );
 }

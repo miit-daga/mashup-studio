@@ -5,6 +5,7 @@ import { Button } from "@/components/glass/button";
 import { Surface } from "@/components/glass/surface";
 import type { ExportFormat } from "@/engine/tools";
 import type { Analysis } from "@/engine/types";
+import { formatTime, parseTime } from "@/lib/time";
 import { CutFields } from "./cut-fields";
 import { CutWave } from "./cut-wave";
 import { nextSongId, type ToolDeps } from "./deps";
@@ -12,7 +13,6 @@ import { DropZone } from "./drop-zone";
 import { attempt, loadFile, progressText, runExport, type SavedFile } from "./files";
 import { baseName, type CutForm, readCut } from "./format";
 import { SavedLink, useSavedFile } from "./saved-link";
-import { formatTime, parseTime } from "./time";
 import { useCutPlayer } from "./use-cut-player";
 import { useToolDeps } from "./use-tool-deps";
 

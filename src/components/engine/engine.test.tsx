@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { analyze } from "@/engine/analysis";
-import { analysisFixture } from "@/ui/test-support/fixtures";
+import { analysisFixture } from "@/lib/studio/test-support/fixtures";
 import { clickTrack } from "./click-track";
 import { EngineCheck } from "./engine-check";
 

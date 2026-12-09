@@ -1,7 +1,7 @@
 import type { Analysis, SongPlan, TransitionPlan } from "@/engine/types";
-import type { Row, Transition } from "@/ui/model";
-import { DEFAULT_TRANSITION } from "@/ui/model";
-import type { RowStatus } from "@/ui/studio";
+import type { Row, Transition } from "@/lib/studio/model";
+import { DEFAULT_TRANSITION } from "@/lib/studio/model";
+import type { RowStatus } from "@/lib/studio/studio";
 import { MIN_ORDER_SONGS, readySongs } from "./order-flow";
 import type { StudioController } from "./studio-controller";
 

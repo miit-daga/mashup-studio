@@ -1,4 +1,4 @@
-import { formatTime } from "@/components/tools/time";
+import { formatTime } from "@/lib/time";
 import type { Medley } from "./medley-data";
 import { LANES, songPaths, VIEW } from "./stage-math";
 
@@ -121,8 +121,8 @@ export function MixTable({ data }: { readonly data: Medley | null }) {
           .map((song) => (
             <tr key={song.title}>
               <td>{song.title}</td>
-              <td>{`${formatTime(song.start)} to ${formatTime(song.end)}`}</td>
-              <td>{`${formatTime(song.on)} to ${formatTime(song.off)}`}</td>
+              <td>{`${formatTime(song.start, 0)} to ${formatTime(song.end, 0)}`}</td>
+              <td>{`${formatTime(song.on, 0)} to ${formatTime(song.off, 0)}`}</td>
             </tr>
           ))}
       </tbody>

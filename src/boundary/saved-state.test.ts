@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SETTINGS, newRow } from "../ui/model";
+import { DEFAULT_SETTINGS, newRow } from "../lib/studio/model";
 import { clearSaved, helperRemembered, loadSaved, rememberHelper, storeSaved } from "./saved-state";
 import { MemoryStorage } from "./test-support/memory-storage";
 

@@ -1,4 +1,4 @@
-import type { Analysis, SongPlan } from "../engine/types";
+import type { Analysis, SongPlan } from "../../engine/types";
 import { formatTime, parseTime, type Row } from "./model";
 
 /** One song's waveform: the section, bar lines, draggable start/end handles and a playhead. */

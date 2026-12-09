@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_SETTINGS, newRow, type Saved } from "../ui/model";
+import { DEFAULT_SETTINGS, newRow, type Saved } from "../lib/studio/model";
 import {
   decodeRecipe,
   encodeRecipe,

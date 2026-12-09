@@ -12,12 +12,10 @@ module.exports = {
           "\\.d\\.ts$",
           "\\.test\\.tsx?$",
           "test-support/",
-          // Entry points: Next.js routes, the service worker, the engine worker (started by
-          // URL), and the old page scripts phase 2 still ports from.
+          // Entry points: Next.js routes, the service worker, the engine worker (started by URL).
           "^src/app/",
           "^src/sw/sw\\.ts$",
           "^src/engine/worker\\.ts$",
-          "^src/(ui|landing|tools)/main\\.ts$",
           // Third-party components copied in by the shadcn CLI (see CONTRIBUTING.md).
           "^src/components/(liquid-glass|magicui)/",
         ],
@@ -29,13 +27,13 @@ module.exports = {
         "The audio engine runs in a worker and in Node tests: no DOM, network or storage code",
       severity: "error",
       from: { path: "^src/engine", pathNot: ["\\.test\\.tsx?$", "worker\\.ts$"] },
-      to: { path: "^src/(boundary|ui|landing|tools|sw|app|components|content|lib)" },
+      to: { path: "^src/(boundary|sw|app|components|content|lib)" },
     },
     {
       name: "ui-through-boundary",
       comment: "The UI reaches the network, decoding and storage only through src/boundary",
       severity: "error",
-      from: { path: "^src/(ui|landing|tools)" },
+      from: { path: "^src/(app|components|lib)", pathNot: ["\\.test\\.tsx?$", "test-support/"] },
       to: { path: "^src/engine/(analysis|render)/" },
     },
     {

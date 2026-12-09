@@ -2,8 +2,8 @@
 
 import { type PointerEvent, type RefObject, useCallback, useEffect, useRef } from "react";
 import type { Analysis, SongPlan } from "@/engine/types";
-import { formatTime, parseTime, type Row } from "@/ui/model";
-import { drawWave } from "@/ui/wave";
+import { formatTime, parseTime, type Row } from "@/lib/studio/model";
+import { drawWave } from "@/lib/studio/wave";
 import { colorOf } from "./look";
 import { selectSectionPlaying } from "./selectors";
 import type { StudioController } from "./studio-controller";

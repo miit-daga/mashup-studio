@@ -1,5 +1,5 @@
 import * as z from "zod/mini";
-import type { Saved } from "../ui/model";
+import type { Saved } from "../lib/studio/model";
 import { projectSchema } from "./messages";
 import { rowSchema } from "./saved-state";
 

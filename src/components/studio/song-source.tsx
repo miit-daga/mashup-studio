@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { type DragEvent, useState } from "react";
 import { Button, TextField } from "@/components/glass";
-import type { Row } from "@/ui/model";
+import type { Row } from "@/lib/studio/model";
 import { NOTE } from "./look";
 import { selectHelperOnline } from "./selectors";
 import { useController, useStudio } from "./use-studio";

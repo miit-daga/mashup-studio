@@ -9,4 +9,3 @@ coverage
 .stryker-tmp*
 tests
 mashup_helper
-legacy

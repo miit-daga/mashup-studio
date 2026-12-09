@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import StudioLayout from "@/app/studio/layout";
 import StudioPage, { metadata } from "@/app/studio/page";
 import { MemoryStorage } from "@/boundary/test-support/memory-storage";
-import { DEFAULT_SETTINGS } from "@/ui/model";
+import { DEFAULT_SETTINGS } from "@/lib/studio/model";
 import { lazyEngine, StudioApp } from "./studio-app";
 import { fakeEngine } from "./test-support/studio-page";
 

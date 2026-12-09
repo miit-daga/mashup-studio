@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchFromYouTube, helperAvailable } from "@/boundary/helper";
 import { decodeRecipe, encodeRecipe, LINK_DAMAGED, recipeOf } from "@/boundary/recipe";
 import { deleteSongFile } from "@/boundary/store";
-import { DEFAULT_SETTINGS, newRow, type Saved } from "@/ui/model";
+import { DEFAULT_SETTINGS, newRow, type Saved } from "@/lib/studio/model";
 import { LINK_CONTENTS } from "./share-flow";
 import { inCard, openStudio, storedSong, titles } from "./test-support/studio-page";
 

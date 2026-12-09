@@ -1,7 +1,7 @@
 "use client";
 
 import { Select, Toggle } from "@/components/glass";
-import type { Row } from "@/ui/model";
+import type { Row } from "@/lib/studio/model";
 import { useController } from "./use-studio";
 
 /** "Tempo, key and bar start": corrections for a song the analysis read wrong. */

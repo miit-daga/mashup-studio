@@ -6,8 +6,8 @@ import {
   shareUrl,
 } from "@/boundary/recipe";
 import { deleteSongFile } from "@/boundary/store";
-import type { Loader } from "@/ui/loader";
-import { newRow } from "@/ui/model";
+import type { Loader } from "@/lib/studio/loader";
+import { newRow } from "@/lib/studio/model";
 import type { StudioHost } from "./host";
 
 /**

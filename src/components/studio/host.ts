@@ -1,7 +1,7 @@
 import type { Engine } from "@/boundary/engine-client";
 import type { Notice } from "@/components/glass/toast";
 import type { ProjectInput } from "@/engine/types";
-import type { Studio } from "@/ui/studio";
+import type { Studio } from "@/lib/studio/studio";
 
 /** What the studio's parts (playback, output, order, share) need from the controller. */
 export interface StudioHost {

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Row, Transition } from "@/ui/model";
+import type { Row, Transition } from "@/lib/studio/model";
 import { ORDER_NOTE } from "./order-panel";
 import { SUGGEST_NOTE } from "./song-times";
 import {

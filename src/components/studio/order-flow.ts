@@ -1,8 +1,8 @@
 import { camelot } from "@/engine/music";
 import { suggestOrder } from "@/engine/order";
 import type { OrderSong } from "@/engine/order-cost";
-import type { Row } from "@/ui/model";
-import type { Studio } from "@/ui/studio";
+import type { Row } from "@/lib/studio/model";
+import type { Studio } from "@/lib/studio/studio";
 
 /**
  * "Suggest an order" above the song list. Only songs with audio move, into the places songs with

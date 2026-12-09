@@ -2,7 +2,7 @@
 
 import { type KeyboardEvent, type MouseEvent, type RefObject, useEffect, useRef } from "react";
 import type { Plan } from "@/engine/types";
-import { formatTime } from "@/ui/model";
+import { formatTime } from "@/lib/studio/model";
 import { colorOf } from "./look";
 import type { StudioController } from "./studio-controller";
 import { useController } from "./use-studio";

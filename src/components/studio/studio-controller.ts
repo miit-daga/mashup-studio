@@ -4,7 +4,7 @@ import { clearSaved, helperRemembered, storeSaved } from "@/boundary/saved-state
 import { deleteSongFile } from "@/boundary/store";
 import type { Notice } from "@/components/glass/toast";
 import type { MixSettings, ProjectInput } from "@/engine/types";
-import { Loader } from "@/ui/loader";
+import { Loader } from "@/lib/studio/loader";
 import {
   buildProject,
   formatTime,
@@ -14,8 +14,8 @@ import {
   type Row,
   type Saved,
   type Transition,
-} from "@/ui/model";
-import { Studio } from "@/ui/studio";
+} from "@/lib/studio/model";
+import { Studio } from "@/lib/studio/studio";
 import type { StudioHost } from "./host";
 import { MixOutput } from "./mix-output";
 import { OrderFlow } from "./order-flow";

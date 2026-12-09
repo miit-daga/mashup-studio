@@ -1,5 +1,5 @@
 import type { Analysis } from "@/engine/types";
-import { parseTime } from "./time";
+import { parseTime } from "@/lib/time";
 
 /** Wording for the tool pages' readouts. Pure, so every threshold is tested. */
 

@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/glass";
 import type { Analysis, SongPlan } from "@/engine/types";
-import { formatTime, type Row } from "@/ui/model";
+import { formatTime, type Row } from "@/lib/studio/model";
 import { NOTE } from "./look";
 import { selectSectionPlaying, selectSongPlan } from "./selectors";
 import { SongAdjust } from "./song-adjust";
