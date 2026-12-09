@@ -1,0 +1,261 @@
+/* Tool pages (BPM finder, key finder, audio cutter, join songs): loads after base.css and
+   chrome.css. Mobile first; every control is at least 44 px tall. */
+
+.tool {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-16);
+  padding: var(--s-16);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-8);
+  padding: var(--s-24) var(--s-16);
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.drop.over {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+
+/* The input is visually hidden; its label is the button people see and focus lands on it. */
+input:focus-visible + label {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tool-status,
+.tool-output,
+.cut-length,
+.join-length {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.tool-output a {
+  color: var(--text);
+  text-underline-offset: 3px;
+}
+
+.tool-status:empty,
+.tool-output:empty {
+  display: none;
+}
+
+/* ------------------------------------------------------------ results (BPM and key finder) */
+
+.results,
+.join-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-12);
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-12);
+  padding: var(--s-16);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.r-name {
+  overflow-wrap: anywhere;
+}
+
+.failed .r-status {
+  color: var(--text);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: var(--s-12) var(--s-24);
+}
+
+.figures dt {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.figures dd {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.figure-main,
+.figure-wide {
+  grid-column: 1 / -1;
+}
+
+.figure-main dd {
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.tool-actions,
+.r-tempo-actions,
+.join-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+}
+
+/* ------------------------------------------------------------ fields */
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-12);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.input {
+  width: 100%;
+  height: 44px;
+  padding: 0 var(--s-12);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--ground);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  min-height: 44px;
+  color: var(--text);
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* ------------------------------------------------------------ audio cutter */
+
+.cut-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-16);
+}
+
+.cut-wave {
+  width: 100%;
+  height: 120px;
+  border-radius: 8px;
+  background: var(--ground);
+  touch-action: pan-y;
+}
+
+/* ------------------------------------------------------------ join songs */
+
+.join-song {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8);
+  padding: var(--s-12) var(--s-16);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.join-text {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.join-buttons .btn {
+  min-width: 44px;
+  padding: 0 var(--s-12);
+}
+
+/* ------------------------------------------------------------ tools index and questions */
+
+.tool-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-12);
+}
+
+.tool-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-16) var(--s-24);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tool-link {
+    transition: background-color 150ms ease;
+  }
+
+  .tool-link:hover {
+    background: var(--surface);
+  }
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-24);
+}
+
+.faq-list dd {
+  margin-top: var(--s-4);
+}
+
+@media (width >= 641px) {
+  .tool {
+    padding: var(--s-24);
+  }
+
+  .fields {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.tool .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Elements above set their own display; the hidden attribute must still win. */
+.tool [hidden] {
+  display: none;
+}

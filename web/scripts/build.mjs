@@ -17,4 +17,5 @@ await Promise.all([
     outfile: "static/studio/js/worker.js",
   }),
   build({ ...common, entryPoints: ["web/src/landing/main.ts"], outfile: "static/js/landing.js" }),
+  build({ ...common, entryPoints: ["web/src/tools/main.ts"], outfile: "static/tools/js/tools.js" }),
 ]);

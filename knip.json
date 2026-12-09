@@ -4,6 +4,7 @@
     "web/src/ui/main.ts!",
     "web/src/engine/worker.ts!",
     "web/src/landing/main.ts!",
+    "web/src/tools/main.ts!",
     "web/scripts/*.ts"
   ],
   "project": ["web/src/**/*.ts!", "web/scripts/**/*.ts"],

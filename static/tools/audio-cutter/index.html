@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cut MP3 online: free audio cutter with fades · Mashup Studio</title>
+  <meta name="description" content="Free audio cutter. Cut a part out of a song, add a fade in or out, listen, and save it as MP3 or WAV. Runs in your browser; your file is never uploaded.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#131209">
+  <link rel="canonical" href="https://mashup.miitdaga.in/tools/audio-cutter/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mashup Studio">
+  <meta property="og:url" content="https://mashup.miitdaga.in/tools/audio-cutter/">
+  <meta property="og:title" content="Cut MP3 online: free audio cutter with fades · Mashup Studio">
+  <meta property="og:description" content="Free audio cutter. Cut a part out of a song, add a fade in or out, listen, and save it as MP3 or WAV. Runs in your browser; your file is never uploaded.">
+  <meta property="og:image" content="https://mashup.miitdaga.in/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mashup Studio: one medley from your songs, cut on the bar">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cut MP3 online: free audio cutter with fades · Mashup Studio">
+  <meta name="twitter:description" content="Free audio cutter. Cut a part out of a song, add a fade in or out, listen, and save it as MP3 or WAV. Runs in your browser; your file is never uploaded.">
+  <meta name="twitter:image" content="https://mashup.miitdaga.in/img/og.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Audio cutter","url":"https://mashup.miitdaga.in/tools/audio-cutter/","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript and Web Audio","description":"Free audio cutter. Cut a part out of a song, add a fade in or out, listen, and save it as MP3 or WAV. Runs in your browser; your file is never uploaded.","image":"https://mashup.miitdaga.in/img/og.png","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Mashup Studio","url":"https://mashup.miitdaga.in/"},"author":{"@type":"Person","name":"Miit Daga","url":"https://miitdaga.in"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Will the cut sound worse than the original?","acceptedAnswer":{"@type":"Answer","text":"The WAV keeps every sample of the part you chose. The MP3 is encoded at 320 kbps, the highest MP3 setting, so the difference is very hard to hear."}},{"@type":"Question","name":"Can I make a ringtone?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pick a short part, add a fade out of a second or two and save it as MP3. Android phones accept MP3 ringtones. iPhones need the M4R format, which this tool does not make."}},{"@type":"Question","name":"Is the file uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The song is decoded, cut and encoded by your browser on your computer. After your first visit, the tools also work without an internet connection."}},{"@type":"Question","name":"Which files can I cut?","acceptedAnswer":{"@type":"Answer","text":"Any audio file your browser can play, such as MP3, M4A, WAV, OGG or FLAC. Very long files need more memory."}}]}</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/chrome.css">
+  <link rel="stylesheet" href="/css/tools.css">
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</head>
+<body class="doc-page">
+  <a class="skip-link button-sm" href="#main">Skip to content</a>
+  <header class="doc-head container">
+    <a class="brand title-4" href="/"><img src="/favicon.svg" alt="" width="24" height="24"><span>Mashup Studio</span></a>
+  </header>
+  <main id="main" class="container doc">
+    <h1 class="heading-3">Audio cutter</h1>
+    <p class="lead muted">Cut a part out of a song. Set the start and end, add a fade if you want one, listen to the result and save it as MP3 or WAV. The file stays on your computer.</p>
+    <section class="tool" data-tool="cut" aria-label="Audio cutter">
+      <div class="drop">
+        <input id="file-input" class="sr-only" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac">
+        <label class="btn btn-primary button-md" for="file-input">Choose an audio file</label>
+        <p class="body-6 muted">Or drop it here. MP3, M4A, WAV, OGG or FLAC.</p>
+      </div>
+      <p class="tool-status" role="status"></p>
+      <div class="cut-editor" hidden>
+        <p class="title-3 r-name cut-name"></p>
+        <canvas class="cut-wave" role="img" aria-label="Waveform of the song with the start and end handles"></canvas>
+        <p class="body-6 muted">Drag the white handles to move the start and end. Tap the waveform to listen from there.</p>
+        <div class="fields">
+          <label class="field">Start<input id="cut-start" class="input" inputmode="decimal" autocomplete="off" spellcheck="false" value="0:00"></label>
+          <label class="field">End<input id="cut-end" class="input" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+          <label class="field">Fade in, seconds<input id="cut-fade-in" class="input" type="number" min="0" max="30" step="0.5" value="0"></label>
+          <label class="field">Fade out, seconds<input id="cut-fade-out" class="input" type="number" min="0" max="30" step="0.5" value="0"></label>
+        </div>
+        <p class="cut-length" aria-live="polite"></p>
+        <div class="tool-actions">
+          <button id="cut-preview" class="btn btn-ghost button-md" type="button">Play the cut</button>
+          <button id="cut-mp3" class="btn btn-primary button-md" type="button">Save MP3</button>
+          <button id="cut-wav" class="btn btn-ghost button-md" type="button">Save WAV</button>
+        </div>
+        <p class="tool-output"></p>
+        <audio class="cut-audio" preload="none"></audio>
+      </div>
+    </section>
+    <h2 class="heading-5">How it works</h2>
+    <p class="body-3 muted">Drag the white handles on the waveform, or type the start and end in minutes and seconds, such as 1:05 or 1:05.5. Tap the waveform to listen from that point, and use Play the cut to hear the result with its fades.</p>
+    <p class="body-3 muted">The cut keeps the song's own volume; only the fades change it. The MP3 is saved at 320 kbps and the WAV at 24 bit.</p>
+    <h2 class="heading-5">Questions</h2>
+    <dl class="faq-list">
+      <div>
+        <dt class="title-3">Will the cut sound worse than the original?</dt>
+        <dd class="body-3 muted">The WAV keeps every sample of the part you chose. The MP3 is encoded at 320 kbps, the highest MP3 setting, so the difference is very hard to hear.</dd>
+      </div>
+      <div>
+        <dt class="title-3">Can I make a ringtone?</dt>
+        <dd class="body-3 muted">Yes. Pick a short part, add a fade out of a second or two and save it as MP3. Android phones accept MP3 ringtones. iPhones need the M4R format, which this tool does not make.</dd>
+      </div>
+      <div>
+        <dt class="title-3">Is the file uploaded?</dt>
+        <dd class="body-3 muted">No. The song is decoded, cut and encoded by your browser on your computer. After your first visit, the tools also work without an internet connection.</dd>
+      </div>
+      <div>
+        <dt class="title-3">Which files can I cut?</dt>
+        <dd class="body-3 muted">Any audio file your browser can play, such as MP3, M4A, WAV, OGG or FLAC. Very long files need more memory.</dd>
+      </div>
+    </dl>
+    <h2 class="heading-5">Several songs in one track</h2>
+    <p class="body-3 muted">The studio cuts a part of each song on the bar and crossfades them into one medley.</p>
+    <p class="doc-actions"><a class="btn btn-primary button-md" href="/studio/">Open the studio</a> <a class="btn btn-ghost button-md" href="/tools/">All tools</a></p>
+  </main>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand title-4" href="/"><img src="/favicon.svg" alt="" width="20" height="20"><span>Mashup Studio</span></a>
+      <nav class="footer-links" aria-label="Footer">
+        <a class="body-6" href="/studio/">Studio</a>
+        <a class="body-6" href="/tools/">Tools</a>
+        <a class="body-6" href="/privacy.html">Privacy</a>
+        <a class="body-6" href="/terms.html">Terms</a>
+      </nav>
+      <p class="footer-copy body-6">© 2026 <a href="https://miitdaga.in">Miit Daga</a>. All rights reserved.</p>
+    </div>
+  </footer>
+  <script type="module" src="/tools/js/tools.js"></script>
+</body>
+</html>
