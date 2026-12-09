@@ -207,7 +207,7 @@ export function ExampleStage() {
           <MixTable data={data} />
         </Surface>
       </div>
-      {/* biome-ignore lint/a11y/useMediaCaption: instrumental music; the credits name every track. */}
+      {/* No captions: instrumental music, and the credits name every track. */}
       <audio data-stage="audio" src="/audio/example.mp3" preload="metadata" {...player.events} />
     </section>
   );

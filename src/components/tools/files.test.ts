@@ -36,11 +36,8 @@ describe("attempt", () => {
   it("shows a general message for a failure that is not an Error", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const show = vi.fn();
-    const work = async (): Promise<number> => {
-      await Promise.resolve();
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- some libraries throw strings
-      throw "odd";
-    };
+    // Some libraries reject with a plain string rather than an Error.
+    const work = vi.fn<() => Promise<number>>().mockRejectedValue("odd");
     await expect(attempt("x", work, show)).resolves.toBeNull();
     expect(show).toHaveBeenCalledWith("Something went wrong. Try again.");
   });

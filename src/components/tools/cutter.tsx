@@ -126,7 +126,7 @@ export function Cutter() {
           saved={saved}
         />
       )}
-      {/* biome-ignore lint/a11y/useMediaCaption: plays the visitor's own song, which has no captions. */}
+      {/* No captions: it plays the visitor's own song. */}
       <audio ref={audioRef} preload="none" {...events} />
     </section>
   );
