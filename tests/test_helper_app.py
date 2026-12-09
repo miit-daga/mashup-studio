@@ -1,3 +1,4 @@
+import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -144,3 +145,99 @@ def test_cli_serves_on_localhost(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 def test_default_cache_follows_xdg(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
     assert cli.default_cache() == tmp_path / "mashup-helper"
+
+
+def test_docs_and_schema_are_not_served(tmp_path: Path) -> None:
+    client = make_client(tmp_path, JobBoard())
+    assert [client.get(path).status_code for path in ("/docs", "/redoc", "/openapi.json")] == [
+        404,
+        404,
+        404,
+    ]
+
+
+def test_cors_allows_json_posts(tmp_path: Path) -> None:
+    response = make_client(tmp_path, JobBoard()).options(
+        "/fetch",
+        headers={
+            "Origin": SITE,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert response.status_code == 200
+    assert "content-type" in response.headers["access-control-allow-headers"].lower()
+    assert response.headers["access-control-allow-methods"] == "GET, POST"
+
+
+def test_cors_refuses_lookalike_domains(tmp_path: Path) -> None:
+    assert "access-control-allow-origin" not in preflight(tmp_path, SITE + ".evil.example")
+
+
+def test_running_job_has_no_title_yet(tmp_path: Path) -> None:
+    board = JobBoard()
+    gate = threading.Event()
+
+    def slow() -> VideoInfo:
+        _ = gate.wait(5)
+        return VideoInfo(id=VID, title="Song", duration=1.0)
+
+    job = board.submit(VID, slow)
+    running = JobOut.model_validate_json(make_client(tmp_path, board).get(f"/jobs/{job.id}").text)
+    gate.set()
+    assert (running.status, running.title, running.duration) == ("running", None, None)
+    assert len(job.id) == 12
+    assert int(job.id, 16) >= 0
+
+
+def test_board_runs_two_downloads_at_once() -> None:
+    board = JobBoard()
+    lock = threading.Lock()
+    gate = threading.Event()
+    active: list[int] = [0, 0]
+
+    def work() -> VideoInfo:
+        with lock:
+            active[0] += 1
+            active[1] = max(active[1], active[0])
+        _ = gate.wait(0.3)
+        with lock:
+            active[0] -= 1
+        return VideoInfo(id=VID, title="x", duration=1.0)
+
+    jobs = [board.submit(VID, work) for _ in range(4)]
+    time.sleep(0.15)
+    gate.set()
+    assert [wait_until_finished(board, job.id) for job in jobs] == ["done"] * 4
+    assert active[1] == 2
+
+
+def test_cli_defaults_and_greeting(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ports: list[int] = []
+
+    def fake_run(_app: Callable[..., object], *, host: str, port: int, log_level: str) -> None:
+        assert (host, log_level) == ("127.0.0.1", "warning")
+        ports.append(port)
+
+    monkeypatch.setattr("uvicorn.run", fake_run)
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
+    cli.main([])
+    assert ports == [8765]
+    assert (tmp_path / "mashup-helper").is_dir()
+    assert capsys.readouterr().out == (
+        "Mashup Studio helper running on http://127.0.0.1:8765. Keep this window open.\n"
+    )
+
+
+def test_cli_help_describes_the_tool(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+    assert "Download YouTube audio for Mashup Studio." in capsys.readouterr().out
+
+
+def test_default_cache_falls_back_to_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.delenv("XDG_CACHE_HOME", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert cli.default_cache() == tmp_path / ".cache" / "mashup-helper"

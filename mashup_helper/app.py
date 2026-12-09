@@ -68,7 +68,7 @@ class PrivateNetworkAccess(BaseHTTPMiddleware):
 def create_app(cache: Path, board: JobBoard | None = None) -> FastAPI:
     """Build the API around a cache folder (one subfolder per video id)."""
     jobs = board or JobBoard()
-    app = FastAPI(title="Mashup Studio helper", version=VERSION, docs_url=None, redoc_url=None)
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(
         CORSMiddleware,
         allow_origin_regex=ALLOWED_ORIGIN_REGEX,

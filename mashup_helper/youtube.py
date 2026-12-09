@@ -92,7 +92,7 @@ def parse_info(raw: str) -> VideoInfo:
     return VideoInfo.model_validate_json(lines[-1])
 
 
-def _run(command: list[str]) -> str:
+def run_command(command: list[str]) -> str:
     result = subprocess.run(command, capture_output=True, text=True, check=False)  # noqa: S603 -- argv list built from fixed parts and a validated video id
     if result.returncode != 0:
         detail = (result.stderr.strip().splitlines() or ["no error output"])[-1]
@@ -108,12 +108,12 @@ def download(vid: str, folder: Path) -> VideoInfo:
     if wav.exists() and info_file.exists():
         return VideoInfo.model_validate_json(info_file.read_text())
     folder.mkdir(parents=True, exist_ok=True)
-    info = parse_info(_run(yt_dlp_command(vid, folder)))
+    info = parse_info(run_command(yt_dlp_command(vid, folder)))
     sources = sorted(folder.glob("source.*"))
     if not sources:
         msg = "yt-dlp finished but wrote no audio file."
         raise DownloadError(msg)
-    _ = _run(ffmpeg_command(sources[0], wav))
+    _ = run_command(ffmpeg_command(sources[0], wav))
     for source in sources:
         source.unlink()
     _ = info_file.write_text(json.dumps(info.model_dump()))

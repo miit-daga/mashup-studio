@@ -1,5 +1,6 @@
 import json
 import subprocess
+import sys
 from pathlib import Path
 from typing import final
 
@@ -120,3 +121,69 @@ def test_download_reports_the_last_error_line(
     monkeypatch.setattr("subprocess.run", FakeRun(fail="ERROR: Sign in to confirm"))
     with pytest.raises(DownloadError, match=r"^Download failed: ERROR: Sign in to confirm$"):
         _ = youtube.download(VID, tmp_path / VID)
+
+
+def every_runtime(name: str) -> str:
+    return f"/usr/bin/{name}"
+
+
+def test_js_runtime_args_keeps_a_fixed_order(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("shutil.which", every_runtime)
+    assert youtube.js_runtime_args() == [
+        "--js-runtimes", "deno", "--js-runtimes", "node", "--js-runtimes", "bun",
+    ]  # fmt: skip
+
+
+def test_yt_dlp_command_is_exact(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("shutil.which", nothing_installed)
+    assert youtube.yt_dlp_command(VID, tmp_path) == [
+        sys.executable, "-m", "yt_dlp", "--format", "bestaudio/best", "--no-playlist",
+        "--no-simulate", "--dump-json", "--quiet", "--no-warnings",
+        "--output", str(tmp_path / "source.%(ext)s"), f"https://www.youtube.com/watch?v={VID}",
+    ]  # fmt: skip
+
+
+def test_ffmpeg_command_is_exact(tmp_path: Path) -> None:
+    assert youtube.ffmpeg_command(tmp_path / "a.webm", tmp_path / "b.wav") == [
+        "ffmpeg", "-y", "-v", "error", "-i", str(tmp_path / "a.webm"),
+        "-vn", "-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le", str(tmp_path / "b.wav"),
+    ]  # fmt: skip
+
+
+def test_video_id_error_shows_at_most_80_characters() -> None:
+    with pytest.raises(NotAYouTubeLinkError) as caught:
+        _ = youtube.video_id("y" * 200)
+    assert str(caught.value) == "Not a YouTube link: " + "y" * 80
+
+
+def python_command(code: str) -> list[str]:
+    return [sys.executable, "-c", code]
+
+
+def test_run_returns_captured_text() -> None:
+    assert youtube.run_command(python_command("print('hello')")) == "hello\n"
+
+
+@pytest.mark.parametrize(
+    ("stderr", "message"),
+    [
+        ("first\\nsecond\\nlast\\n", "Download failed: last"),
+        ("", "Download failed: no error output"),
+        ("x" * 400, "Download failed: " + "x" * 300),
+    ],
+)
+def test_run_reports_the_last_stderr_line(stderr: str, message: str) -> None:
+    code = f"import sys; sys.stderr.write('{stderr}'); sys.exit(3)"
+    with pytest.raises(DownloadError) as caught:
+        _ = youtube.run_command(python_command(code))
+    assert str(caught.value) == message
+
+
+def test_download_writes_exactly_the_wav_and_info(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("subprocess.run", FakeRun())
+    folder = tmp_path / VID
+    _ = youtube.download(VID, folder)
+    assert sorted(path.name for path in folder.iterdir()) == ["audio.wav", "info.json"]
+    assert VideoInfo.model_validate_json((folder / "info.json").read_text()) == EXPECTED
