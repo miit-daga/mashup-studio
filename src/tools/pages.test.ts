@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import * as z from "zod";
 
 /**
- * The tool pages are plain HTML found through search: these checks keep their search
- * metadata, structured data, shared chrome and copy rules in line with the rest of the site.
+ * The tool pages before the move to Next.js (legacy/), kept as the reference phase 2 ports:
+ * these checks keep their search metadata, structured data and copy rules consistent.
  */
 
 const SITE = "https://mashup.miitdaga.in";
@@ -80,24 +80,9 @@ describe.each(PAGES)("%s", (path, file) => {
     expect(visible.questions.length).toBeGreaterThanOrEqual(3);
   });
 
-  it("shares the site's footer, analytics and page script", () => {
-    expect(html).toContain('<a class="body-6" href="/tools/">Tools</a>');
-    expect(html).toContain(
-      '© 2026 <a href="https://miitdaga.in">Miit Daga</a>. All rights reserved.',
-    );
-    expect(html).toContain('<script defer src="/_vercel/insights/script.js"></script>');
-    expect(html).toContain('<script defer src="/_vercel/speed-insights/script.js"></script>');
-    expect(html).toContain('<script type="module" src="/tools/js/tools.js"></script>');
-    expect(html).toContain('href="/studio/"');
-  });
-
   it("keeps to the copy rules", () => {
     const text = plain(/<body[^>]*>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "");
     expect(text).not.toMatch(/[—!]|\bMac\b/);
-  });
-
-  it("is listed in the sitemap", () => {
-    expect(read("static/sitemap.xml")).toContain(`<loc>${url}</loc>`);
   });
 });
 
@@ -115,15 +100,5 @@ describe("landing page", () => {
     expect(html).toContain('<li><a class="title-4" href="/tools/">Tools</a></li>');
     expect(html).toContain('<a class="heading-5 menu-link" href="/tools/">Tools</a>');
     expect(html).toContain('<a class="body-6" href="/tools/">Tools</a>');
-  });
-});
-
-describe("manifest", () => {
-  it("has an id and shortcuts to the studio and the tools", () => {
-    const manifest = z
-      .object({ id: z.string(), shortcuts: z.array(z.object({ url: z.string() })) })
-      .parse(JSON.parse(read("static/site.webmanifest")));
-    expect(manifest.id).toBe("/studio/");
-    expect(manifest.shortcuts.map((s) => s.url)).toEqual(["/studio/", "/tools/"]);
   });
 });
