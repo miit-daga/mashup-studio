@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import StudioLayout from "@/app/studio/layout";
@@ -27,13 +27,15 @@ describe("Studio page", () => {
     expect(renderToString(<StudioApp />)).toContain("Opening the studio…");
   });
 
-  it("opens the studio with two empty songs on a first visit", () => {
+  it("opens the studio with two empty songs on a first visit", async () => {
     vi.stubGlobal("localStorage", new MemoryStorage());
     render(
       <StudioLayout>
         <StudioPage />
       </StudioLayout>,
     );
+    // The toaster loads after the page; let it arrive before the test ends.
+    await act(() => import("@/components/glass/toast"));
     expect(screen.getAllByRole("article")).toHaveLength(2);
     expect(screen.getByRole("heading", { level: 2, name: "Mix settings" })).toBeTruthy();
     expect(screen.getByRole("contentinfo", { name: "Mix" })).toBeTruthy();
