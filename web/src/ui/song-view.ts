@@ -177,7 +177,7 @@ export function updateSongCard(
   const runtime = studio.runtimeOf(row.key);
   const analysis = runtime.status === "ready" ? runtime.analysis : null;
   find(card, ".song-body", HTMLElement).hidden = analysis === null;
-  find(card, ".yt", HTMLElement).classList.toggle("off", !studio.helperOnline);
+  find(card, ".yt", HTMLElement).classList.toggle("off", studio.helperOnline !== true);
   find(card, ".drop-text", HTMLElement).firstChild?.replaceWith(
     row.source === "file" ? `${row.origin}. Drop another file or ` : "Drop an audio file here or ",
   );

@@ -1,7 +1,8 @@
 import { decodeAudio } from "../boundary/decode";
 import type { EngineClient } from "../boundary/engine-client";
-import { fetchFromYouTube } from "../boundary/helper";
+import { fetchFromYouTube, helperAvailable } from "../boundary/helper";
 import { reportError } from "../boundary/log";
+import { rememberHelper } from "../boundary/saved-state";
 import { loadSongFile, saveSongFile } from "../boundary/store";
 import { formatTime, type Row } from "./model";
 import type { Studio } from "./studio";
@@ -96,7 +97,17 @@ export class Loader {
 
   fromYouTube(key: string, url: string): Promise<void> {
     return this.guard(key, async () => {
-      this.status(key, "loading", "Asking the helper");
+      this.status(key, "loading", "Looking for the helper");
+      this.studio.helperOnline = await helperAvailable();
+      if (!this.studio.helperOnline) {
+        this.status(
+          key,
+          "error",
+          "The YouTube helper isn't running on this computer. Set it up, start it, then try again.",
+        );
+        return;
+      }
+      rememberHelper();
       const song = await fetchFromYouTube(url, (message) => {
         this.status(key, "loading", message);
       });

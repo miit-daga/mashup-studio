@@ -31,7 +31,8 @@ export class Studio {
   output: RenderOutput | null = null;
   rendering: { fraction: number; message: string } | null = null;
   renderError: string | null = null;
-  helperOnline = false;
+  /** null until the helper has been checked; it is only checked when someone uses a YouTube link. */
+  helperOnline: boolean | null = null;
   private readonly listeners = new Set<(structural: boolean) => void>();
 
   constructor(saved: Saved) {

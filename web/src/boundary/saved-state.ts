@@ -45,6 +45,17 @@ export function storeSaved(state: Saved, storage: Storage = localStorage): void 
   storage.setItem(KEY, JSON.stringify(state));
 }
 
+const HELPER_KEY = "mashup-helper-seen";
+
+/** True once the local helper has answered on this computer; only then is it checked on load. */
+export function helperRemembered(storage: Storage = localStorage): boolean {
+  return storage.getItem(HELPER_KEY) === "1";
+}
+
+export function rememberHelper(storage: Storage = localStorage): void {
+  storage.setItem(HELPER_KEY, "1");
+}
+
 export function clearSaved(storage: Storage = localStorage): void {
   storage.removeItem(KEY);
 }

@@ -1,7 +1,7 @@
 import type { EngineClient, Rendered } from "../boundary/engine-client";
 import { helperAvailable } from "../boundary/helper";
 import { reportError } from "../boundary/log";
-import { clearSaved, storeSaved } from "../boundary/saved-state";
+import { clearSaved, helperRemembered, storeSaved } from "../boundary/saved-state";
 import { deleteSongFile } from "../boundary/store";
 import { find, findAll, toast } from "./dom";
 import type { Loader } from "./loader";
@@ -52,8 +52,9 @@ export class App {
     this.bindButtons();
     this.rebuild();
     for (const row of this.studio.saved.rows) void this.loader.restore(row);
-    void this.checkHelper();
-    setInterval(() => void this.checkHelper(), 10_000);
+    // Contacting the helper on 127.0.0.1 makes browsers ask about local network access, so only
+    // check on load for people who have used it before; everyone else is asked on first use.
+    if (helperRemembered()) void this.checkHelper();
     requestAnimationFrame(() => {
       this.tick();
     });
@@ -364,7 +365,9 @@ export class App {
       total,
       this.isCurrent(),
     );
-    this.mixbar.play.classList.toggle("playing", !this.mixAudio.paused);
+    const playing = !this.mixAudio.paused;
+    this.mixbar.play.classList.toggle("playing", playing);
+    this.mixbar.play.setAttribute("aria-label", playing ? "Pause mix" : "Play mix");
     requestAnimationFrame(() => {
       this.tick();
     });
