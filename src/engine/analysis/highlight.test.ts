@@ -161,7 +161,10 @@ describe("barFeatures", () => {
 });
 
 describe("highlight in the analysis", () => {
-  it("finds a chorus in a synthetic song with quiet verses and loud choruses", () => {
+  // A whole 104 s song through the full analysis: over 30 s on a two-core CI runner with coverage.
+  it("finds a chorus in a synthetic song with quiet verses and loud choruses", {
+    timeout: 120_000,
+  }, () => {
     const chords = { verse: [0, 3, 0, 4], chorus: [5, 3, 0, 4] };
     const song = makeStructuredSong(120, [
       { bars: 2, gain: 0.3, chords: [0] },
