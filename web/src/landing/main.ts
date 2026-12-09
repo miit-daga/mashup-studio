@@ -1,8 +1,10 @@
 import { reportError } from "../boundary/log";
+import { registerServiceWorker } from "../boundary/pwa";
 import { loadMedley } from "./medley-data";
 import { bindMenu, markCurrentSection } from "./menu";
 import { runStage } from "./stage";
 
+registerServiceWorker();
 bindMenu();
 markCurrentSection(["top", "mix", "benefits", "how", "transitions", "faq"]);
 

@@ -117,3 +117,13 @@ describe("landing page", () => {
     expect(html).toContain('<a class="body-6" href="/tools/">Tools</a>');
   });
 });
+
+describe("manifest", () => {
+  it("has an id and shortcuts to the studio and the tools", () => {
+    const manifest = z
+      .object({ id: z.string(), shortcuts: z.array(z.object({ url: z.string() })) })
+      .parse(JSON.parse(read("static/site.webmanifest")));
+    expect(manifest.id).toBe("/studio/");
+    expect(manifest.shortcuts.map((s) => s.url)).toEqual(["/studio/", "/tools/"]);
+  });
+});

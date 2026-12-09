@@ -29,3 +29,5 @@ coverage-*/
 .vercel
 .env*
 static/tools/js/
+static/sw.js
+static/sw.js.map

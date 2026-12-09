@@ -24,6 +24,12 @@
     "gzip": true
   },
   {
+    "name": "Service worker",
+    "path": "static/sw.js",
+    "limit": "3 kB",
+    "gzip": true
+  },
+  {
     "name": "Site styles",
     "path": ["static/css/base.css", "static/css/chrome.css", "static/css/landing.css"],
     "limit": "8 kB",

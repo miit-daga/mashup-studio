@@ -6,8 +6,9 @@
 |---|---|
 | `web/src/engine/` | The audio engine: analysis, planning, rendering, encoding. Pure TypeScript, no DOM or network, runs in a Web Worker and in Node tests. |
 | `web/src/boundary/` | Everything that touches the outside: HTTP, the local helper, audio decoding, browser storage, worker messages. Incoming data is parsed with zod here. |
-| `web/src/ui/`, `web/src/landing/` | The studio page and the landing page. |
-| `static/` | The site Vercel serves. `npm run build` bundles `web/src` into `static/studio/js/` and `static/js/`. |
+| `web/src/ui/`, `web/src/landing/`, `web/src/tools/` | The studio page, the landing page and the single-purpose tool pages (`/tools/`). The tool pages use the studio's engine worker. |
+| `web/src/sw/` | The service worker (offline cache), built to `static/sw.js`. |
+| `static/` | The site Vercel serves. `npm run build` bundles `web/src` into `static/studio/js/`, `static/js/`, `static/tools/js/` and `static/sw.js`. |
 | `mashup_helper/` | The optional local helper (`mashup-helper`) that downloads YouTube audio. Python. |
 
 ## Commands

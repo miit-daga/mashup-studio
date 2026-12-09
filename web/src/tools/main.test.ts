@@ -33,8 +33,12 @@ describe("tool page script", () => {
     vi.resetModules();
     openToolPage("static/tools/bpm-finder/index.html");
     vi.stubGlobal("Worker", FakeWorker);
+    const register = vi.fn(() => Promise.resolve({}));
+    vi.stubGlobal("navigator", { serviceWorker: { register } });
     await import("./main");
     expect(FakeWorker.urls).toEqual([]);
+    window.dispatchEvent(new Event("load"));
+    expect(register).toHaveBeenCalledWith("/sw.js");
     pickFiles(find(document, "input[type=file]", HTMLInputElement), [audioFile()]);
     await vi.waitFor(() => {
       expect(FakeWorker.urls).toEqual(["/studio/js/worker.js"]);
