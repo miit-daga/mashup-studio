@@ -24,3 +24,5 @@ mutmut.log
 coverage.lcov
 coverage.json
 coverage.xml
+.stryker-tmp*/
+coverage-*/

@@ -8,5 +8,10 @@
   "incremental": true,
   "incrementalFile": "reports/stryker-incremental.json",
   "reporters": ["clear-text", "progress", "json"],
-  "thresholds": { "high": 90, "low": 80, "break": null }
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": null
+  },
+  "concurrency": 2
 }
