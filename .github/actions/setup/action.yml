@@ -1,0 +1,43 @@
+name: Set up the project
+description: Node and npm packages, optionally uv and the Python helper, and BASE for the changed-code gates.
+
+inputs:
+  python:
+    description: Also install uv and the Python helper's environment.
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+        cache: npm
+    - uses: astral-sh/setup-uv@v6
+      if: inputs.python == 'true'
+      with:
+        enable-cache: true
+    - run: npm ci
+      shell: bash
+    - run: uv sync --frozen
+      if: inputs.python == 'true'
+      shell: bash
+    # diff-cover, the Python mutation step and scripts/mutation.ts compare against BASE.
+    # Pull requests: the target branch. Pushes: the commit the branch pointed to before the
+    # push, or the parent commit when that one is unknown (a new branch or a force push).
+    - name: Base for the changed-code gates
+      shell: bash
+      env:
+        EVENT: ${{ github.event_name }}
+        TARGET: ${{ github.base_ref }}
+        BEFORE: ${{ github.event.before }}
+      run: |
+        if [ "$EVENT" = pull_request ]; then
+          base="origin/$TARGET"
+        elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+          base="$BEFORE"
+        else
+          base="HEAD~1"
+        fi
+        echo "BASE=$base" >> "$GITHUB_ENV"
+        echo "Changed-code gates compare against $base ($(git rev-parse --short "$base"))"
