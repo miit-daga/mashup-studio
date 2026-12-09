@@ -1,0 +1,10 @@
+{
+  "path": ["web/src", "mashup"],
+  "format": ["typescript", "javascript", "python", "css"],
+  "minTokens": 50,
+  "minLines": 5,
+  "threshold": 0,
+  "exitCode": 1,
+  "reporters": ["console"],
+  "ignore": ["**/*.test.ts", "**/coverage/**", "**/node_modules/**"]
+}

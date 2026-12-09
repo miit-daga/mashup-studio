@@ -1,0 +1,29 @@
+# Formatter and linters on staged files at every commit; the fast gates before every push.
+# CI runs the full `npm run quality`, which cannot be skipped locally.
+pre-commit:
+  parallel: false
+  commands:
+    biome:
+      glob: "*.{ts,mjs,cjs,json,jsonc,css}"
+      run: npx biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+    eslint:
+      glob: "*.{ts,mjs,cjs}"
+      run: npx eslint --max-warnings 0 {staged_files}
+    stylelint:
+      glob: "*.css"
+      run: npx stylelint {staged_files}
+    ruff-format:
+      glob: "*.py"
+      exclude: "^tools/quality/"
+      run: uv run --frozen ruff format {staged_files}
+      stage_fixed: true
+    ruff-check:
+      glob: "*.py"
+      exclude: "^tools/quality/"
+      run: uv run --frozen ruff check {staged_files}
+
+pre-push:
+  commands:
+    quality-fast:
+      run: npm run quality:fast

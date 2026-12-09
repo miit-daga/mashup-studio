@@ -12,3 +12,15 @@ abc.text
 verify-in-browser.zip
 .DS_Store
 node_modules/
+static/studio/js/
+static/js/
+coverage/
+reports/
+.stryker-tmp/
+.eslintcache
+mutants/
+mutmut.log
+.coverage
+coverage.lcov
+coverage.json
+coverage.xml

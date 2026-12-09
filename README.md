@@ -1,35 +1,40 @@
 # Mashup Studio
 
-Paste YouTube links and the start–end part you want from each song. The app downloads the audio as soon as
-a link is pasted, finds tempo, beats, bars and key, snaps your cuts to bar lines and joins the songs with
-clear crossfades. It then masters the result and exports MP3 + WAV.
+Make a medley from your songs, cut on the bar, with clean crossfades, right in the browser:
+**https://mashup.miitdaga.in**
 
-## Run
+- Add each song as an audio file (MP3, M4A, WAV, OGG, FLAC), or as a YouTube link when the
+  optional local helper is running.
+- Tempo, beats, bars and key are detected in the browser. Cuts snap to the nearest bar.
+- Auto transitions are crossfades: the outgoing song fades out over two bars while the next one
+  rises underneath it. Blend with bass swap, filter sweep, echo out and cut are there too.
+- Each part is matched for loudness and the medley is mastered to -14 LUFS with peaks below
+  -1 dBFS. Export as a 320 kbps MP3 or a 24 bit WAV.
+- Nothing is uploaded: analysis, mixing and encoding run in a Web Worker on your computer.
 
-    uv run mashup          # opens http://127.0.0.1:8765
+## YouTube links (optional helper)
 
-Needs `uv` and `ffmpeg` (Homebrew). For YouTube, yt-dlp also needs a JavaScript runtime (`node` or `deno`) on PATH.
+Browsers can't download YouTube audio, so a small helper does it on your own computer:
 
-## Transitions
+```sh
+curl -fsSL https://mashup.miitdaga.in/install.sh | sh   # macOS / Linux
+mashup-helper                                          # keep it running while you use the studio
+```
 
-| Type | What it does |
-|---|---|
-| Crossfade (Auto) | The outgoing song fades out over the chosen bars, ending at its end time; the next song fades in around the hand-over. Both are only audible together while quiet. |
-| Blend, bass swap | Long DJ overlap with the bass swapped on the downbeat. Only for instrumental intros/outros with matched tempos. |
-| Filter sweep | Outgoing song is high-passed away while the incoming one opens up from a low-pass. |
-| Echo out | Last beat of the outgoing song echoes away; the next song starts on its downbeat. |
-| Cut | Clean cut on the beat. |
+On Windows: install uv, ffmpeg and Deno, then
+`uv tool install --python 3.12 git+https://github.com/miit-daga/mashup-studio` and run `mashup-helper`.
 
-Optional riser (noise build) before any transition. Songs keep their own tempo unless "Match tempos" is on.
+The helper listens on `127.0.0.1:8765` only and answers only this site.
 
-## Files
+## Development
 
-- `cache/<video id>/` downloaded audio + analysis (reused next time)
-- `output/` rendered mixes (`.mp3`, 24-bit `.wav`, and a `.json` with the exact plan)
-- `output/previews/` transition previews
+See CONTRIBUTING.md for the layout, commands and quality budgets.
 
-## Tests
+## Credits
 
-    uv run pytest -q tests
+MP3 encoding uses [lamejs](https://github.com/zhuker/lamejs) (LGPL-3.0, via `@breezystack/lamejs`).
+Fonts: Geist and Geist Mono (SIL Open Font License). Icons: Phosphor (MIT).
 
-Uses synthetic songs with known tempo/key/downbeats; checks beat alignment through a blend, loudness and peaks.
+## License
+
+MIT. The songs you use keep their own copyright.

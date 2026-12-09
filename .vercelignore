@@ -1,0 +1,11 @@
+node_modules
+.venv
+cache
+output
+mutants
+reports
+coverage
+.stryker-tmp*
+tests
+mashup
+scripts

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mashup Studio · Song medleys from YouTube links</title>
-  <meta name="description" content="Paste each song's link and the part you want. Mashup Studio moves every cut to the nearest bar, crossfades each change of song and exports an MP3.">
+  <meta name="description" content="Add each song as an audio file or a YouTube link, choose the part you want, and Mashup Studio cuts every part on the bar, crossfades each change of song and exports an MP3.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#131209">
   <meta property="og:title" content="Mashup Studio">
-  <meta property="og:description" content="Medleys from YouTube links, cut on the bar.">
+  <meta property="og:description" content="One medley from your songs, cut on the bar.">
   <meta property="og:image" content="/img/studio.jpg">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
@@ -32,16 +32,16 @@
       </ul>
       <a class="btn btn-primary btn-small button-sm nav-cta" href="/studio/">Open the studio</a>
       <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
-        <span></span><span></span>
+        <span class="bar"></span><span class="bar"></span>
       </button>
     </nav>
   </header>
 
   <div id="menu" class="menu" hidden>
     <ul>
-      <li><a class="heading-5" href="#how">How it works</a></li>
-      <li><a class="heading-5" href="#transitions">Transitions</a></li>
-      <li><a class="heading-5" href="#faq">Questions</a></li>
+      <li><a class="heading-5 menu-link" href="#how">How it works</a></li>
+      <li><a class="heading-5 menu-link" href="#transitions">Transitions</a></li>
+      <li><a class="heading-5 menu-link" href="#faq">Questions</a></li>
     </ul>
     <a class="btn btn-primary button-md" href="/studio/">Open the studio</a>
   </div>
@@ -49,11 +49,11 @@
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="container">
-        <h1 id="hero-title" class="heading-hero" data-enter>Medleys from YouTube links,<br>cut on the bar</h1>
-        <p class="lead hero-sub" data-enter style="--i:1">Paste each song’s link and the part you want. <span translate="no">Mashup Studio</span> moves every cut to the nearest bar, crossfades each change of song and exports an MP3.</p>
+        <h1 id="hero-title" class="heading-hero" data-enter>One medley from your songs,<br>cut on the bar</h1>
+        <p class="lead hero-sub" data-enter style="--i:1">Add each song as an audio file or a YouTube link and choose the part you want. <span translate="no">Mashup Studio</span> moves every cut to the nearest bar, crossfades each change of song and exports an MP3, right in your browser.</p>
         <div class="hero-actions" data-enter style="--i:2">
           <a class="btn btn-primary button-md" href="/studio/">Open the studio</a>
-          <p class="caption-2 muted">Renders a four song, 4:37 medley in about 4&nbsp;seconds on a Mac.</p>
+          <p class="caption-2 muted">Free, no account. Your songs never leave your computer.</p>
         </div>
         <figure class="shot" data-enter style="--i:3">
           <img src="/img/studio.jpg" width="1440" height="900" fetchpriority="high"
@@ -130,8 +130,8 @@
           </li>
           <li class="row">
             <p class="figure"><span class="figure-num">320&nbsp;kbps</span><span class="caption-2 muted">MP3, plus a 24 bit WAV</span></p>
-            <h3 class="title-2">Everything stays on your Mac</h3>
-            <p class="body-3 muted">Each song downloads once and is kept for next time. Mixing and export run on your computer.</p>
+            <h3 class="title-2">Your files stay on your computer</h3>
+            <p class="body-3 muted">Songs are analyzed, mixed and exported inside your browser. Nothing is uploaded.</p>
           </li>
         </ul>
       </div>
@@ -142,8 +142,8 @@
         <h2 id="how-title" class="heading-2 split-title">How it works</h2>
         <ol class="steps">
           <li>
-            <h3 class="title-2"><span class="step-n" aria-hidden="true">1</span>Paste links and times</h3>
-            <p class="body-3 muted">Add each song in play order with the start and end of the part you want. It downloads and gets analyzed as soon as you paste it.</p>
+            <h3 class="title-2"><span class="step-n" aria-hidden="true">1</span>Add songs and times</h3>
+            <p class="body-3 muted">Drop in an audio file or paste a YouTube link for each song, in play order, then set the start and end of the part you want.</p>
           </li>
           <li>
             <h3 class="title-2"><span class="step-n" aria-hidden="true">2</span>Choose how songs change</h3>
@@ -223,12 +223,12 @@
         <h2 id="faq-title" class="heading-2 section-title">Questions</h2>
         <dl class="faq">
           <div class="qa">
-            <dt class="title-3">Which links work?</dt>
-            <dd class="body-3 muted">Links that start with youtube.com/watch, youtu.be or youtube.com/shorts. Each link is one song.</dd>
+            <dt class="title-3">What can I add?</dt>
+            <dd class="body-3 muted">Any audio file your browser can play, such as MP3, M4A, WAV, OGG or FLAC. With the free helper running, you can also paste YouTube links (youtube.com/watch, youtu.be or youtube.com/shorts).</dd>
           </div>
           <div class="qa">
-            <dt class="title-3">Do I need to be online?</dt>
-            <dd class="body-3 muted">Only to download a song the first time. After that it is kept on your Mac, and previews and renders work offline.</dd>
+            <dt class="title-3">Do I need to install anything?</dt>
+            <dd class="body-3 muted">Not for audio files: the studio runs in your browser. YouTube links need the helper, a small free program that downloads songs on your own computer. <a href="/helper.html">Set it up with one command</a>.</dd>
           </div>
           <div class="qa">
             <dt class="title-3">Will my songs be sped up?</dt>
@@ -244,7 +244,7 @@
           </div>
           <div class="qa">
             <dt class="title-3">What do I get at the end?</dt>
-            <dd class="body-3 muted">A 320&nbsp;kbps MP3, a 24 bit WAV and a small file that records where every cut and fade sits, so you can rebuild the same mix later. Each song takes 15 to 20&nbsp;seconds to download and analyze the first time.</dd>
+            <dd class="body-3 muted">A 320&nbsp;kbps MP3 and a 24 bit WAV, ready to download. Your songs and settings stay in this browser, so you can come back and change the mix later.</dd>
           </div>
           <div class="qa">
             <dt class="title-3">Can I post the medley online?</dt>
@@ -258,7 +258,7 @@
       <div class="container">
         <div class="close-inner">
           <h2 id="close-title" class="heading-2">Make your first medley</h2>
-          <p class="lead muted">Nothing to sign up for. Your songs and mixes stay in the project folder on your Mac.</p>
+          <p class="lead muted">Nothing to sign up for. The studio works in your browser and your songs stay on your computer.</p>
           <a class="btn btn-primary button-md" href="/studio/">Open the studio</a>
         </div>
         <footer class="footer">
@@ -273,6 +273,6 @@
     </section>
   </main>
 
-  <script src="/landing.js"></script>
+  <script type="module" src="/js/landing.js"></script>
 </body>
 </html>

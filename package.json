@@ -1,0 +1,72 @@
+{
+  "name": "mashup-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Song medleys cut on the bar, crossfaded and exported in the browser",
+  "license": "MIT",
+  "dependencies": {
+    "@breezystack/lamejs": "1.2.7",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
+    "@eslint/js": "^10.0.1",
+    "@size-limit/file": "^13.1.1",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/typescript-checker": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "4.1.12",
+    "dependency-cruiser": "17.4",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "fast-check": "^4.11.0",
+    "jscpd": "^5.4.3",
+    "knip": "^6.54.0",
+    "lefthook": "^2.3.2",
+    "size-limit": "^13.1.1",
+    "stylelint": "^17.16.0",
+    "stylelint-config-standard": "^40.0.0",
+    "type-coverage": "^2.31.2",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "4.1.12"
+  },
+  "scripts": {
+    "build": "node web/scripts/build.mjs",
+    "format": "biome check --write .",
+    "format:check": "biome check .",
+    "lint": "eslint . --max-warnings 0 --cache",
+    "lint:css": "stylelint \"static/**/*.css\"",
+    "typecheck": "tsc -p .",
+    "typecov": "type-coverage",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "budgets": "python3 tools/quality/loc_budget.py web/src mashup static --exclude 'static/**/js/*' && python3 tools/quality/loc_budget.py static --max-bytes 20480 --bytes-ext .css && python3 tools/quality/comment_density.py web/src mashup --fail-on-commented-code && python3 tools/quality/suppression_audit.py web/src mashup --zero coverage skipped any-type todo --baseline .quality/suppressions.json --any-type-allow 'web/src/boundary/*'",
+    "metrics": "uv run --no-project --with lizard --with multimetric python tools/quality/complexity_gate.py web/src mashup --exclude '*.test.ts' --params-max 5 --nloc-max 60 && uv run --no-project --with radon --with multimetric python tools/quality/halstead_gate.py web/src mashup --exclude '*.test.ts'",
+    "crap": "uv run --no-project --with lizard python tools/quality/complexity_gate.py web/src --exclude '*.test.ts' --coverage coverage/lcov.info",
+    "diffcov": "uv run --no-project --with diff-cover diff-cover coverage/lcov.info --compare-branch=${BASE:-origin/main} --fail-under=70",
+    "deadcode": "knip && knip --production --strict",
+    "dupes": "jscpd",
+    "arch": "depcruise web/src --config .dependency-cruiser.cjs",
+    "size": "npm run build && size-limit",
+    "mutation": "stryker run && python3 tools/quality/mutation_score.py reports/mutation/mutation.json --min-covered 80",
+    "py:fast": "make -s py-fast",
+    "py:full": "make -s py-full",
+    "quality:fast": "npm run format:check && npm run lint && npm run lint:css && npm run typecheck && npm run budgets && npm test && npm run py:fast",
+    "quality": "npm run quality:fast && npm run typecov && npm run deadcode && npm run dupes && npm run arch && npm run coverage && npm run diffcov && npm run metrics && npm run crap && npm run size && npm run py:full && npm run mutation",
+    "prepare": "lefthook install"
+  },
+  "typeCoverage": {
+    "atLeast": 100,
+    "strict": true,
+    "detail": true,
+    "reportUnusedIgnore": true
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

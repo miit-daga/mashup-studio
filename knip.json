@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "web/src/ui/main.ts!",
+    "web/src/engine/worker.ts!",
+    "web/src/landing/main.ts!",
+    "web/scripts/*.ts"
+  ],
+  "project": ["web/src/**/*.ts!", "web/scripts/**/*.ts"],
+  "ignoreBinaries": ["uv", "python3"]
+}

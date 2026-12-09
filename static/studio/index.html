@@ -17,7 +17,7 @@
   <main class="page">
     <section class="setlist" aria-label="Songs">
       <p id="notice" class="notice" role="status" hidden></p>
-      <div id="songs"></div>
+      <div id="songs" class="songs-list"></div>
       <button id="btn-add" class="btn btn-add">Add song</button>
     </section>
 
@@ -99,7 +99,7 @@
       <span id="mix-state" class="mix-state"></span>
       <span class="spacer"></span>
       <a id="dl-mp3" class="btn" hidden>Download MP3</a>
-      <a id="dl-wav" class="btn" hidden>Download WAV</a>
+      <a id="dl-wav" class="btn dl-wav" hidden>Download WAV</a>
       <button id="btn-render" class="btn btn-primary" disabled>Render mix</button>
     </div>
   </footer>
@@ -121,8 +121,22 @@
           </button>
         </div>
       </div>
+      <div class="song-source">
+        <label class="drop">
+          <input class="in-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.flac,.webm">
+          <span class="drop-text">Drop an audio file here or <span class="link-look">choose one</span></span>
+        </label>
+        <div class="yt">
+          <label class="field field-url"><span>Or a YouTube link</span>
+            <span class="yt-row">
+              <input class="in-url" type="url" placeholder="youtube.com/watch?v=…" autocomplete="off">
+              <button class="btn act-fetch" type="button">Get song</button>
+            </span>
+          </label>
+          <p class="yt-off">YouTube links need the free helper running on your computer. <a href="/helper.html">Set it up</a>.</p>
+        </div>
+      </div>
       <div class="song-fields">
-        <label class="field field-url"><span>YouTube link</span><input class="in-url" type="url" placeholder="youtube.com/watch?v=…" autocomplete="off"></label>
         <label class="field"><span>Start</span><input class="in-start" type="text" placeholder="0:00" inputmode="decimal" autocomplete="off"></label>
         <label class="field"><span>End</span><input class="in-end" type="text" placeholder="1:30" inputmode="decimal" autocomplete="off"></label>
       </div>
@@ -196,6 +210,6 @@
     </div>
   </template>
 
-  <script src="app.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
