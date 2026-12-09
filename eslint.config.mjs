@@ -36,6 +36,8 @@ export default defineConfig(
       ".stryker-tmp/**",
       "tools/**",
       ".venv/**",
+      // Local tool folders, including extra git worktrees with their own installs.
+      ".claude/**",
       // Third-party components copied in by the shadcn CLI (see CONTRIBUTING.md).
       "src/components/liquid-glass/**",
       "src/components/magicui/**",
