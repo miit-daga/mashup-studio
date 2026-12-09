@@ -4,7 +4,7 @@ import { Safari } from "@/components/magicui/safari";
 import { CONTAINER } from "./container";
 
 const SHOT_ALT =
-  "The studio with four songs. Each song has a waveform with its section highlighted, crossfade settings sit between songs, and the full mix timeline runs along the bottom.";
+  "The studio with four example tracks made into a medley: the Make my medley panel, the first song with its suggested part highlighted on its waveform, the mix settings beside it, and the mix timeline with all four songs along the bottom.";
 
 /** The first screen: what the studio does, the way in, and a picture of it. */
 export function Hero() {
@@ -43,7 +43,7 @@ export function Hero() {
           />
         </Surface>
         <figcaption className="px-2 pt-3 text-caption-2 text-muted">
-          Example: four Hindi film songs in the studio, each fading into the next.
+          Example: four freely licensed tracks by Kevin MacLeod, made into a medley in one press.
         </figcaption>
       </figure>
     </section>

@@ -121,7 +121,7 @@ function TempoGroup({ settings }: { readonly settings: MixSettings }) {
 function EndingGroup({ settings }: { readonly settings: MixSettings }) {
   const controller = useController();
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-[3fr_2fr] gap-3">
       <Select
         label="Ending"
         className="w-full!"

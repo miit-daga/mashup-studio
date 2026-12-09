@@ -59,8 +59,8 @@ describe("landing page", () => {
 
   it("shows the studio screenshot with its description and caption", () => {
     render(<HomePage />);
-    expect(main().getByRole("img", { name: /The studio with four songs/ })).toBeTruthy();
-    expect(main().getByText(/^Example: four Hindi film songs/)).toBeTruthy();
+    expect(main().getByRole("img", { name: /The studio with four example tracks/ })).toBeTruthy();
+    expect(main().getByText(/^Example: four freely licensed tracks/)).toBeTruthy();
   });
 
   it("states each figure in full for screen readers", () => {
