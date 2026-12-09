@@ -1,3 +1,4 @@
+import type { ExportFormat, ExportJob } from "../engine/tools";
 import type { Analysis, Plan, ProjectInput, Stereo } from "../engine/types";
 import { type FromWorker, parseFromWorker, type ToWorker } from "./messages";
 
@@ -12,6 +13,12 @@ export interface Rendered {
   readonly duration: number;
   readonly lufs: number | null;
   readonly peakDb: number;
+}
+
+/** A cut or a join from the tool pages, encoded. */
+export interface Exported {
+  readonly bytes: Uint8Array;
+  readonly duration: number;
 }
 
 /** What the studio needs from the audio engine; `EngineClient` runs it in a worker. */
@@ -108,5 +115,15 @@ export class EngineClient implements Engine {
     );
     if (reply.type !== "rendered") throw new Error("Unexpected reply from the audio engine.");
     return reply;
+  }
+
+  /** Tool pages: cut one loaded song or join loaded songs, then encode the result. */
+  async exportAudio(job: ExportJob, format: ExportFormat, progress?: Progress): Promise<Exported> {
+    const reply = await this.request(
+      (requestId) => ({ type: "export", requestId, job, format }),
+      progress,
+    );
+    if (reply.type !== "exported") throw new Error("Unexpected reply from the audio engine.");
+    return { bytes: reply.bytes, duration: reply.duration };
   }
 }
