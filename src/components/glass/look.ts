@@ -64,3 +64,15 @@ export const CARD_FALLBACK =
  * `!` because the library's class sits in the same layer with the same specificity.
  */
 export const FOCUS_RING = "focus-visible:outline-accent!";
+
+/** `primary`: the one main action of a view, cream glass. `glass`: everything else, clear glass. */
+export type ButtonVariant = "primary" | "glass";
+/** `md`: 48 px, page actions. `sm`: 40 px, toolbars and the nav. */
+export type ButtonSize = "sm" | "md";
+
+/** The look props every button and button link takes. */
+export interface ButtonLook {
+  readonly variant?: ButtonVariant | undefined;
+  readonly size?: ButtonSize | undefined;
+  readonly className?: string | undefined;
+}

@@ -58,7 +58,7 @@ export function EngineCheck() {
       <button type="button" onClick={run} disabled={check.state === "running"}>
         Check the audio engine
       </button>
-      <p className="text-body-6 text-muted" aria-live="polite" data-engine-status>
+      <p className="text-body-6 text-muted" role="status">
         {describe(check)}
       </p>
     </div>

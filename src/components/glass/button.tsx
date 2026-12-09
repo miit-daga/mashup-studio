@@ -1,11 +1,8 @@
 import type { ComponentProps } from "react";
 import { GlassButton, type GlassButtonSize } from "@/components/liquid-glass/glass-button";
-import { FOCUS_RING } from "./look";
+import { type ButtonLook, type ButtonSize, type ButtonVariant, FOCUS_RING } from "./look";
 
-/** `primary`: the one main action of a view, cream glass. `glass`: everything else, clear glass. */
-export type ButtonVariant = "primary" | "glass";
-/** `md`: 48 px, page actions. `sm`: 40 px, toolbars and the nav. */
-export type ButtonSize = "sm" | "md";
+export type { ButtonSize, ButtonVariant } from "./look";
 
 const SIZE: Record<ButtonSize, GlassButtonSize> = { sm: "md", md: "lg" };
 const LOOK: Record<ButtonVariant, string> = {
@@ -13,13 +10,7 @@ const LOOK: Record<ButtonVariant, string> = {
   glass: "font-semibold",
 };
 
-export interface Look {
-  readonly variant?: ButtonVariant | undefined;
-  readonly size?: ButtonSize | undefined;
-  readonly className?: string | undefined;
-}
-
-export type ButtonProps = Look &
+export type ButtonProps = ButtonLook &
   Omit<ComponentProps<typeof GlassButton>, "material" | "size" | "pull" | "asChild" | "className">;
 
 /**

@@ -1,11 +1,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { ButtonSize, ButtonVariant, Look } from "./button";
 import { LazyGlassLayer } from "./lazy-layer";
+import type { ButtonLook, ButtonSize, ButtonVariant } from "./look";
 
-export interface ButtonLinkProps extends Look {
+export interface ButtonLinkProps extends ButtonLook {
   readonly href: string;
   readonly children: ReactNode;
+  /**
+   * Save the target as a file with this name instead of opening it (a rendered MP3 at a
+   * `blob:` URL). The link is then a plain `<a download>`, never a page navigation.
+   */
+  readonly download?: string | undefined;
 }
 
 /** GlassButton's sizes and its look before the glass draws, for the same button as a link. */
@@ -17,26 +22,38 @@ const LINK_FALLBACK: Record<ButtonVariant, string> = {
   primary: "bg-fg text-ground",
   glass: "border border-white/15 bg-white/10 text-fg backdrop-blur-md",
 };
+const BASE =
+  "relative isolate inline-flex shrink-0 items-center justify-center rounded-full font-semibold whitespace-nowrap no-underline select-none";
 
 /**
- * A link that looks like a button (Open the studio). It is a plain link in the page's HTML
- * with the button's CSS look; its glass loads after the page is interactive, so pages that
- * only link somewhere carry no glass code in their first load.
+ * A link that looks like a button (Open the studio, Download MP3). It is a plain link in the
+ * page's HTML with the button's CSS look; its glass loads after the page is interactive, so
+ * pages that only link somewhere carry no glass code in their first load. Focus shows the
+ * site's amber ring (the global `:focus-visible` style).
  */
 export function ButtonLink({
   href,
   children,
+  download,
   variant = "glass",
   size = "md",
   className = "",
 }: Readonly<ButtonLinkProps>) {
+  const look = `${BASE} ${LINK_SIZE[size]} ${LINK_FALLBACK[variant]} ${className}`;
+  const glass = (
+    <LazyGlassLayer material={variant === "primary" ? "tinted" : "clear"} pull={false} />
+  );
+  if (download !== undefined) {
+    return (
+      <a href={href} download={download} data-glass-host="" className={look}>
+        {glass}
+        {children}
+      </a>
+    );
+  }
   return (
-    <Link
-      href={href}
-      data-glass-host=""
-      className={`relative isolate inline-flex shrink-0 items-center justify-center rounded-full font-semibold whitespace-nowrap no-underline select-none ${LINK_SIZE[size]} ${LINK_FALLBACK[variant]} ${className}`}
-    >
-      <LazyGlassLayer material={variant === "primary" ? "tinted" : "clear"} pull={false} />
+    <Link href={href} data-glass-host="" className={look}>
+      {glass}
       {children}
     </Link>
   );

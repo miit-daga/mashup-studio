@@ -39,7 +39,9 @@ const serwist = new Serwist({
 /** Install: store the studio and tool pages fresh from the network, bypassing the HTTP cache. */
 async function storeOfflinePages(): Promise<void> {
   const cache = await caches.open(PAGES_CACHE);
-  await cache.addAll(OFFLINE_PAGES.map((path) => new Request(path, { cache: "reload" })));
+  await cache.addAll(
+    OFFLINE_PAGES.map((path) => new Request(new URL(path, origin), { cache: "reload" })),
+  );
 }
 
 /** Activate: remove what the hand-written worker before Serwist stored. */
