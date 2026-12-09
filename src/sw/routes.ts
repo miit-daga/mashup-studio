@@ -1,4 +1,7 @@
-/** Which requests the offline cache handles, and how. Pure, so it is tested without a browser. */
+/**
+ * Which requests the offline cache handles, and how. Pure, so it is tested without a browser;
+ * src/sw/sw.ts hands these rules to Serwist.
+ */
 
 /** "page": network first, cached copy offline. "asset": cached copy first, refreshed behind. */
 export type Route = "page" | "asset" | "pass";
@@ -9,42 +12,42 @@ export interface RouteRequest {
   readonly url: string;
 }
 
-/** Stored at install so the studio and the tools open without a connection. */
-export const PRECACHE: readonly string[] = [
+/** Where the service worker is served (src/app/serwist/[path]/route.ts); its scope is "/". */
+export const SW_URL = "/serwist/sw.js";
+
+/** Pages stored at install, so the studio and the tools open without a connection. */
+export const OFFLINE_PAGES: readonly string[] = [
   "/studio/",
-  "/studio/base.css",
-  "/studio/parts.css",
-  "/studio/panels.css",
-  "/studio/js/main.js",
-  "/studio/js/worker.js",
   "/tools/",
   "/tools/bpm-finder/",
   "/tools/key-finder/",
   "/tools/audio-cutter/",
   "/tools/join-songs/",
-  "/tools/js/tools.js",
-  "/css/base.css",
-  "/css/chrome.css",
-  "/css/tools.css",
-  "/fonts/Geist-Variable.woff2",
-  "/fonts/GeistMono-Variable.woff2",
-  "/favicon.svg",
-  "/img/icon-192.png",
-  "/img/icon-512.png",
-  "/img/apple-touch-icon.png",
-  "/site.webmanifest",
 ];
 
-const CACHE_PREFIX = "mashup-";
+/**
+ * Files stored at install, as globs from the project root (Serwist's precache manifest): the
+ * built scripts, styles and fonts every page loads (the audio engine worker among them) and the
+ * app icons. Sample audio is never stored: it is large and served with range requests.
+ */
+export const PRECACHE_GLOBS: readonly string[] = [
+  ".next/static/**/*.{js,css,woff2}",
+  "public/favicon.svg",
+  "public/img/icon-*.png",
+  "public/img/apple-touch-icon.png",
+];
+
+export const PAGES_CACHE = "pages";
+export const ASSETS_CACHE = "assets";
+/** The hand-written worker before Serwist kept everything in caches named "mashup-<version>". */
+const LEGACY_PREFIX = "mashup-";
+
 const ASSET = /\.(?:js|css|woff2|png|jpe?g|svg|webp|ico|webmanifest)$/;
 /** Analytics must always reach the network; sample audio is large and served with range requests. */
 const NEVER = ["/_vercel/", "/audio/"];
 
-export const cacheName = (version: string): string => `${CACHE_PREFIX}${version}`;
-
-/** Caches this worker made in an earlier version; deleted when a new version takes over. */
-export const isOldCache = (name: string, current: string): boolean =>
-  name.startsWith(CACHE_PREFIX) && name !== current;
+/** Caches the old hand-written worker left behind; deleted when this one takes over. */
+export const isLegacyCache = (name: string): boolean => name.startsWith(LEGACY_PREFIX);
 
 export function routeFor(request: RouteRequest, origin: string): Route {
   if (request.method !== "GET") return "pass";
@@ -55,7 +58,17 @@ export function routeFor(request: RouteRequest, origin: string): Route {
   return ASSET.test(url.pathname) ? "asset" : "pass";
 }
 
+/** Pages are stored without their query string, so tracking parameters don't fill the cache. */
+export function pageKey(url: string): string {
+  const parsed = new URL(url);
+  return `${parsed.origin}${parsed.pathname}`;
+}
+
 /** Page to show offline when the requested one was never stored: the studio for studio URLs. */
 export function offlinePage(url: string): string | null {
   return new URL(url).pathname.startsWith("/studio") ? "/studio/" : null;
 }
+
+/** Only complete, direct answers are stored: a redirect or an error page must not replay offline. */
+export const storable = (response: Pick<Response, "status" | "redirected">): boolean =>
+  response.status === 200 && !response.redirected;

@@ -1,6 +1,14 @@
-import { existsSync, readFileSync } from "node:fs";
+import { matchesGlob } from "node:path";
 import { describe, expect, it } from "vitest";
-import { cacheName, isOldCache, offlinePage, PRECACHE, routeFor } from "./routes";
+import {
+  isLegacyCache,
+  OFFLINE_PAGES,
+  offlinePage,
+  PRECACHE_GLOBS,
+  pageKey,
+  routeFor,
+  storable,
+} from "./routes";
 
 const ORIGIN = "https://mashup.miitdaga.in";
 const get = (path: string, mode = "no-cors") => ({ method: "GET", mode, url: `${ORIGIN}${path}` });
@@ -10,14 +18,15 @@ describe("routeFor", () => {
     ["/", "navigate", "page"],
     ["/studio/?song=1", "navigate", "page"],
     ["/tools/bpm-finder/", "navigate", "page"],
-    ["/studio/js/main.js", "no-cors", "asset"],
-    ["/studio/js/worker.js", "same-origin", "asset"],
-    ["/css/base.css", "no-cors", "asset"],
-    ["/fonts/Geist-Variable.woff2", "cors", "asset"],
+    ["/_next/static/chunks/0rv3z29efv-iz.js", "no-cors", "asset"],
+    ["/_next/static/chunks/turbopack-worker-1hrsqshz0gfey.js", "same-origin", "asset"],
+    ["/_next/static/chunks/3--nq3wbh_-7d.css", "no-cors", "asset"],
+    ["/_next/static/media/Geist-Variable.woff2", "cors", "asset"],
     ["/img/studio.jpg", "no-cors", "asset"],
-    ["/site.webmanifest", "cors", "asset"],
+    ["/manifest.webmanifest", "cors", "asset"],
+    ["/tools/?_rsc=1x2y3", "cors", "pass"],
     ["/data/medley.json", "cors", "pass"],
-    ["/studio/js/main.js.map", "cors", "pass"],
+    ["/_next/static/chunks/0rv3z29efv-iz.js.map", "cors", "pass"],
     ["/_vercel/insights/script.js", "no-cors", "pass"],
     ["/_vercel/speed-insights/vitals", "cors", "pass"],
     ["/audio/example.mp3", "no-cors", "pass"],
@@ -46,39 +55,56 @@ describe("offlinePage", () => {
   });
 });
 
-describe("cache names", () => {
-  it("are versioned and only this worker's older caches count as old", () => {
-    expect(cacheName("abc")).toBe("mashup-abc");
-    expect(isOldCache("mashup-old", "mashup-abc")).toBe(true);
-    expect(isOldCache("mashup-abc", "mashup-abc")).toBe(false);
-    expect(isOldCache("someone-else", "mashup-abc")).toBe(false);
+describe("stored pages", () => {
+  it("are keyed without their query string", () => {
+    expect(pageKey(`${ORIGIN}/studio/?utm_source=x#mix`)).toBe(`${ORIGIN}/studio/`);
+  });
+
+  it.each([
+    [200, false, true],
+    [200, true, false],
+    [404, false, false],
+    [500, false, false],
+  ])("status %i, redirected %s: stored %s", (status, redirected, expected) => {
+    expect(storable({ status, redirected })).toBe(expected);
+  });
+
+  it("include the studio and every tool, with the URLs' trailing slash", () => {
+    expect(OFFLINE_PAGES).toContain("/studio/");
+    expect(OFFLINE_PAGES.filter((path) => path.startsWith("/tools/"))).toHaveLength(5);
+    expect(OFFLINE_PAGES.every((path) => path.endsWith("/"))).toBe(true);
   });
 });
 
-describe("PRECACHE", () => {
-  const built = readFileSync("web/scripts/build.mjs", "utf8");
-  const fileFor = (path: string): string =>
-    path.endsWith("/") ? `static${path}index.html` : `static${path}`;
+describe("precache", () => {
+  const precached = (file: string): boolean =>
+    PRECACHE_GLOBS.some((glob) => matchesGlob(file, glob));
 
-  it.each(PRECACHE.filter((path) => !path.endsWith(".js")))("%s exists in the site", (path) => {
-    expect(existsSync(fileFor(path))).toBe(true);
+  it.each([
+    ".next/static/chunks/0rv3z29efv-iz.js",
+    ".next/static/chunks/3--nq3wbh_-7d.css",
+    ".next/static/media/Geist_Variable-s.p.0bcnvlsr4l6~z.woff2",
+    "public/favicon.svg",
+    "public/img/icon-192.png",
+  ])("stores %s", (file) => {
+    expect(precached(file)).toBe(true);
   });
 
-  it.each(PRECACHE.filter((path) => path.endsWith(".js")))("%s is a build output", (path) => {
-    expect(built).toContain(`"static${path}"`);
+  it.each([
+    "public/audio/example.mp3",
+    "public/img/og.png",
+    "public/install.sh",
+    ".next/static/chunks/0rv3z29efv-iz.js.map",
+    ".next/static/media/worker.2w1cfpt-mai3f.ts",
+  ])("never stores %s", (file) => {
+    expect(precached(file)).toBe(false);
   });
+});
 
-  it.each(["studio/index.html", "tools/bpm-finder/index.html"])(
-    "holds every local script and stylesheet static/%s loads",
-    (page) => {
-      const html = readFileSync(`static/${page}`, "utf8");
-      const local = [...html.matchAll(/(?:href|src)="([^"]*)"/g)]
-        .map((match) => new URL(match[1] ?? "", `${ORIGIN}/${page}`))
-        .filter((url) => url.origin === ORIGIN && !url.pathname.startsWith("/_vercel/"))
-        .map((url) => url.pathname)
-        .filter((path) => path.endsWith(".css") || path.endsWith(".js"));
-      expect(local.length).toBeGreaterThan(2);
-      expect(PRECACHE).toEqual(expect.arrayContaining(local));
-    },
-  );
+describe("legacy caches", () => {
+  it("are the hand-written worker's mashup-<version> caches only", () => {
+    expect(isLegacyCache("mashup-3f2a9c")).toBe(true);
+    expect(isLegacyCache("pages")).toBe(false);
+    expect(isLegacyCache("serwist-precache-v2-https://mashup.miitdaga.in/")).toBe(false);
+  });
 });
