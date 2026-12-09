@@ -1,7 +1,6 @@
 "use client";
 
-import { Button, Select } from "@/components/glass";
-import { DownloadLink } from "./download-link";
+import { Button, ButtonLink, Select } from "@/components/glass";
 import { SPEEDS, type Speed } from "./mix-output";
 import { selectPractice } from "./selectors";
 import { useController, useStudio } from "./use-studio";
@@ -43,9 +42,14 @@ export function PracticeControls() {
         </Button>
       ) : null}
       {speed !== 1 && practice !== null ? (
-        <DownloadLink href={practice.url} fileName={`medley-${pct}pct.${practice.extension}`}>
+        <ButtonLink
+          href={practice.url}
+          download={`medley-${pct}pct.${practice.extension}`}
+          size="sm"
+          className="pointer-coarse:h-12"
+        >
           {`Download ${pct}% ${practice.extension.toUpperCase()}`}
-        </DownloadLink>
+        </ButtonLink>
       ) : null}
     </>
   );

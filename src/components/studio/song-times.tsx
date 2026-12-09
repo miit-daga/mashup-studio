@@ -32,6 +32,7 @@ function TimeField({ row, field }: { readonly row: Row; readonly field: Field })
         autoComplete="off"
         placeholder={LABELS[field].example}
         clearable={false}
+        shake={false}
         value={row[field]}
         aria-invalid={wrong ? true : undefined}
         aria-describedby={wrong ? `${id}-error` : undefined}

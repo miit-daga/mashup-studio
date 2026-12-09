@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Button, Surface } from "@/components/glass";
+import { Button, ButtonLink, Surface } from "@/components/glass";
 import { formatTime } from "@/ui/model";
-import { DownloadLink } from "./download-link";
 import { ICON_BUTTON, Icon } from "./look";
 import { MixOverview } from "./mix-overview";
 import { PracticeControls } from "./practice-controls";
@@ -70,13 +69,13 @@ function Downloads({ mix }: { readonly mix: Mix }) {
   return (
     <>
       {mp3Url === null ? null : (
-        <DownloadLink href={mp3Url} fileName="medley.mp3">
+        <ButtonLink href={mp3Url} download="medley.mp3" size="sm" className="pointer-coarse:h-12">
           Download MP3
-        </DownloadLink>
+        </ButtonLink>
       )}
-      <DownloadLink href={wavUrl} fileName="medley.wav">
+      <ButtonLink href={wavUrl} download="medley.wav" size="sm" className="pointer-coarse:h-12">
         Download WAV
-      </DownloadLink>
+      </ButtonLink>
     </>
   );
 }
