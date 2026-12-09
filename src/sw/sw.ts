@@ -2,7 +2,14 @@
 import { NetworkFirst, type PrecacheEntry, Serwist, StaleWhileRevalidate } from "serwist";
 import { isBuildRequest } from "../boundary/sw-messages";
 import { offlineFallback, storableOnly, withoutQuery } from "./plugins";
-import { ASSETS_CACHE, isLegacyCache, OFFLINE_PAGES, PAGES_CACHE, routeFor } from "./routes";
+import {
+  ASSETS_CACHE,
+  isLegacyCache,
+  OFFLINE_PAGES,
+  PAGES_CACHE,
+  PRECACHE_IGNORED_PARAMS,
+  routeFor,
+} from "./routes";
 
 /**
  * The offline cache, built by Serwist and served at /serwist/sw.js with scope "/". The
@@ -28,6 +35,7 @@ const assets = new StaleWhileRevalidate({ cacheName: ASSETS_CACHE, plugins: [sto
 
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST ?? [],
+  precacheOptions: { ignoreURLParametersMatching: [...PRECACHE_IGNORED_PARAMS] },
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,

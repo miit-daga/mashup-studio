@@ -1,18 +1,19 @@
 /**
  * First-load JavaScript per route, measured from `next build` output, against the budgets in
  * .route-budgets.json. A route's first load is every script its prerendered HTML references
- * (gzip, as served). Also checks that the audio engine is emitted as its own worker chunk and
- * is never part of a page's first load.
+ * (gzip, as served). Also checks that the audio engine, built separately into
+ * public/engine/worker.js by scripts/build-worker.mjs, exists and is never part of a page's first
+ * load.
  *
  *   npm run build && node scripts/route-budgets.ts
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import * as z from "zod";
 
 const NEXT = ".next";
-const CHUNKS = join(NEXT, "static", "chunks");
+const ENGINE_FILE = join("public", "engine", "worker.js");
 /** A string only the engine worker contains (src/engine/worker.ts). */
 const ENGINE_MARKER = "Encoding MP3";
 
@@ -66,10 +67,8 @@ for (const { route, limitKb } of budgets) {
   report(engine.length === 0, `${route}: audio engine not in the first load`);
 }
 
-const engineChunks = readdirSync(CHUNKS)
-  .filter((name) => name.endsWith(".js"))
-  .map((name) => join("static", "chunks", name))
-  .filter(hasEngine);
-report(engineChunks.length > 0, `audio engine worker chunk: ${engineChunks.join(", ") || "none"}`);
+const engineBuilt =
+  existsSync(ENGINE_FILE) && readFileSync(ENGINE_FILE, "utf8").includes(ENGINE_MARKER);
+report(engineBuilt, `audio engine worker: ${ENGINE_FILE}${engineBuilt ? "" : " missing"}`);
 
 if (failures.length > 0) process.exit(1);

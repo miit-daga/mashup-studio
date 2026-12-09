@@ -56,8 +56,8 @@
     "vitest": "4.1.12"
   },
   "scripts": {
-    "dev": "next dev --port 3000",
-    "build": "next build",
+    "dev": "node scripts/build-worker.mjs && next dev --port 3000",
+    "build": "node scripts/build-worker.mjs && next build",
     "start": "next start --port 3000",
     "format": "biome check --write .",
     "format:check": "biome check .",

@@ -27,25 +27,23 @@ export const OFFLINE_PAGES: readonly string[] = [
 
 /**
  * Files stored at install, as globs from the project root (Serwist's precache manifest): the
- * built scripts, styles and fonts every page loads (the audio engine worker among them) and the
- * app icons. Sample audio is never stored: it is large and served with range requests.
+ * built scripts, styles and fonts every page loads, the audio engine (public/engine/worker.js,
+ * built by scripts/build-worker.mjs) and the app icons. Sample audio is never stored: it is large and served with range requests.
  */
 export const PRECACHE_GLOBS: readonly string[] = [
   ".next/static/**/*.{js,css,woff2}",
+  "public/engine/worker.js",
   "public/favicon.svg",
   "public/img/icon-*.png",
   "public/img/apple-touch-icon.png",
 ];
 
 /**
- * Turbopack's worker bootstrap reads its settings from the `#params=` part of its own URL. A
- * response from a service worker carries no fragment, so a cached bootstrap starts the audio
- * engine without its settings and it stops ("Missing worker bootstrap config"). The bootstrap is
- * therefore never stored or served here; the browser's HTTP cache still keeps it (the file is
- * immutable), so the engine also starts offline.
+ * Query parameters that don't change a precached file. Besides the usual tracking ones, `v` is
+ * the build id on the engine worker's URL (/engine/worker.js?v=…): the precache already keeps the
+ * copy that belongs to this deploy, so any `v` is served from it, also offline.
  */
-const WORKER_BOOTSTRAP = /^\/_next\/static\/chunks\/turbopack-worker-[^/]+\.js$/;
-export const PRECACHE_IGNORES: readonly string[] = [".next/static/chunks/turbopack-worker-*.js"];
+export const PRECACHE_IGNORED_PARAMS: readonly RegExp[] = [/^utm_/, /^fbclid$/, /^v$/];
 
 export const PAGES_CACHE = "pages";
 export const ASSETS_CACHE = "assets";
@@ -64,7 +62,6 @@ export function routeFor(request: RouteRequest, origin: string): Route {
   const url = new URL(request.url);
   if (url.origin !== origin) return "pass";
   if (NEVER.some((prefix) => url.pathname.startsWith(prefix))) return "pass";
-  if (WORKER_BOOTSTRAP.test(url.pathname)) return "pass";
   if (request.mode === "navigate") return "page";
   return ASSET.test(url.pathname) ? "asset" : "pass";
 }

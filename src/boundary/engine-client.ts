@@ -40,11 +40,17 @@ export interface Engine {
  */
 export interface EngineWorker {
   postMessage: (message: ToWorker, options?: StructuredSerializeOptions) => void;
-  addEventListener: (
+  addEventListener(
     type: "message",
     listener: (event: MessageEvent<Parameters<typeof parseFromWorker>[0]>) => void,
-  ) => void;
+  ): void;
+  /** Fires when the script can't be loaded or throws outside a request. */
+  addEventListener(type: "error", listener: () => void): void;
 }
+
+/** Shown when the engine's script never started (missing, blocked or broken). */
+export const ENGINE_NOT_STARTED =
+  "The audio engine couldn't start in this browser. Reload the page to try again.";
 
 interface Pending {
   readonly resolve: (message: FromWorker) => void;
@@ -55,14 +61,30 @@ interface Pending {
 export class EngineClient implements Engine {
   private readonly pending = new Map<number, Pending>();
   private nextId = 1;
+  /** Set once the worker has answered anything: after that, an error is one request's problem. */
+  private started = false;
+  /** Set when the worker failed before it ever answered: every request fails at once. */
+  private broken: Error | null = null;
 
   constructor(private readonly worker: EngineWorker) {
     this.worker.addEventListener(
       "message",
       (event: MessageEvent<Parameters<typeof parseFromWorker>[0]>) => {
+        this.started = true;
         this.receive(parseFromWorker(event.data));
       },
     );
+    this.worker.addEventListener("error", () => {
+      this.failAll();
+    });
+  }
+
+  /** The worker errored. Before its first answer that means it never started: give up on it. */
+  private failAll(): void {
+    const error = new Error(ENGINE_NOT_STARTED);
+    if (!this.started) this.broken = error;
+    for (const waiting of this.pending.values()) waiting.reject(error);
+    this.pending.clear();
   }
 
   private receive(message: FromWorker | null): void {
@@ -83,6 +105,7 @@ export class EngineClient implements Engine {
     progress?: Progress,
     transfer: Transferable[] = [],
   ): Promise<FromWorker> {
+    if (this.broken !== null) return Promise.reject(this.broken);
     const requestId = this.nextId++;
     return new Promise((resolve, reject) => {
       this.pending.set(requestId, { resolve, reject, progress });

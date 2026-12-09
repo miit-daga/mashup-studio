@@ -4,7 +4,14 @@ import type { NextConfig } from "next";
 /** The reading pages were plain .html files before; their old URLs move permanently. */
 const MOVED_PAGES = ["privacy", "terms", "helper"] as const;
 
+/**
+ * Identifies this build in the engine worker's URL (/engine/worker.js?v=…), so every deploy
+ * fetches its own copy: Vercel's commit hash, or the time of a local build.
+ */
+const ENGINE_BUILD = process.env["VERCEL_GIT_COMMIT_SHA"] ?? Date.now().toString(36);
+
 const config: NextConfig = {
+  env: { ENGINE_BUILD },
   // Every URL ends in a slash (/studio/, /tools/bpm-finder/), exactly as before the move.
   trailingSlash: true,
   poweredByHeader: false,

@@ -12,8 +12,8 @@ class FakeWorker {
     FakeWorker.made.push(this);
   }
 
-  addEventListener(_type: "message", listener: (event: { data: object }) => void): void {
-    this.listener = listener;
+  addEventListener(type: "message" | "error", listener: (event: { data: object }) => void): void {
+    if (type === "message") this.listener = listener;
   }
 
   postMessage(message: object): void {

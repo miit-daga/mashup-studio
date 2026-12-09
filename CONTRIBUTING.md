@@ -34,10 +34,16 @@ npm run quality            # everything CI runs
 
 ## The audio engine worker
 
-`startEngineWorker()` (`src/boundary/engine-worker.ts`) calls
-`new Worker(new URL("../engine/worker.ts", import.meta.url), { type: "module" })`. The bundler
-recognises that exact pattern and emits `src/engine/worker.ts` and its imports as a separate
-worker chunk, so the engine is never part of a page's own JavaScript (`npm run size` checks it).
+`scripts/build-worker.mjs` bundles `src/engine/worker.ts` and its imports into one plain script,
+`public/engine/worker.js` (git-ignored), before every `npm run build` and `npm run dev`.
+`startEngineWorker()` (`src/boundary/engine-worker.ts`) starts it as
+`new Worker("/engine/worker.js?v=<build>")`; `ENGINE_BUILD` (next.config.ts) changes with every
+deploy. Don't switch back to the bundler's `new Worker(new URL(...))` worker: Turbopack's worker
+reads its settings from its URL's `#fragment`, which a response from the offline cache loses, and
+its bootstrap file was missing on Vercel; songs then stayed at "Decoding 0%". The offline cache
+precaches `public/engine/worker.js` and ignores the `v` parameter when matching. If the worker
+never starts, `EngineClient` rejects every request with a reload hint. `npm run size` checks the
+engine file exists and is never part of a page's first load.
 `EngineClient` takes the worker instance: `new EngineClient(startEngineWorker())`. Pages use
 `LazyEngine` (`src/boundary/lazy-engine.ts`, through `useEngine()` in React): the same calls, but
 the client, its zod message schemas and the worker load on the first call. Call it from event

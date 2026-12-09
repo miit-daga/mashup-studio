@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { projectOf, songInput } from "../engine/test-support/signals";
 import { analysisFixture, planFixture } from "../lib/studio/test-support/fixtures";
-import { EngineClient } from "./engine-client";
+import { ENGINE_NOT_STARTED, EngineClient } from "./engine-client";
 import { startEngineWorker } from "./engine-worker";
 
 /** Stands in for the browser's Worker: records what the page posts and replays answers. */
@@ -11,16 +11,26 @@ class FakeWorker {
   readonly posted: { message: { type: string; requestId?: number }; transfer: Transferable[] }[] =
     [];
   private readonly listeners: ((event: { data: object | null }) => void)[] = [];
+  private readonly errorListeners: (() => void)[] = [];
 
   constructor(
-    readonly url: URL,
+    readonly url: string,
     readonly options: object,
   ) {
     workers.push(this);
   }
 
-  addEventListener(_type: "message", listener: (event: { data: object | null }) => void): void {
-    this.listeners.push(listener);
+  addEventListener(type: "message" | "error", listener: (event: { data: object | null }) => void) {
+    if (type === "message") this.listeners.push(listener);
+    else
+      this.errorListeners.push(() => {
+        listener({ data: null });
+      });
+  }
+
+  /** The browser's "error" event: the script failed to load or threw outside a request. */
+  fail(): void {
+    for (const listener of this.errorListeners) listener();
   }
 
   postMessage(
@@ -55,10 +65,32 @@ afterEach(() => {
 });
 
 describe("EngineClient", () => {
-  it("starts the engine's worker module, bundled from engine/worker.ts", () => {
+  it("starts the engine from its own plain script, versioned per build", () => {
     const { worker } = start();
-    expect(worker.url.pathname).toMatch(/\/src\/engine\/worker\.ts$/);
-    expect(worker.options).toEqual({ type: "module", name: "audio-engine" });
+    expect(worker.url).toMatch(/^\/engine\/worker\.js\?v=\S+$/);
+    expect(worker.options).toEqual({ name: "audio-engine" });
+  });
+
+  it("fails every request at once when the engine never started", async () => {
+    const { client, worker } = start();
+    const loading = client.plan(project);
+    worker.fail();
+    await expect(loading).rejects.toThrow(ENGINE_NOT_STARTED);
+    await expect(client.plan(project)).rejects.toThrow(ENGINE_NOT_STARTED);
+    expect(worker.posted).toHaveLength(1);
+  });
+
+  it("after the engine has answered, an error fails only what was waiting", async () => {
+    const { client, worker } = start();
+    const first = client.plan(project);
+    worker.reply({ type: "planned", requestId: 1, plan });
+    await first;
+    const waiting = client.plan(project);
+    worker.fail();
+    await expect(waiting).rejects.toThrow(ENGINE_NOT_STARTED);
+    const next = client.plan(project);
+    worker.reply({ type: "planned", requestId: 3, plan });
+    await expect(next).resolves.toEqual(plan);
   });
 
   it("loads a song, moving its buffers and routing progress to the caller", async () => {

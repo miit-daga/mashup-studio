@@ -34,3 +34,5 @@ static/sw.js.map
 .next/
 next-env.d.ts
 *.tsbuildinfo
+# Built by scripts/build-worker.ts
+public/engine/
