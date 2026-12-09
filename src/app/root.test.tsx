@@ -72,7 +72,7 @@ describe("root layout", () => {
 
   it("sets the site's address, theme colour and icons for every page", async () => {
     const { metadata, viewport } = await import("./layout");
-    expect(metadata.metadataBase?.href).toBe("https://mashup.miitdaga.in/");
+    expect(metadata.metadataBase).toEqual(new URL("https://mashup.miitdaga.in/"));
     expect(viewport.themeColor).toBe("#131209");
     expect(metadata.icons).toMatchObject({ apple: "/img/apple-touch-icon.png" });
   });
