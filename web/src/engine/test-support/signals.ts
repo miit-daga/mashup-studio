@@ -155,6 +155,7 @@ export function analysisFor(spec: AnalysisSpec): Analysis {
     lufs: -14,
     peaks: [],
     peaksPerSecond: 20,
+    highlight: null,
   };
 }
 

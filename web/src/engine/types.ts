@@ -21,6 +21,12 @@ export interface KeyEstimate {
 
 export type BeatMethod = "grid" | "tracked" | "none";
 
+/** A stretch of a song in seconds. */
+export interface Highlight {
+  readonly start: number;
+  readonly end: number;
+}
+
 export interface Analysis {
   readonly duration: number;
   readonly bpm: number;
@@ -37,6 +43,8 @@ export interface Analysis {
   /** Max absolute sample per waveform bucket, 0 to 1. */
   readonly peaks: readonly number[];
   readonly peaksPerSecond: number;
+  /** Suggested part, usually the chorus; null when the song is too short or has no beat. */
+  readonly highlight: Highlight | null;
 }
 
 export type TransitionType = "auto" | "fade" | "blend" | "filter" | "echo" | "cut";

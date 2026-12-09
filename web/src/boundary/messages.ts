@@ -91,6 +91,7 @@ export const analysisSchema = z.object({
   lufs: z.number(),
   peaks: z.readonly(z.array(z.number())),
   peaksPerSecond: z.number(),
+  highlight: z.nullable(z.object({ start: z.number(), end: z.number() })),
 });
 
 const songPlan = z.object({

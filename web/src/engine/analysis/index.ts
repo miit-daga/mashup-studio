@@ -2,7 +2,8 @@ import { integratedLoudness } from "../dsp/loudness";
 import type { Analysis, Progress, Stereo } from "../types";
 import { beatGrid } from "./beatgrid";
 import { downbeatPhase } from "./downbeat";
-import { detectKey } from "./key";
+import { findHighlight } from "./highlight";
+import { chromaFrames, keyFromProfile, meanChroma } from "./key";
 import { computePeaks, PEAKS_PER_SECOND } from "./peaks";
 import { resample, toMono } from "./resample";
 import { round } from "./series";
@@ -33,7 +34,16 @@ export function analyze(audio: Stereo, progress: Progress = noop): Analysis {
   progress(0.6, "Finding bar starts");
   const phase = downbeatPhase(signal, ANALYSIS_RATE, grid.beats);
   progress(0.8, "Detecting the key");
-  const key = detectKey(signal, ANALYSIS_RATE);
+  const chroma = chromaFrames(signal, ANALYSIS_RATE);
+  const key = keyFromProfile(meanChroma(chroma));
+  progress(0.95, "Looking for the chorus");
+  const highlight = findHighlight({
+    signal,
+    sampleRate: ANALYSIS_RATE,
+    beats: grid.beats,
+    downbeatPhase: phase,
+    chroma,
+  });
   progress(1, "Done");
   return {
     duration,
@@ -46,5 +56,6 @@ export function analyze(audio: Stereo, progress: Progress = noop): Analysis {
     lufs,
     peaks,
     peaksPerSecond: PEAKS_PER_SECOND,
+    highlight,
   };
 }

@@ -71,11 +71,11 @@ function addKick(x: Float64Array, start: number, amp: number) {
   }
 }
 
-function addHat(x: Float64Array, start: number, noise: () => number) {
+function addHat(x: Float64Array, start: number, noise: () => number, gain = 1) {
   const length = Math.floor(0.04 * SR);
   if (start + length >= x.length) return;
   for (let j = 0; j < length; j++) {
-    x[start + j] = (x[start + j] ?? 0) + 0.15 * noise() * Math.exp((-j / SR) * 90);
+    x[start + j] = (x[start + j] ?? 0) + gain * 0.15 * noise() * Math.exp((-j / SR) * 90);
   }
 }
 
@@ -87,11 +87,18 @@ function addTick(x: Float64Array, start: number, hz: number) {
   }
 }
 
-function addChord(x: Float64Array, start: number, length: number, tonic: number, degree: number) {
+interface Chord {
+  readonly tonic: number;
+  readonly degree: number;
+  readonly gain?: number;
+}
+
+function addChord(x: Float64Array, start: number, length: number, chord: Chord) {
+  const { tonic, degree, gain = 1 } = chord;
   for (const semis of [step(degree), step(degree + 2), step(degree + 4)]) {
-    addNote(x, start, length, C4 * 2 ** ((tonic + semis) / 12), 0.12);
+    addNote(x, start, length, C4 * 2 ** ((tonic + semis) / 12), gain * 0.12);
   }
-  addNote(x, start, length, (C4 * 2 ** ((tonic + step(degree)) / 12)) / 2, 0.15);
+  addNote(x, start, length, (C4 * 2 ** ((tonic + step(degree)) / 12)) / 2, gain * 0.15);
 }
 
 function toStereo(x: Float64Array): Stereo {
@@ -117,7 +124,7 @@ export function makeSong(options: SongOptions): SyntheticSong {
   downbeats.forEach((b, k) => {
     const i = Math.floor(b * SR);
     const length = Math.min(Math.floor(4 * beat * SR), x.length - i);
-    addChord(x, i, length, tonic, PROGRESSION[k % 4] ?? 0);
+    addChord(x, i, length, { tonic, degree: PROGRESSION[k % 4] ?? 0 });
   });
   return { audio: toStereo(x), beats, downbeats };
 }
@@ -131,4 +138,46 @@ export function concatenate(a: Stereo, b: Stereo): Stereo {
     return out;
   };
   return { left: join(a.left, b.left), right: join(a.right, b.right), sampleRate: a.sampleRate };
+}
+
+export interface Section {
+  readonly bars: number;
+  /** Level of the drums and chords; 1 = as loud as makeSong. */
+  readonly gain: number;
+  /** Scale degree of each bar's chord, repeating. */
+  readonly chords: readonly number[];
+}
+
+export interface StructuredSong {
+  readonly audio: Stereo;
+  /** Start of each section, seconds. */
+  readonly sectionStarts: readonly number[];
+}
+
+/** A song in sections (verse, chorus...) that differ in loudness and chords; C major, 4/4. */
+export function makeStructuredSong(bpm: number, sections: readonly Section[]): StructuredSong {
+  const beat = 60 / bpm;
+  const firstBeat = 0.5;
+  const totalBars = sections.reduce((sum, section) => sum + section.bars, 0);
+  const x = new Float64Array(Math.floor((firstBeat + totalBars * 4 * beat + 1) * SR));
+  const noise = normal(7);
+  const sectionStarts: number[] = [];
+  let bar = 0;
+  for (const section of sections) {
+    sectionStarts.push(firstBeat + bar * 4 * beat);
+    for (let b = 0; b < section.bars; b++, bar++) {
+      const start = firstBeat + bar * 4 * beat;
+      const degree = section.chords[b % section.chords.length] ?? 0;
+      addChord(x, Math.floor(start * SR), Math.floor(4 * beat * SR), {
+        tonic: 0,
+        degree,
+        gain: section.gain,
+      });
+      for (let k = 0; k < 4; k++) {
+        addKick(x, Math.floor((start + k * beat) * SR), section.gain * (k === 0 ? 1 : 0.7));
+        addHat(x, Math.floor((start + (k + 0.5) * beat) * SR), noise, section.gain);
+      }
+    }
+  }
+  return { audio: toStereo(x), sectionStarts };
 }
