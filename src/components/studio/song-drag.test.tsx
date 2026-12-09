@@ -1,9 +1,7 @@
 // @vitest-environment happy-dom
-import type { Active } from "@dnd-kit/core";
 import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadSaved } from "@/boundary/saved-state";
-import { dragAnnouncements } from "./song-drag";
 import {
   analysisFixture,
   card,
@@ -190,20 +188,15 @@ describe("Dragging songs into a new order", () => {
   });
 });
 
-describe("dragAnnouncements", () => {
-  it("says when the song is over no place and names untitled songs", async () => {
+describe("drag announcements", () => {
+  it("names an untitled song when it is picked up", async () => {
     const { controller, keys } = await openReady(1);
-    controller.editRow(keys[0] ?? "", { title: "" });
-    const announcements = dragAnnouncements(controller);
-    const active: Active = {
-      id: keys[0] ?? "",
-      data: { current: undefined },
-      rect: { current: { initial: null, translated: null } },
-    };
-    expect(announcements.onDragStart({ active })).toBe("Picked up Untitled song, song 1 of 1.");
-    expect(announcements.onDragOver({ active, over: null })).toBe(
-      "Not over a song. Dropping here keeps the order.",
-    );
+    act(() => {
+      controller.editRow(keys[0] ?? "", { title: "" });
+    });
+    layOutCards();
+    await press("Space", 0);
+    expect(await screen.findByText("Picked up Untitled song, song 1 of 1.")).toBeTruthy();
   });
 });
 

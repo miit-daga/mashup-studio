@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BANDS, Backdrop, barsPath, wavePath } from "./backdrop";
+import { Backdrop } from "./backdrop";
 import { BackHome, Code, CodeBlock, DocHeading, DocLink, DocPage, DocText } from "./doc-page";
 import { JsonLd } from "./json-ld";
 import { isCurrent } from "./nav-links";
@@ -11,6 +11,16 @@ import { SkipLink } from "./skip-link";
 vi.mock("next/navigation", () => ({ usePathname: () => "/privacy/" }));
 
 afterEach(cleanup);
+
+/** Where the backdrop's bands of sound cross the page, strings and bars in turn. */
+const BAND_TOPS = [-150, 520, 1150, 1900, 2600, 3350, 4050, 4800, 5500, 6250, 6950, 7700];
+
+/** The `d` of every path in the backdrop's `band`-th band. */
+function bandPaths(band: number): string[] {
+  const { container } = render(<Backdrop />);
+  const svg = container.querySelectorAll("svg")[band];
+  return [...(svg?.querySelectorAll("path") ?? [])].map((path) => path.getAttribute("d") ?? "");
+}
 
 describe("skip link", () => {
   it("jumps to the page's main landmark", () => {
@@ -36,31 +46,31 @@ describe("backdrop", () => {
     expect(layer?.className).not.toContain("fixed");
   });
 
-  it("draws one band of sound for every place in BANDS, strings and bars in turn", () => {
+  it("draws one band of sound for every place down the page, strings and bars in turn", () => {
     const { container } = render(<Backdrop />);
     const bands = [...container.querySelectorAll("svg")];
-    expect(bands).toHaveLength(BANDS.length);
-    expect(bands.map((band) => band.style.top)).toEqual(
-      BANDS.map((band) => `${String(band.top)}px`),
-    );
+    expect(bands.map((band) => band.style.top)).toEqual(BAND_TOPS.map((top) => `${String(top)}px`));
     expect(bands[0]?.querySelectorAll("path")).toHaveLength(7);
     expect(bands[1]?.querySelectorAll("path")).toHaveLength(1);
   });
 
-  it("draws each wave as half-period curves across the full width", () => {
-    const wave = wavePath(120, 26, 260);
-    expect(wave.startsWith("M0 120q65 -26 130 0t130 0t130 0")).toBe(true);
-    expect(wave.split(/[qt]/)).toHaveLength(1 + Math.ceil(1600 / 130));
+  // The first band is a string: amplitude 70, period 760, its first line shifted 120 px.
+  it("draws each wave as half-period curves across the full width, from before the left edge", () => {
+    const [wave = ""] = bandPaths(0);
+    expect(wave.startsWith("M-120 220q190 -70 380 0t380 0t380 0")).toBe(true);
+    expect(wave.split(/[qt]/)).toHaveLength(1 + Math.ceil((1600 + 120) / 380));
   });
 
-  it("starts a shifted wave before the left edge, so it still covers the band", () => {
-    const wave = wavePath(100, 10, 200, 50);
-    expect(wave.startsWith("M-50 100q50 -10 100 0t100 0")).toBe(true);
-    expect(wave.split(/[qt]/)).toHaveLength(1 + Math.ceil(1650 / 100));
+  it("draws each line of a string a little further along than the one before", () => {
+    const lines = bandPaths(0);
+    // Line 3 of 7 starts 3 * 760 / 21 px further along.
+    expect(lines[3]?.startsWith("M-229 220q190 -70 380 0")).toBe(true);
   });
 
+  // The second band is bars: 150 px tall, seed 1.3.
   it("draws a bar every 9 px, each centred on the band and at least 6 px tall", () => {
-    const bars = (barsPath(150, 1.3).match(/M\d+ \d+v\d+/g) ?? []).map((bar) =>
+    const [path = ""] = bandPaths(1);
+    const bars = (path.match(/M\d+ \d+v\d+/g) ?? []).map((bar) =>
       bar.slice(1).split(/[ v]/).map(Number),
     );
     const lengths = bars.map(([, , length = 0]) => length);

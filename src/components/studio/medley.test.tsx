@@ -5,7 +5,6 @@ import { loadSaved } from "@/boundary/saved-state";
 import { loadSongFile } from "@/boundary/store";
 import type { Analysis } from "@/engine/types";
 import type { Transition } from "@/lib/studio/model";
-import { SUGGEST_NOTE } from "./song-times";
 import {
   analysisFixture,
   fakeEngine,
@@ -17,6 +16,9 @@ import {
   settle,
   storedSong,
 } from "./test-support/studio-page";
+
+const SUGGEST_NOTE =
+  "Experimental: picks a loud part that repeats, usually the chorus. Check it by ear.";
 
 vi.mock("@/boundary/decode");
 vi.mock("@/boundary/helper");

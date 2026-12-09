@@ -85,7 +85,7 @@ const titleOf = (row: Row | undefined): string =>
   row === undefined || row.title === "" ? "Untitled song" : row.title;
 
 /** What a screen reader hears while a song is dragged. */
-export function dragAnnouncements(controller: StudioController): Announcements {
+function dragAnnouncements(controller: StudioController): Announcements {
   const place = (id: UniqueIdentifier) => {
     const rows = controller.studio.saved.rows;
     const index = rows.findIndex((row) => row.key === String(id));
