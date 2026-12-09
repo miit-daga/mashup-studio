@@ -30,8 +30,16 @@ The helper listens on `127.0.0.1:8765` only and answers only this site.
 
 See CONTRIBUTING.md for the layout, commands and quality budgets.
 
+## The example on the home page
+
+The listenable example is a real medley made with this engine from four tracks by Kevin MacLeod
+(incompetech.com), licensed under CC BY 4.0: "Funkorama", "Local Forecast - Elevator",
+"Monkeys Spinning Monkeys" and "Hustle". To rebuild it, download those four MP3s into a folder and run
+`node web/scripts/build-example.ts <folder>` (needs ffmpeg).
+
 ## Credits
 
+Example music by Kevin MacLeod (incompetech.com), CC BY 4.0.
 MP3 encoding uses [lamejs](https://github.com/zhuker/lamejs) (LGPL-3.0, via `@breezystack/lamejs`).
 Fonts: Geist and Geist Mono (SIL Open Font License). Icons: Phosphor (MIT).
 
