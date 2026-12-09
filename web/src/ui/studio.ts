@@ -12,6 +12,8 @@ export interface RowRuntime {
   analysis: Analysis | null;
   /** The original audio, for "Play section". */
   url: string | null;
+  /** Start and end were filled in from the suggested part and not edited since. */
+  suggested: boolean;
 }
 
 export interface RenderOutput {
@@ -21,6 +23,14 @@ export interface RenderOutput {
   readonly duration: number;
   readonly lufs: number | null;
   readonly peakDb: number;
+}
+
+/** A slowed copy of the medley for practising, at `speed`. */
+export interface PracticeOutput {
+  readonly key: string;
+  readonly speed: number;
+  readonly url: string;
+  readonly extension: "mp3" | "wav";
 }
 
 export class Studio {
@@ -33,6 +43,9 @@ export class Studio {
   renderError: string | null = null;
   /** null until the helper has been checked; it is only checked when someone uses a YouTube link. */
   helperOnline: boolean | null = null;
+  /** Practice speed for playback and practice copies, 1 = as rendered; kept for this visit only. */
+  speed = 1;
+  practice: PracticeOutput | null = null;
   private readonly listeners = new Set<(structural: boolean) => void>();
 
   constructor(saved: Saved) {
@@ -51,7 +64,14 @@ export class Studio {
   runtimeOf(key: string): RowRuntime {
     let found = this.runtime.get(key);
     if (found === undefined) {
-      found = { status: "empty", message: "", progress: 0, analysis: null, url: null };
+      found = {
+        status: "empty",
+        message: "",
+        progress: 0,
+        analysis: null,
+        url: null,
+        suggested: false,
+      };
       this.runtime.set(key, found);
     }
     return found;

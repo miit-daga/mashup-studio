@@ -1,11 +1,12 @@
 import { type FromWorker, parseToWorker, type ToWorker } from "../boundary/messages";
 import { analyze } from "./analysis";
+import { stretch } from "./dsp/stretch";
 import { encodeMp3 } from "./encode/mp3";
 import { encodeWav } from "./encode/wav";
 import { makePlan, previewWindow } from "./plan";
 import { render } from "./render";
 import { encodeAs, renderJob } from "./tools";
-import type { Analysis, ProjectInput, Stereo } from "./types";
+import type { Analysis, Progress, ProjectInput, Stereo } from "./types";
 
 /**
  * Runs the audio engine off the main thread. Songs are transferred in once ("load") and kept
@@ -37,21 +38,37 @@ function handleLoad(message: Extract<ToWorker, { type: "load" }>): void {
   post({ type: "loaded", requestId: message.requestId, id: message.id, analysis });
 }
 
-function handleRender(requestId: number, project: ProjectInput, preview: number | null): void {
+/**
+ * A practice copy is the finished master slowed down with its pitch kept. WSOLA output is a
+ * weighted average of input samples, so the limiter's ceiling still holds.
+ */
+function atSpeed(audio: Stereo, speed: number, progress: Progress): Stereo {
+  if (speed === 1) return audio;
+  progress(0.8, "Slowing down for practice");
+  return stretch(audio, speed, 0);
+}
+
+function handleRender(
+  requestId: number,
+  project: ProjectInput,
+  preview: number | null,
+  speed: number,
+): void {
   const plan = makePlan(project, analyses);
   const progress = progressFor(requestId);
   const options = preview === null ? {} : { window: previewWindow(plan, preview) };
   const result = render(plan, sources, options, (f, m) => {
     progress(f * 0.8, m);
   });
-  const wav = encodeWav(result.audio, preview === null ? 24 : 16);
+  const audio = atSpeed(result.audio, speed, progress);
+  const wav = encodeWav(audio, preview === null ? 24 : 16);
   const mp3 =
     preview === null
-      ? encodeMp3(result.audio, 320, (f) => {
+      ? encodeMp3(audio, 320, (f) => {
           progress(0.8 + f * 0.2, "Encoding MP3");
         })
       : null;
-  const duration = result.audio.left.length / result.audio.sampleRate;
+  const duration = audio.left.length / audio.sampleRate;
   const transfer = mp3 === null ? [wav.buffer] : [wav.buffer, mp3.buffer];
   post(
     {
@@ -96,7 +113,7 @@ function handle(message: ToWorker): void {
       });
       return;
     case "render":
-      handleRender(message.requestId, message.project, message.preview);
+      handleRender(message.requestId, message.project, message.preview, message.speed ?? 1);
       return;
     case "export":
       handleExport(message);

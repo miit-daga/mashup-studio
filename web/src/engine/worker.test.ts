@@ -84,6 +84,17 @@ describe("engine worker", () => {
     expect(preview.duration).toBeLessThan(full.duration);
   });
 
+  it("renders a practice copy slowed to 80%, 1 / 0.8 times as long", () => {
+    const full = rendered(last(send({ type: "render", requestId: 17, project, preview: null })));
+    const replies = send({ type: "render", requestId: 18, project, preview: null, speed: 0.8 });
+    const slow = rendered(last(replies));
+    expect(slow.duration).toBeCloseTo(full.duration / 0.8, 2);
+    expect(slow.mp3).toBeInstanceOf(Uint8Array);
+    expect(replies).toContainEqual(
+      expect.objectContaining({ type: "progress", message: "Slowing down for practice" }),
+    );
+  });
+
   it("answers a request it cannot do with the reason", () => {
     const stranger = projectOf([songInput("zzz", 1, 9)]);
     expect(send({ type: "plan", requestId: 14, project: stranger })).toEqual([

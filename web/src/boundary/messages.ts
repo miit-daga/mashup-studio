@@ -101,6 +101,8 @@ export const toWorker = z.discriminatedUnion("type", [
     requestId: z.number(),
     project: projectSchema,
     preview: z.nullable(z.int().check(z.nonnegative())),
+    /** Practice copy: the finished master slowed to this speed, pitch kept. Omitted = 1. */
+    speed: z.optional(z.number().check(z.minimum(0.5), z.maximum(1))),
   }),
   exportRequest,
 ]);
@@ -125,6 +127,7 @@ export const analysisSchema = z.object({
   lufs: z.number(),
   peaks: z.readonly(z.array(z.number())),
   peaksPerSecond: z.number(),
+  highlight: z.nullable(z.object({ start: z.number(), end: z.number() })),
 });
 
 const songPlan = z.object({

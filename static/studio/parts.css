@@ -78,8 +78,13 @@
 
 .song-fields {
   display: grid;
-  grid-template-columns: 112px 112px;
+  grid-template-columns: 112px 112px auto;
   gap: 12px;
+  align-items: end;
+}
+
+.act-suggest {
+  justify-self: start;
 }
 
 .song-source {
@@ -393,12 +398,27 @@
 /* ------------------------------------------------------------ narrow screens */
 
 @media (width <= 960px) {
+  :root {
+    --mixbar-h: 172px;
+  }
+
   .page {
     grid-template-columns: 1fr;
+    padding-bottom: 32px;
   }
 
   .settings {
     position: static;
+  }
+
+  /* The bar can wrap to two or three lines here, so it sits at the end of the page instead. */
+  .mixbar {
+    position: sticky;
+    height: auto;
+  }
+
+  .mixbar-row {
+    flex-wrap: wrap;
   }
 }
 
@@ -407,13 +427,21 @@
     padding: 0 16px;
   }
 
+  .topbar-actions .btn {
+    padding: 0 8px;
+  }
+
   .page {
-    padding: 16px 12px calc(var(--mixbar-h) + 32px);
+    padding: 16px 12px 32px;
     gap: 16px;
   }
 
   .song-fields {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .act-suggest {
+    grid-column: 1 / -1;
   }
 
   .song-source {
@@ -448,6 +476,10 @@
 
   .mixbar-row {
     gap: 8px;
+  }
+
+  .mix-time {
+    min-width: 0;
   }
 
   .mix-state {
