@@ -50,10 +50,7 @@ const STEPS: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 };
  * Up and down arrows move the dragged song one place at a time: its copy jumps to the middle of
  * the next card above or below, whatever the cards' heights. Other keys do nothing.
  */
-export const stepToNextSong: KeyboardCoordinateGetter = (
-  event,
-  { context, currentCoordinates },
-) => {
+const stepToNextSong: KeyboardCoordinateGetter = (event, { context, currentCoordinates }) => {
   const step = STEPS[event.code];
   const { active, over, collisionRect, droppableRects } = context;
   if (step === undefined || active === null || collisionRect === null) return undefined;
@@ -67,7 +64,7 @@ export const stepToNextSong: KeyboardCoordinateGetter = (
   return { x: currentCoordinates.x, y: target.top + (target.height - collisionRect.height) / 2 };
 };
 
-export const DRAG_INSTRUCTIONS: ScreenReaderInstructions = {
+const DRAG_INSTRUCTIONS: ScreenReaderInstructions = {
   draggable:
     "Press Space to pick up this song. Use the up and down arrow keys to move it, Space to drop it, or Escape to cancel.",
 };
@@ -116,12 +113,15 @@ function drop(controller: StudioController, { active, over }: DragEndEvent): voi
   if (by !== 0) controller.moveRow(String(active.id), by);
 }
 
-/** The floating copy of the dragged song's title line. */
+/** The floating copy of the dragged song's title line; screen readers hear the announcements. */
 function DragCopy({ songKey }: { readonly songKey: string }) {
   const { row, index } = useStudioOf(selectRow, songKey);
   return (
-    <div className="flex size-full cursor-grabbing items-center gap-3 rounded-control border border-white/12 bg-[#1c1a12]/90 shadow-[0_12px_32px_rgb(0_0_0/35%)] backdrop-blur-[3px]">
-      <span className="grid w-10 shrink-0 place-items-center text-fg">
+    <div
+      aria-hidden
+      className="flex size-full cursor-grabbing items-center gap-3 rounded-control border border-white/12 bg-[#1c1a12]/90 shadow-[0_12px_32px_rgb(0_0_0/35%)] backdrop-blur-[3px]"
+    >
+      <span className="grid w-10 shrink-0 place-items-center text-fg pointer-coarse:w-12">
         <Icon name="grip" />
       </span>
       <span

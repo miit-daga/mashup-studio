@@ -8,8 +8,7 @@ import type { MedleyTone } from "./medley-flow";
 import { selectMedley } from "./selectors";
 import { useController, useStudio } from "./use-studio";
 
-export const MEDLEY_NOTE =
-  "Fills empty times with each song's best part, keeps your order, then renders.";
+const MEDLEY_NOTE = "Fills empty times with each song's best part, keeps your order, then renders.";
 
 const TONES: Record<MedleyTone, string> = {
   info: "text-muted",
