@@ -94,7 +94,7 @@ describe("precache", () => {
 
   it.each([
     "public/audio/example.mp3",
-    "public/img/og.png",
+    "public/img/og-card.jpg",
     "public/install.sh",
     ".next/static/chunks/0rv3z29efv-iz.js.map",
     ".next/static/media/worker.2w1cfpt-mai3f.ts",

@@ -57,7 +57,10 @@ describe("page metadata", () => {
         title: page.title,
         siteName: "Mashup Studio",
       });
-      expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: ["/img/og.png"] });
+      expect(meta.twitter).toMatchObject({
+        card: "summary_large_image",
+        images: ["/img/og-card.jpg"],
+      });
       expect(page.description.length).toBeGreaterThan(50);
       expect(page.title).toMatch(/Mashup Studio/);
     },

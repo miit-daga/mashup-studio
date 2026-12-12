@@ -11,12 +11,12 @@ export interface PageData {
   readonly jsonLd: readonly object[];
 }
 
-/** The sharing image every page uses (public/img/og.png). */
+/** The link preview image every page uses (public/img/og-card.jpg). */
 const OG_IMAGE = {
-  url: "/img/og.png",
+  url: "/img/og-card.jpg",
   width: 1200,
   height: 630,
-  alt: "Mashup Studio: one medley from your songs, cut on the bar",
+  alt: "Mashup Studio, a free song medley maker: the studio with a finished medley, an example mix, the BPM and key finder and the audio cutter.",
 } as const;
 
 /**

@@ -22,7 +22,7 @@ export const home: PageData = {
       browserRequirements: "Requires JavaScript and Web Audio",
       description:
         "Free online song medley maker. Add audio files or YouTube links, pick the parts, and get crossfades cut on the bar and an MP3. Runs in your browser.",
-      image: "https://mashup.miitdaga.in/img/og.png",
+      image: "https://mashup.miitdaga.in/img/og-card.jpg",
       isAccessibleForFree: true,
       offers: {
         "@type": "Offer",

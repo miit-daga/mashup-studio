@@ -11,7 +11,7 @@ const SHARED_APP = {
   applicationCategory: "MultimediaApplication",
   operatingSystem: "Any (web browser)",
   browserRequirements: "Requires JavaScript and Web Audio",
-  image: "https://mashup.miitdaga.in/img/og.png",
+  image: "https://mashup.miitdaga.in/img/og-card.jpg",
   isAccessibleForFree: true,
   offers: {
     "@type": "Offer",
