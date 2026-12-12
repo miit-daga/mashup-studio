@@ -38,6 +38,35 @@ export function percentile(a: ArrayLike<number>, q: number): number {
 
 export const median = (a: ArrayLike<number>): number => percentile(a, 50);
 
+/** Moves `value` into the sorted window in place of `old`, keeping it sorted. */
+function replaceSorted(window: Float64Array, old: number, value: number): void {
+  let i = window.indexOf(old);
+  while (i > 0 && f64(window, i - 1) > value) {
+    window[i] = f64(window, i - 1);
+    i--;
+  }
+  while (i < window.length - 1 && f64(window, i + 1) < value) {
+    window[i] = f64(window, i + 1);
+    i++;
+  }
+  window[i] = value;
+}
+
+/** Running median of odd `size` over input[0..n), edges padded with the end values. */
+export function slidingMedian(input: Float64Array, size: number): Float64Array {
+  const n = input.length;
+  const half = Math.floor(size / 2);
+  const out = new Float64Array(n);
+  if (n === 0) return out;
+  const value = (i: number): number => f64(input, Math.min(n - 1, Math.max(0, i)));
+  const window = Float64Array.from({ length: size }, (_, j) => value(j - half)).sort();
+  for (let i = 0; i < n; i++) {
+    out[i] = f64(window, half);
+    replaceSorted(window, value(i - half), value(i + half + 1));
+  }
+  return out;
+}
+
 /** Index of the first largest value in a[from, to). */
 export function argmax(a: ArrayLike<number>, from = 0, to = a.length): number {
   let best = from;
@@ -66,4 +95,21 @@ export function zScore(a: ArrayLike<number>): Float64Array {
 export function round(value: number, decimals: number): number {
   const scale = 10 ** decimals;
   return Math.round(value * scale) / scale;
+}
+
+/** Pearson correlation of two equal-length vectors; 0 when either is flat. */
+export function correlation(a: readonly number[], b: readonly number[]): number {
+  const ma = mean(a);
+  const mb = mean(b);
+  let ab = 0;
+  let aa = 0;
+  let bb = 0;
+  a.forEach((x, i) => {
+    const dx = x - ma;
+    const dy = at(b, i) - mb;
+    ab += dx * dy;
+    aa += dx * dx;
+    bb += dy * dy;
+  });
+  return aa > 0 && bb > 0 ? ab / Math.sqrt(aa * bb) : 0;
 }

@@ -6,7 +6,7 @@ import { useController } from "./use-studio";
 
 /** "Tempo, key and bar start": corrections for a song the analysis read wrong. */
 
-export function semitoneLabel(semitones: number): string {
+function semitoneLabel(semitones: number): string {
   if (semitones === 0) return "None";
   const size = Math.abs(semitones);
   return `${semitones > 0 ? "+" : "−"}${String(size)} semitone${size > 1 ? "s" : ""}`;

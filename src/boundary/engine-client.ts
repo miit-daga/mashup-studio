@@ -49,7 +49,7 @@ export interface EngineWorker {
 }
 
 /** Shown when the engine's script never started (missing, blocked or broken). */
-export const ENGINE_NOT_STARTED =
+const ENGINE_NOT_STARTED =
   "The audio engine couldn't start in this browser. Reload the page to try again.";
 
 interface Pending {

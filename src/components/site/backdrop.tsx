@@ -21,7 +21,7 @@ const MIDDLE = HEIGHT / 2;
  * half period, the first written out and the rest as smooth continuations (`t`), each of which
  * mirrors the curve before it, so crests and troughs alternate.
  */
-export function wavePath(y: number, amplitude: number, period: number, shift = 0): string {
+function wavePath(y: number, amplitude: number, period: number, shift = 0): string {
   const half = period / 2;
   const curves = Math.ceil((WIDTH + shift) / half);
   const first = `M${String(-shift)} ${String(y)}q${String(half / 2)} ${String(-amplitude)} ${String(half)} 0`;
@@ -54,7 +54,7 @@ function stringLines(amplitude: number, period: number, shift: number) {
 /** A row of waveform bars, as a recorded song looks: loud and quiet passages, every bar its own height. */
 const BAR_STEP = 9;
 
-export function barsPath(height: number, seed: number): string {
+function barsPath(height: number, seed: number): string {
   const bars: string[] = [];
   for (let x = 5; x < WIDTH; x += BAR_STEP) {
     const swell = Math.abs(Math.sin(x * 0.0041 + seed) * Math.sin(x * 0.0123 + seed * 2));
@@ -76,7 +76,7 @@ type Band =
   | { readonly kind: "bars"; readonly top: number; readonly height: number; readonly seed: number };
 
 /** Where the bands cross the page, from the top. Past the page's end they are cut off. */
-export const BANDS: readonly Band[] = [
+const BANDS: readonly Band[] = [
   { kind: "string", top: -150, amplitude: 70, period: 760, shift: 120 },
   { kind: "bars", top: 520, height: 150, seed: 1.3 },
   { kind: "string", top: 1150, amplitude: 90, period: 980, shift: 420 },

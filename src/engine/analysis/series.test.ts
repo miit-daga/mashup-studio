@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   argmax,
   at,
+  correlation,
   diff,
   f32,
   f64,
@@ -10,6 +11,7 @@ import {
   parabolicOffset,
   percentile,
   round,
+  slidingMedian,
   std,
   zScore,
 } from "./series";
@@ -97,5 +99,59 @@ describe("series helpers", () => {
 
   it("readers return the stored value", () => {
     expect([at([7], 0), f64(Float64Array.of(8), 0), f32(Float32Array.of(9), 0)]).toEqual([7, 8, 9]);
+  });
+});
+
+/** Running median by sorting every window, the reference for the fast version. */
+function bruteMedian(x: readonly number[], size: number): number[] {
+  const half = Math.floor(size / 2);
+  const clamp = (i: number): number => x[Math.min(x.length - 1, Math.max(0, i))] ?? 0;
+  return x.map((_, i) => {
+    const window = Array.from({ length: size }, (_, j) => clamp(i + j - half)).sort(
+      (a, b) => a - b,
+    );
+    return window[half] ?? 0;
+  });
+}
+
+const noise = (n: number, seed: number): number[] =>
+  Array.from(
+    { length: n },
+    (_, i) => Math.round(Math.abs(Math.sin(seed * 12.9898 + i * 78.233)) * 1000) / 10,
+  );
+
+describe("sliding median", () => {
+  it("matches the worked example", () => {
+    expect(Array.from(slidingMedian(Float64Array.of(5, 1, 4, 2, 3), 3))).toEqual([5, 4, 2, 3, 3]);
+  });
+
+  it.each([
+    [40, 3, 1],
+    [40, 9, 2],
+    [100, 31, 3],
+    [7, 31, 4],
+  ])("matches sorting every window (n=%d, size=%d, seed %d)", (n, size, seed) => {
+    const x = noise(n, seed);
+    expect(Array.from(slidingMedian(Float64Array.from(x), size))).toEqual(bruteMedian(x, size));
+  });
+
+  it("handles repeated values", () => {
+    const x = [2, 2, 1, 2, 2, 3, 3, 1, 1, 2];
+    expect(Array.from(slidingMedian(Float64Array.from(x), 5))).toEqual(bruteMedian(x, 5));
+  });
+
+  it("returns nothing for no input", () => {
+    expect(slidingMedian(new Float64Array(0), 5)).toHaveLength(0);
+  });
+});
+
+describe("correlation", () => {
+  it.each([
+    [[1, 2, 3], [2, 4, 6], 1],
+    [[1, 2, 3], [3, 2, 1], -1],
+    [[1, 1, 1], [1, 2, 3], 0],
+    [[1, 2, 3], [5, 5, 5], 0],
+  ])("correlation of %j and %j is %d", (a, b, expected) => {
+    expect(correlation(a, b)).toBeCloseTo(expected, 12);
   });
 });

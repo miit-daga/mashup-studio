@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { rms, SR, sine } from "../test-support/signals";
 import type { Stereo } from "../types";
-import { echoTail, feedbackDelay, riser } from "./effects";
-import { gaussian, uniform } from "./noise";
+import { echoTail, riser } from "./effects";
+import { gaussian } from "./noise";
 import { reverb } from "./reverb";
 import { addInto, mapChannels, padEnd, peak, scaleInPlace, silence, sliceStereo } from "./stereo";
 
@@ -17,14 +17,6 @@ const impulse = (n: number): Stereo => {
 };
 
 const firstNonZero = (x: Float32Array): number => x.findIndex((v) => Math.abs(v) > 1e-9);
-
-describe("feedbackDelay", () => {
-  it("repeats an impulse every delay, each repeat `feedback` times the last", () => {
-    const y = feedbackDelay(impulse(400), 100 / SR, 0.45).left;
-    expect([y[0], y[100], y[200], y[300]]).toEqual([0, 1, 0.45, 0.45 * 0.45].map(Math.fround));
-    expect(y[150]).toBe(0);
-  });
-});
 
 describe("reverb", () => {
   const params = { roomSize: 0.75, damping: 0.45, wetLevel: 0.35, dryLevel: 0.8, width: 1 };
@@ -115,14 +107,9 @@ function rmsRight(audio: Stereo, t0: number, t1: number): number {
 }
 
 describe("noise", () => {
-  it("repeats for a seed and stays in [0, 1)", () => {
-    const a = uniform(5);
-    const b = uniform(5);
-    const values = Array.from({ length: 1000 }, () => a());
-    expect(values).toEqual(Array.from({ length: 1000 }, () => b()));
-    expect(Math.min(...values)).toBeGreaterThanOrEqual(0);
-    expect(Math.max(...values)).toBeLessThan(1);
-    expect(values.reduce((s, v) => s + v, 0) / 1000).toBeCloseTo(0.5, 1);
+  it("repeats for a seed and changes with it", () => {
+    expect([...gaussian(5, 1000)]).toEqual([...gaussian(5, 1000)]);
+    expect([...gaussian(6, 1000)]).not.toEqual([...gaussian(5, 1000)]);
   });
 
   it("makes standard normal samples, odd lengths included", () => {

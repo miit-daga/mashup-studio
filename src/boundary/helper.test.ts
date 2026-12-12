@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchFromYouTube, HELPER_URL, helperAvailable } from "./helper";
+import { fetchFromYouTube, helperAvailable } from "./helper";
+
+const HELPER_URL = "http://127.0.0.1:8765";
 
 type Route = (init: RequestInit | undefined) => Response;
 

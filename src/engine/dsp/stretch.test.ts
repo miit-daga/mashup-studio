@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { makeSong, median, offsets, rms, SR, sine, tickTimes } from "../test-support/signals";
-import { resample, stretch } from "./stretch";
+import { stretch } from "./stretch";
 
 // Mutation testing instruments every sample loop, which makes these renders far slower.
 vi.setConfig({ testTimeout: 300_000 });
@@ -52,16 +52,6 @@ describe("stretch", () => {
     expect(slow.left).toHaveLength(Math.round(tone.left.length / 0.8));
     expect(dominantHz(slow.left.subarray(SR / 2, SR / 2 + 8192))).toBeCloseTo(440, -1);
     expect(rms(slow, 0.5, 3.2) / rms(tone, 0.5, 2.5)).toBeCloseTo(1, 1);
-  });
-
-  it("resamples by reading faster", () => {
-    const ramp = {
-      left: Float32Array.from([0, 1, 2, 3, 4, 5, 6, 7]),
-      right: new Float32Array(8),
-      sampleRate: SR,
-    };
-    expect([...resample(ramp, 2, 3).left]).toEqual([0, 2, 4]);
-    expect([...resample(ramp, 0.5, 8).left.slice(2, 6)]).toEqual([1, 1.5, 2, 2.5]);
   });
 });
 

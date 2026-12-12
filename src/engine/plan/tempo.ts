@@ -1,17 +1,9 @@
-import { camelot, camelotCompatible } from "../music";
+import { camelot, camelotCompatible, foldBpm } from "../music";
 import type { Mode } from "../types";
 import { round2 } from "./format";
 
 /** Beat-grid multipliers tried when matching a song to the shared tempo (half, as is, double). */
 const MULTIPLIERS = [0.5, 1, 2] as const;
-
-/** Brings a tempo into [80, 160) by octaves, so half- and double-time readings compare. */
-export function foldBpm(bpm: number): number {
-  let b = bpm;
-  while (b < 80) b *= 2;
-  while (b >= 160) b /= 2;
-  return b;
-}
 
 /** The multiplier that puts `bpm` closest to `target` on a log scale (first wins ties). */
 export function bestMult(bpm: number, target: number): number {

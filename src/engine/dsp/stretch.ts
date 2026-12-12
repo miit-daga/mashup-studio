@@ -1,4 +1,5 @@
 import type { Stereo } from "../types";
+import { varispeed } from "./varispeed";
 
 /**
  * Time stretch by WSOLA (waveform-similarity overlap-add) and pitch shift by stretching then
@@ -134,30 +135,6 @@ function wsola(audio: Stereo, rate: number, length: number): Stereo {
   return { left: finish(outL), right: finish(outR), sampleRate: audio.sampleRate };
 }
 
-/** Catmull-Rom read of x at fractional position pos. */
-function cubicAt(x: Float32Array, pos: number): number {
-  const k = Math.floor(pos);
-  const f = pos - k;
-  const y0 = x[k - 1] ?? 0;
-  const y1 = x[k] ?? 0;
-  const y2 = x[k + 1] ?? 0;
-  const y3 = x[k + 2] ?? 0;
-  const c1 = 0.5 * (y2 - y0);
-  const c2 = y0 - 2.5 * y1 + 2 * y2 - 0.5 * y3;
-  const c3 = 0.5 * (y3 - y0) + 1.5 * (y1 - y2);
-  return ((c3 * f + c2) * f + c1) * f + y1;
-}
-
-/** Reads the audio `factor` times faster: the result is shorter and higher by that factor. */
-export function resample(audio: Stereo, factor: number, length: number): Stereo {
-  const read = (ch: Float32Array): Float32Array => {
-    const out = new Float32Array(length);
-    for (let i = 0; i < length; i++) out[i] = cubicAt(ch, i * factor);
-    return out;
-  };
-  return { left: read(audio.left), right: read(audio.right), sampleRate: audio.sampleRate };
-}
-
 /** Plays `rate` times faster (1.05 = 5% faster) and `semitones` higher, keeping the other fixed. */
 export function stretch(audio: Stereo, rate: number, semitones: number): Stereo {
   if (Math.abs(rate - 1) < 1e-6 && semitones === 0) return audio;
@@ -165,5 +142,5 @@ export function stretch(audio: Stereo, rate: number, semitones: number): Stereo 
   if (semitones === 0) return wsola(audio, rate, length);
   const factor = 2 ** (semitones / 12);
   const longer = wsola(audio, rate / factor, Math.ceil(length * factor) + 4);
-  return resample(longer, factor, length);
+  return varispeed(longer, factor, length);
 }

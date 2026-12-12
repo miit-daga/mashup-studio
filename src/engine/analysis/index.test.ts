@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { integratedLoudness } from "../dsp/loudness";
 import { makeSong, type SongOptions, SR } from "../test-support/synth";
 import type { Analysis, Stereo } from "../types";
-import { ANALYSIS_RATE, analyze } from "./index";
+import { analyze } from "./index";
 
 /** Distance from t to the nearest of `times`. */
 const nearest = (times: readonly number[], t: number): number =>
@@ -90,9 +90,5 @@ describe("analyze on synthetic songs", () => {
       right: short.right.slice(0, SR * 0.6),
     };
     expect(analyze(clip).lufs).toBeGreaterThan(-30);
-  });
-
-  it("analyses at 22050 Hz", () => {
-    expect(ANALYSIS_RATE).toBe(22_050);
   });
 });

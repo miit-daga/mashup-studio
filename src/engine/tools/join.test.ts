@@ -1,31 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { peak } from "../dsp/stereo";
 import { levelAt, SR, sine, toneSong } from "../test-support/signals";
-import { joinAudio, joinedLength, matchGains, overlaps } from "./join";
+import { joinAudio, joinedLength, matchGains } from "./join";
 
 const left = toneSong(440, "left", 10).audio;
 const right = toneSong(440, "right", 10).audio;
 const level = levelAt(sine(440, 1), "left", 0.5, 0.1);
 
-describe("overlaps", () => {
-  it("uses the requested crossfade between each pair", () => {
-    expect(overlaps([100, 100, 100], 20)).toEqual([20, 20]);
-  });
-
-  it("never takes more than half of the shorter song", () => {
-    expect(overlaps([100, 30, 100], 40)).toEqual([15, 15]);
-  });
-
-  it("is empty for a single song and zero without a crossfade", () => {
-    expect(overlaps([100], 20)).toEqual([]);
-    expect(overlaps([100, 100], 0)).toEqual([0]);
-  });
-});
-
 describe("joinedLength", () => {
-  it("is the sum of the songs minus the overlaps", () => {
+  it("overlaps each pair by the requested crossfade", () => {
     expect(joinedLength([100, 100, 100], 20)).toBe(260);
+  });
+
+  it("never overlaps more than half of the shorter song", () => {
     expect(joinedLength([100, 30, 100], 40)).toBe(200);
+  });
+
+  it("is the song itself for one song, and the sum without a crossfade", () => {
+    expect(joinedLength([100], 20)).toBe(100);
+    expect(joinedLength([100, 100], 0)).toBe(200);
   });
 });
 

@@ -4,7 +4,7 @@ import { pollUntil } from "./poll";
 
 /** Client for the local helper (`mashup-helper`) that downloads YouTube audio on this computer. */
 
-export const HELPER_URL = "http://127.0.0.1:8765";
+const HELPER_URL = "http://127.0.0.1:8765";
 
 const health = z.object({ name: z.literal("mashup-helper"), version: z.string() });
 

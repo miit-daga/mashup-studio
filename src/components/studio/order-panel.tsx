@@ -8,8 +8,7 @@ import { NOTE } from "./look";
 import { selectOrder } from "./selectors";
 import { useController, useStudio } from "./use-studio";
 
-export const ORDER_NOTE =
-  "Experimental: orders songs so tempo and key change smoothly. Check it by ear.";
+const ORDER_NOTE = "Experimental: orders songs so tempo and key change smoothly. Check it by ear.";
 
 /** "Suggest an order", offered once there are three songs, usable once three have audio. */
 export function OrderPanel() {

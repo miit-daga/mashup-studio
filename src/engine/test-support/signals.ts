@@ -1,5 +1,4 @@
 import { design, filtfilt } from "../dsp/biquad";
-import { uniform } from "../dsp/noise";
 import type {
   Analysis,
   MixSettings,
@@ -9,6 +8,7 @@ import type {
   Stereo,
   TransitionInput,
 } from "../types";
+import { uniform } from "./synth";
 
 /** Synthetic songs with a known beat grid and key, and measurements for the render tests. */
 

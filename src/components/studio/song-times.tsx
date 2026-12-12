@@ -7,7 +7,7 @@ import { NOTE } from "./look";
 import { selectRuntime } from "./selectors";
 import { useController, useStudioOf } from "./use-studio";
 
-export const SUGGEST_NOTE =
+const SUGGEST_NOTE =
   "Experimental: picks a loud part that repeats, usually the chorus. Check it by ear.";
 
 type Field = "start" | "end";

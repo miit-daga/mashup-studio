@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { SR, sine } from "../test-support/signals";
 import type { Stereo } from "../types";
-import { encodeMp3, SAMPLES_PER_FRAME } from "./mp3";
+import { encodeMp3 } from "./mp3";
+
+/** Samples per channel in one MPEG-1 Layer III frame. */
+const SAMPLES_PER_FRAME = 1152;
+
 import { encodeWav } from "./wav";
 
 // Mutation testing instruments every sample loop, which makes these renders far slower.

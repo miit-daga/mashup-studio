@@ -40,11 +40,13 @@ function loadSong(id: string, seed: number): FromWorker[] {
 const project = projectOf([songInput("a", 1, 9), songInput("b", 1, 9)]);
 let loadReplies: FromWorker[] = [];
 
+// Analyzes two 12 s songs: well over the default 10 s hook time on a two-core CI runner with
+// coverage on.
 beforeAll(async () => {
   await import("./worker");
   loadReplies = loadSong("a", 1);
   loadSong("b", 2);
-});
+}, 120_000);
 
 describe("engine worker", () => {
   it("analyzes a loaded song and reports progress on the way", () => {

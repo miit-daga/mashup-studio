@@ -21,7 +21,7 @@ const NEAR_KEY = 0.25;
 const DIAGONAL_KEY = 0.75;
 
 /** Tempo distance in units of 8%, treating half and double time as the same tempo. */
-export function tempoCost(from: number, to: number): number {
+function tempoCost(from: number, to: number): number {
   if (from <= 0 || to <= 0) return TEMPO_CAP;
   const gap = Math.min(...[0.5, 1, 2].map((m) => Math.abs(Math.log((to * m) / from))));
   return Math.min(TEMPO_CAP, gap / TEMPO_UNIT);
@@ -31,7 +31,7 @@ export function tempoCost(from: number, to: number): number {
  * 0 for the same key; small for a neighbour on the Camelot wheel or the relative major or
  * minor; 1 or more for anything further.
  */
-export function keyCost(from: string, to: string): number {
+function keyCost(from: string, to: string): number {
   const steps = (((Number.parseInt(to, 10) - Number.parseInt(from, 10)) % 12) + 12) % 12;
   const distance = Math.min(steps, 12 - steps);
   const sameLetter = from.slice(-1) === to.slice(-1);
@@ -40,7 +40,7 @@ export function keyCost(from: string, to: string): number {
   return 1 + 0.1 * (distance - 2);
 }
 
-export function transitionCost(from: OrderSong, to: OrderSong): number {
+function transitionCost(from: OrderSong, to: OrderSong): number {
   const drop = Math.max(0, from.lufs - to.lufs);
   return tempoCost(from.bpm, to.bpm) + keyCost(from.camelot, to.camelot) + DROP_PER_DB * drop;
 }
@@ -62,9 +62,4 @@ export function pathCost(order: readonly number[], cost: Costs): number {
   let total = 0;
   for (let i = 1; i < order.length; i++) total += cost(order[i - 1] ?? 0, order[i] ?? 0);
   return total;
-}
-
-/** Total cost of playing the songs in `order`. */
-export function orderCost(songs: readonly OrderSong[], order: readonly number[]): number {
-  return pathCost(order, costTable(songs));
 }

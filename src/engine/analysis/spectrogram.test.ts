@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fftFrequencies, forEachSpectrum, frameCount, hann, magnitudeGrid } from "./spectrogram";
+import { fftFrequencies, forEachSpectrum, frameCount, magnitudeGrid } from "./spectrogram";
 
 const sine = (n: number, cyclesPerSample: number, amp = 1): Float32Array =>
   Float32Array.from({ length: n }, (_, t) => amp * Math.sin(2 * Math.PI * cyclesPerSample * t));
@@ -14,10 +14,6 @@ function spectra(signal: Float32Array, nFft: number, hop: number): Float64Array[
 }
 
 describe("spectrogram", () => {
-  it("uses a periodic Hann window", () => {
-    expect(Array.from(hann(4), (v) => Number(v.toFixed(12)))).toEqual([0, 0.5, 1, 0.5]);
-  });
-
   it.each([
     [1000, 128, 8],
     [1024, 128, 9],
@@ -47,9 +43,11 @@ describe("spectrogram", () => {
     const n = 16;
     const ones = new Float32Array(64).fill(1);
     const frames = spectra(ones, n, 8);
-    const halfWindow = hann(n)
-      .slice(n / 2)
-      .reduce((a, b) => a + b, 0);
+    // The second half of a periodic Hann window of n points.
+    const halfWindow = Array.from(
+      { length: n / 2 },
+      (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * (i + n / 2)) / n),
+    ).reduce((a, b) => a + b, 0);
     expect(Math.sqrt(frames[0]?.[0] ?? 0)).toBeCloseTo(halfWindow, 9);
     expect(Math.sqrt(frames[4]?.[0] ?? 0)).toBeCloseTo(n / 2, 9);
     expect(Math.sqrt(frames[8]?.[0] ?? 0)).toBeCloseTo(n / 2 - halfWindow, 9);

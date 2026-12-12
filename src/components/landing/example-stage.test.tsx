@@ -98,8 +98,11 @@ async function open(medley: Medley = data): Promise<void> {
   Object.defineProperty(part("map"), "clientHeight", { value: 300 });
   Object.defineProperty(section, "offsetHeight", { value: 3000 });
   vi.spyOn(section, "getBoundingClientRect").mockReturnValue(new DOMRect(0, TOP, 1000, 3000));
+  // The stage starts in an effect that can run after the paths are painted; it is running once
+  // it has drawn the playhead.
   await waitFor(() => {
     expect(document.querySelectorAll("svg path").length).toBeGreaterThan(0);
+    expect(playhead()).not.toBe("");
   });
 }
 
@@ -142,12 +145,17 @@ afterEach(() => {
 });
 
 describe("example stage drawing", () => {
-  it("reads before its data arrives, starting at the first song", () => {
-    vi.stubGlobal("fetch", () => new Promise(() => undefined));
+  it("reads before its data arrives, starting at the first song", async () => {
+    const pending = vi.fn(() => new Promise(() => undefined));
+    vi.stubGlobal("fetch", pending);
     render(<ExampleStage />);
     expect(screen.getByRole("heading", { name: "An example medley" })).toBeTruthy();
     expect(screen.getByText("Funkorama")).toBeTruthy();
     expect(play().textContent).toBe("Play the example");
+    // The request goes out after a dynamic import; waiting for it keeps it on the stub.
+    await waitFor(() => {
+      expect(pending).toHaveBeenCalled();
+    });
   });
 
   it("draws each heard song's waveform, gain line and label", async () => {

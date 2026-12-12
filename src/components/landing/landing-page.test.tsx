@@ -6,9 +6,12 @@ import { home } from "@/content/app-pages";
 import { faqFromJsonLd, faqOnPage, StillObserver } from "./test-support/page-checks";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+// The example medley loads after a dynamic import, which can outlive a test's stubs and reach
+// the network, so the loader itself never answers: the page must read without the data
+// (example-stage.test.tsx covers the data).
+vi.mock("./medley-data", () => ({ loadMedley: () => new Promise(() => undefined) }));
 
 beforeEach(() => {
-  vi.stubGlobal("fetch", () => new Promise(() => undefined));
   vi.stubGlobal("IntersectionObserver", StillObserver);
   vi.stubGlobal("ResizeObserver", StillObserver);
   vi.stubGlobal("matchMedia", () => ({

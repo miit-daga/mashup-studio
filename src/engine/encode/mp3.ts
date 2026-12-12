@@ -2,7 +2,7 @@ import { Mp3Encoder } from "@breezystack/lamejs";
 import type { Progress, Stereo } from "../types";
 
 /** One MPEG-1 Layer III frame holds this many samples per channel. */
-export const SAMPLES_PER_FRAME = 1152;
+const SAMPLES_PER_FRAME = 1152;
 const BLOCK = SAMPLES_PER_FRAME * 64;
 
 function toInt16(ch: Float32Array, from: number, to: number): Int16Array {

@@ -29,8 +29,15 @@ npm run build              # next build
 npm run start              # serve the build on port 3000
 npm run quality:fast       # format, lint, types, budgets, tests (also runs before every push)
 npm run size               # build, then first-load JS per route against .route-budgets.json
-npm run quality            # everything CI runs
+npm run quality            # everything CI runs: quality:gates, then mutation
+npm run quality:gates      # every gate but mutation testing
+npm run mutation           # Stryker on the src/ lines changed since BASE (default origin/main)
 ```
+
+CI (`.github/workflows/quality.yml`) runs `quality:gates` and `mutation` as two parallel jobs on
+every pull request and every push to main. The changed-code gates (diff coverage, mutation
+testing, the Python helper's diff coverage and mutation testing) compare against `BASE`: the
+target branch for a pull request, the previous tip of main for a push.
 
 ## The audio engine worker
 

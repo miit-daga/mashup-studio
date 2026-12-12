@@ -1,7 +1,7 @@
 /** Seeded random numbers, so a render with the same plan always sounds the same. */
 
 /** Uniform numbers in [0, 1) from a 32-bit seed (mulberry32). */
-export function uniform(seed: number): () => number {
+function uniform(seed: number): () => number {
   let s = seed >>> 0;
   return () => {
     s = (s + 0x6d_2b_79_f5) >>> 0;

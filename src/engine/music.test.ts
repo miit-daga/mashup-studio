@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { camelot, camelotCompatible, keyName } from "./music";
+import { camelot, camelotCompatible, foldBpm, keyName } from "./music";
 
 describe("key names", () => {
   it.each([
@@ -27,5 +27,18 @@ describe("Camelot compatibility", () => {
     ["8B", "3A", false],
   ] as const)("%s and %s: %s", (a, b, ok) => {
     expect(camelotCompatible(a, b)).toBe(ok);
+  });
+});
+
+describe("tempo octaves", () => {
+  it.each([
+    [60, 120],
+    [80, 80],
+    [159.9, 159.9],
+    [160, 80],
+    [344, 86],
+    [35, 140],
+  ])("folds %d BPM to %d", (bpm, folded) => {
+    expect(foldBpm(bpm)).toBe(folded);
   });
 });

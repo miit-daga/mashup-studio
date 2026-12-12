@@ -3,14 +3,14 @@ import { f32, f64, percentile } from "./series";
 import type { Grid } from "./spectrogram";
 
 /** Hop of the onset envelopes, in samples: ~5.8 ms at 22050 Hz. */
-export const ONSET_HOP = 128;
+const ONSET_HOP = 128;
 const N_FFT = 1024;
 const N_MELS = 96;
 
 /** How the per-band rises of one frame are combined into one onset value. */
-export type Aggregate = "mean" | "median";
+type Aggregate = "mean" | "median";
 
-export interface BandRange {
+interface BandRange {
   readonly from: number;
   readonly to: number;
 }
@@ -28,7 +28,7 @@ function combine(rises: Float64Array, aggregate: Aggregate): number {
  * frames, the envelope is delayed by nFft / (2 hop) + 1 frames so a peak lines up with the
  * attack, not the frame that first overlaps it; ONSET_LATENCY was measured with this alignment.
  */
-export function onsetStrength(db: Grid, bands: BandRange, aggregate: Aggregate): Float64Array {
+function onsetStrength(db: Grid, bands: BandRange, aggregate: Aggregate): Float64Array {
   const env = new Float64Array(db.frames);
   const delay = 1 + Math.floor(N_FFT / (2 * ONSET_HOP));
   const rises = new Float64Array(bands.to - bands.from);
@@ -44,7 +44,7 @@ export function onsetStrength(db: Grid, bands: BandRange, aggregate: Aggregate):
 }
 
 /** Scales an envelope so its 99th percentile is 1, making bands comparable. */
-export function normalizeEnvelope(env: Float64Array): Float64Array {
+function normalizeEnvelope(env: Float64Array): Float64Array {
   const scale = percentile(env, 99) + 1e-9;
   return env.map((v) => v / scale);
 }

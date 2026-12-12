@@ -11,10 +11,10 @@ const MIN_LOG_HZ = 1000;
 const MIN_LOG_MEL = MIN_LOG_HZ / F_SP;
 const LOG_STEP = Math.log(6.4) / 27;
 
-export const hzToMel = (hz: number): number =>
+const hzToMel = (hz: number): number =>
   hz < MIN_LOG_HZ ? hz / F_SP : MIN_LOG_MEL + Math.log(hz / MIN_LOG_HZ) / LOG_STEP;
 
-export const melToHz = (mel: number): number =>
+const melToHz = (mel: number): number =>
   mel < MIN_LOG_MEL ? mel * F_SP : MIN_LOG_HZ * Math.exp(LOG_STEP * (mel - MIN_LOG_MEL));
 
 /** `count` frequencies evenly spaced on the mel scale from fmin to fmax inclusive. */
@@ -27,7 +27,7 @@ export function melFrequencies(count: number, fmin: number, fmax: number): Float
 }
 
 /** One triangular filter: weights for FFT bins start, start+1, ... */
-export interface MelFilter {
+interface MelFilter {
   readonly start: number;
   readonly weights: Float64Array;
 }
@@ -56,7 +56,7 @@ function triangle(freqs: Float64Array, edges: Float64Array, i: number): MelFilte
   return { start: Math.max(start, 0), weights: Float64Array.from(weights) };
 }
 
-export function melFilterbank(options: MelOptions): MelFilter[] {
+function melFilterbank(options: MelOptions): MelFilter[] {
   const freqs = fftFrequencies(options.sampleRate, options.nFft);
   const edges = melFrequencies(options.nMels + 2, 0, options.fmax);
   return Array.from({ length: options.nMels }, (_, i) => triangle(freqs, edges, i));

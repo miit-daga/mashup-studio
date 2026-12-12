@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchFromYouTube, helperAvailable } from "@/boundary/helper";
-import { decodeRecipe, encodeRecipe, LINK_DAMAGED, recipeOf } from "@/boundary/recipe";
+import { decodeRecipe, encodeRecipe, recipeOf } from "@/boundary/recipe";
 import { deleteSongFile } from "@/boundary/store";
 import { DEFAULT_SETTINGS, newRow, type Saved } from "@/lib/studio/model";
 import { LINK_CONTENTS } from "./share-flow";
@@ -46,7 +46,7 @@ async function answer(name: string): Promise<void> {
 
 /** Puts a medley link in the address bar without a hashchange event, as on page load. */
 async function arriveWith(saved: Saved): Promise<void> {
-  history.replaceState(null, "", `/studio/#mix=${await encodeRecipe(saved)}`);
+  history.replaceState(null, "", `/studio/#mix=${await encodeRecipe(recipeOf(saved))}`);
 }
 
 const rowTitles = (saved: Saved): string[] => saved.rows.map((row) => row.title);
@@ -237,7 +237,9 @@ describe("Opening a shared link", () => {
   it("says when a link is damaged and leaves the studio as it was", async () => {
     history.replaceState(null, "", "/studio/#mix=zAAAA");
     const { studio } = openStudio([storedSong("Mine")]);
-    expect(await screen.findByText(LINK_DAMAGED)).toBeTruthy();
+    expect(
+      await screen.findByText("This medley link is damaged or incomplete, so it was not opened."),
+    ).toBeTruthy();
     expect(rowTitles(studio.saved)).toEqual(["Mine"]);
     expect(location.hash).toBe("");
   });

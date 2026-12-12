@@ -75,11 +75,12 @@
     "dupes": "jscpd",
     "arch": "depcruise src --config .dependency-cruiser.cjs",
     "size": "npm run build && node scripts/route-budgets.ts",
-    "mutation": "stryker run && python3 tools/quality/mutation_score.py reports/mutation/mutation.json --min-covered 80",
+    "mutation": "mkdir -p reports && git diff --unified=0 --no-color ${BASE:-origin/main}...HEAD -- src > reports/changed-lines.diff && node scripts/mutation.ts reports/changed-lines.diff && python3 tools/quality/mutation_score.py reports/mutation/mutation.json --min-covered 80",
     "py:fast": "make -s py-fast",
     "py:full": "make -s py-full",
     "quality:fast": "npm run format:check && npm run lint && npm run lint:css && npm run typecheck && npm run budgets && npm test && npm run py:fast",
-    "quality": "npm run quality:fast && npm run typecov && npm run deadcode && npm run dupes && npm run arch && npm run coverage && npm run diffcov && npm run metrics && npm run crap && npm run size && npm run py:full && npm run mutation",
+    "quality:gates": "npm run quality:fast && npm run typecov && npm run deadcode && npm run dupes && npm run arch && npm run coverage && npm run diffcov && npm run metrics && npm run crap && npm run size && npm run py:full",
+    "quality": "npm run quality:gates && npm run mutation",
     "prepare": "lefthook install || echo \"lefthook: no git checkout here, hooks not installed\""
   },
   "typeCoverage": {

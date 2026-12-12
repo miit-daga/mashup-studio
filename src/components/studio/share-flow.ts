@@ -2,6 +2,7 @@ import {
   decodeRecipe,
   encodeRecipe,
   type Recipe,
+  recipeOf,
   recipePayload,
   shareUrl,
 } from "@/boundary/recipe";
@@ -47,7 +48,7 @@ export class ShareFlow {
       this.host.toast({ title: "Add a song before sharing." });
       return;
     }
-    const url = shareUrl(location.origin, await encodeRecipe(this.host.studio.saved));
+    const url = shareUrl(location.origin, await encodeRecipe(recipeOf(this.host.studio.saved)));
     try {
       await navigator.clipboard.writeText(url);
       this.manualLink = null;

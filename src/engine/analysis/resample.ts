@@ -19,7 +19,7 @@ export function toMono(audio: Stereo): Float32Array {
 }
 
 /** Normalised sinc, sin(pi x) / (pi x), 1 at 0. */
-export const sinc = (x: number): number =>
+const sinc = (x: number): number =>
   Math.abs(x) < 1e-12 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x);
 
 interface Kernel {

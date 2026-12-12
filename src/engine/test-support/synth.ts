@@ -33,7 +33,7 @@ export interface SyntheticSong {
 }
 
 /** Seeded uniform generator (mulberry32), so every run synthesises the same song. */
-function uniform(seed: number): () => number {
+export function uniform(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;

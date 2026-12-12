@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { chromaProfile, correlation, detectKey, keyFromProfile } from "./key";
+import { chromaFrames, keyFromProfile, meanChroma } from "./key";
+import { correlation } from "./series";
 
 const SR = 22_050;
 const MAJOR = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
@@ -23,16 +24,10 @@ function chord(freqs: readonly number[], seconds: number, clicks = false): Float
 
 const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12);
 
-describe("key profiles", () => {
-  it.each([
-    [[1, 2, 3], [2, 4, 6], 1],
-    [[1, 2, 3], [3, 2, 1], -1],
-    [[1, 1, 1], [1, 2, 3], 0],
-    [[1, 2, 3], [5, 5, 5], 0],
-  ])("correlation of %j and %j is %d", (a, b, expected) => {
-    expect(correlation(a, b)).toBeCloseTo(expected, 12);
-  });
+/** Mean chroma of the harmonic part, the profile the key is read from. */
+const profileOf = (signal: Float32Array): number[] => meanChroma(chromaFrames(signal, SR));
 
+describe("key profiles", () => {
   it.each([
     [MAJOR, 7, "G major", "9B"],
     [MAJOR, 0, "C major", "8B"],
@@ -63,7 +58,7 @@ describe("key profiles", () => {
 
 describe("key from audio", () => {
   it("puts the notes of a C major triad on top of the chroma profile", () => {
-    const profile = chromaProfile(chord([hz(60), hz(64), hz(67)], 3), SR);
+    const profile = profileOf(chord([hz(60), hz(64), hz(67)], 3));
     const top = profile
       .map((v, c) => [v, c])
       .sort((a, b) => (b[0] ?? 0) - (a[0] ?? 0))
@@ -73,13 +68,13 @@ describe("key from audio", () => {
   });
 
   it("reads an A minor chord with its bass as A minor or C major", () => {
-    const key = detectKey(chord([hz(57), hz(60), hz(64), hz(69), hz(45)], 4, true), SR);
+    const key = keyFromProfile(profileOf(chord([hz(57), hz(60), hz(64), hz(69), hz(45)], 4, true)));
     expect(key.camelot.slice(0, -1)).toBe("8");
   });
 
   it("averages over frames, so the profile does not grow with length", () => {
-    const short = chromaProfile(chord([hz(62)], 2), SR);
-    const long = chromaProfile(chord([hz(62)], 6), SR);
+    const short = profileOf(chord([hz(62)], 2));
+    const long = profileOf(chord([hz(62)], 6));
     expect(Math.max(...long)).toBeCloseTo(Math.max(...short), 1);
   });
 });

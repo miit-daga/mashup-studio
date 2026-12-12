@@ -2,7 +2,7 @@ import { camelot, keyName } from "../music";
 import type { KeyEstimate, Mode } from "../types";
 import { chromaFilter, chromaVector, PITCH_CLASSES } from "./chroma";
 import { harmonicPart } from "./hpss";
-import { argmax, at, f64, mean, round } from "./series";
+import { argmax, at, correlation, f64, round } from "./series";
 import { magnitudeGrid } from "./spectrogram";
 
 /** Krumhansl-Kessler key profiles, tonic first. */
@@ -13,23 +13,6 @@ const N_FFT = 4096;
 const HOP = 2048;
 /** Chroma above ~5 kHz is mostly overtones and cymbal residue. */
 const MAX_HZ = 5000;
-
-/** Pearson correlation of two equal-length vectors; 0 when either is flat. */
-export function correlation(a: readonly number[], b: readonly number[]): number {
-  const ma = mean(a);
-  const mb = mean(b);
-  let ab = 0;
-  let aa = 0;
-  let bb = 0;
-  a.forEach((x, i) => {
-    const dx = x - ma;
-    const dy = at(b, i) - mb;
-    ab += dx * dy;
-    aa += dx * dx;
-    bb += dy * dy;
-  });
-  return aa > 0 && bb > 0 ? ab / Math.sqrt(aa * bb) : 0;
-}
 
 /** Profile rotated so its first entry lands on pitch class `tonic`. */
 const rotate = (profile: readonly number[], tonic: number): number[] =>
@@ -87,13 +70,4 @@ export function meanChroma(chroma: ChromaFrames): number[] {
     sum[c] = f64(sum, c) + v;
   });
   return Array.from(sum, (v) => v / Math.max(1, chroma.frames));
-}
-
-/** Mean max-normalised chroma of the harmonic part of the signal. */
-export function chromaProfile(signal: Float32Array, sampleRate: number): number[] {
-  return meanChroma(chromaFrames(signal, sampleRate));
-}
-
-export function detectKey(signal: Float32Array, sampleRate: number): KeyEstimate {
-  return keyFromProfile(chromaProfile(signal, sampleRate));
 }

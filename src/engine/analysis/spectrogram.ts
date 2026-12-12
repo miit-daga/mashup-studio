@@ -9,7 +9,7 @@ export interface Grid {
 }
 
 /** Periodic Hann window, the STFT default in librosa and scipy. */
-export function hann(size: number): Float64Array {
+function hann(size: number): Float64Array {
   return Float64Array.from(
     { length: size },
     (_, n) => 0.5 - 0.5 * Math.cos((2 * Math.PI * n) / size),

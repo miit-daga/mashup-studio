@@ -1,10 +1,9 @@
 "use client";
 
 import { Suspense, use, useState, useSyncExternalStore } from "react";
-import type { Engine } from "@/boundary/engine-client";
 import { reportError } from "@/boundary/log";
 import { loadSaved } from "@/boundary/saved-state";
-import { useEngine } from "@/components/engine/use-engine";
+import { lazyEngine, useEngine } from "@/components/engine/use-engine";
 import { notify } from "@/components/glass/toast";
 import type { DragKit } from "./drag-kit";
 import { StudioController } from "./studio-controller";
@@ -39,18 +38,6 @@ if (typeof window !== "undefined") void loadDragKit();
  * The studio as the page mounts it. Saved songs live in this browser, so the studio draws only
  * once it runs in the browser; the server sends the page's frame and a short loading line.
  */
-
-/** The engine the page uses, started by the first call that needs it. */
-export function lazyEngine(get: () => Engine): Engine {
-  return {
-    load: (id, audio, progress) => get().load(id, audio, progress),
-    drop: (id) => {
-      get().drop(id);
-    },
-    plan: (project) => get().plan(project),
-    render: (project, preview, progress, speed) => get().render(project, preview, progress, speed),
-  };
-}
 
 const subscribeNothing = (): (() => void) => () => undefined;
 
