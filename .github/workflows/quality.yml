@@ -38,10 +38,27 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           python: "false"
+      # Stryker's incremental mode (stryker.config.json) re-tests only mutants whose code or tests
+      # changed since the last run; its results file lives in the Actions cache between runs. A
+      # branch starts from its own latest results, a pull request falls back to main's.
+      - name: Restore earlier mutation results
+        uses: actions/cache/restore@v6
+        with:
+          path: reports/stryker-incremental.json
+          key: stryker-incremental-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            stryker-incremental-${{ github.ref_name }}-
+            stryker-incremental-${{ github.base_ref || 'main' }}-
       - name: Mutation testing of the changed lines
         run: npm run mutation
         env:
           MUTATION_CONCURRENCY: "4"
+      - name: Save mutation results for the next run
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: reports/stryker-incremental.json
+          key: stryker-incremental-${{ github.ref_name }}-${{ github.sha }}
       - name: Keep the mutation report
         if: always()
         uses: actions/upload-artifact@v7

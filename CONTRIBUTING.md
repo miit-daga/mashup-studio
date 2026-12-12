@@ -38,6 +38,9 @@ CI (`.github/workflows/quality.yml`) runs `quality:gates` and `mutation` as two 
 every pull request and every push to main. The changed-code gates (diff coverage, mutation
 testing, the Python helper's diff coverage and mutation testing) compare against `BASE`: the
 target branch for a pull request, the previous tip of main for a push.
+Stryker runs in incremental mode: `reports/stryker-incremental.json` keeps earlier results, so only
+mutants whose code or tests changed are run again. CI keeps that file in the Actions cache between
+runs (a pull request starts from main's); locally it stays in `reports/` (git-ignored).
 
 ## The audio engine worker
 
